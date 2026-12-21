@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Ricksmer Cabatingan — Creative Edition</title>
+  <meta name="description" content="Creative Portfolio of Ricksmer Cabatingan — Graphic Design, Visual Campaigns, Brand Systems, Editorial & Motion Direction." />
+
+  <!-- Zero-Flash Seamless Door Portal Entry (Suppresses Landing Screen Before First Paint!) -->
+  <script>
+    if (new URLSearchParams(location.search).get('portal') === 'door' || new URLSearchParams(location.search).get('studioMode') === 'model') {
+      document.documentElement.classList.add('is-portal-entry');
+    }
+  </script>
+  <style>
+    html.is-portal-entry, html.is-portal-entry body { background: #f4efe8 !important; }
+    html.is-portal-entry #creative-landing { display: none !important; opacity: 0 !important; visibility: hidden !important; pointer-events: none !important; }
+    html.is-portal-entry #portal-veil { opacity: 1; pointer-events: auto; }
+    html.is-portal-entry #portal-veil.is-cleared { opacity: 0; pointer-events: none; }
+  </style>
+
+  <!-- Modern Swiss-Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="css/creative.css?v=6" />
+
+  <!-- Pinned Supabase, GSAP & Three.js -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js" defer></script>
+</head>
+<body>
+
+  <!-- Subtle Cotton Paper Grain -->
+  <div class="paper-grain" aria-hidden="true"></div>
+
+  <!-- Portal Transition Veil (Smooth light/dark fade when walking through the door) -->
+  <div class="portal-veil" id="portal-veil" aria-hidden="true"></div>
+
+  <!-- Standalone Creative Portfolio Loading / Landing Screen -->
+  <section class="creative-landing" id="creative-landing" aria-label="Welcome">
+    <div class="landing-torn-top" aria-hidden="true"></div>
+    <div class="landing-swatches" aria-hidden="true">
+      <span style="background:#2563eb"></span>
+      <span style="background:#d9532f"></span>
+      <span style="background:#1f8a5b"></span>
+      <span style="background:#e5a928"></span>
+    </div>
+    <div class="landing-inner">
+      <div class="landing-status" id="landing-status">PREPARING CREATIVE STUDIO&hellip;</div>
+      <h1 class="landing-headline">Get to know Ricksmer?</h1>
+      <div class="landing-sub">CREATIVE EDITION &middot; VISUAL DESIGN &amp; ART DIRECTION</div>
+      <div class="landing-actions" id="landing-actions">
+        <button type="button" class="landing-yes-btn" id="landing-yes-btn">Yes</button>
+        <button type="button" class="landing-summary-btn" id="landing-summary-btn">Summary</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Mobile Portrait -> Landscape Prompt -->
+  <section class="landscape-gate" id="landscape-gate" aria-label="Rotate Device">
+    <svg class="landscape-gate-icon" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+      <rect x="14" y="6" width="20" height="36" rx="3" />
+      <line x1="21" y1="37" x2="27" y2="37" />
+      <path d="M8 22a16 16 0 0 1 6-12" stroke-dasharray="3 3" />
+      <path d="M10 10l4 0 0 4" />
+    </svg>
+    <h2>Rotate to Landscape</h2>
+    <p>The 3D Creative Studio is crafted for landscape view. Turn your device sideways to explore the studio smoothly.</p>
+    <div class="landscape-gate-actions">
+      <button type="button" class="landing-summary-btn" id="landscape-summary-btn">Open Summary Instead</button>
+      <button type="button" class="landing-summary-btn" id="landscape-back-btn">Back</button>
+    </div>
+  </section>
+
+  <!-- Lightweight One-Page Creative Summary -->
+  <div class="summary-overlay" id="summary-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Creative Portfolio Summary">
+    <header class="summary-topbar">
+      <button type="button" class="icon-circle-btn" id="summary-back-btn" aria-label="Back to Welcome">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="summary-topbar-right">
+        <button type="button" class="landing-summary-btn" id="summary-dev-btn">Dev Atelier &#8599;</button>
+        <button type="button" class="landing-yes-btn landing-yes-btn--sm" id="summary-enter-3d-btn">Enter 3D Studio</button>
+      </div>
+    </header>
+    <div class="summary-scroll" id="summary-content"></div>
+  </div>
+
+  <!-- Minimalist Editorial Masthead -->
+  <header class="studio-topbar" id="studio-topbar" aria-label="Creative Studio Header">
+    <div class="studio-brand">
+      <a href="#" id="studio-home-link" class="studio-wordmark">RICKSMER</a>
+      <span class="studio-sep">&middot;</span>
+      <span class="studio-sub-index">CREATIVE EDITION</span>
+    </div>
+
+    <div class="studio-topbar-right">
+      <span class="studio-time-text" id="studio-live-time">CEBU --:-- PHT</span>
+      <button type="button" class="studio-text-link" id="topbar-archive-btn">ARCHIVE</button>
+    </div>
+  </header>
+
+  <!-- Torn Deckle-Edge Paper Left Navigation Strip -->
+  <nav class="torn-rail" id="torn-rail" aria-label="Creative Disciplines">
+    <button type="button" class="torn-rail-item" data-room-nav="pubmats">
+      <span class="rail-dot" style="background:#2563eb"></span>PUBMATS
+    </button>
+    <button type="button" class="torn-rail-item" data-room-nav="editorial">
+      <span class="rail-dot" style="background:#d9532f"></span>EDITORIAL
+    </button>
+    <button type="button" class="torn-rail-item" data-room-nav="branding">
+      <span class="rail-dot" style="background:#1f8a5b"></span>BRANDS
+    </button>
+    <button type="button" class="torn-rail-item" data-room-nav="artifacts">
+      <span class="rail-dot" style="background:#be4b6d"></span>ARTIFACTS
+    </button>
+  </nav>
+
+  <!-- Single Top-Left Icon-Only Back Button -->
+  <button type="button" class="studio-global-back" id="studio-global-back" aria-label="Back to Studio Overview">
+    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+  </button>
+
+  <!-- Live 3D Daytime Torn-Paper Creative Studio Canvas -->
+  <main class="studio-stage" id="studio-stage" aria-label="Interactive 3D Creative Studio">
+    <div id="studio-canvas-host" aria-label="3D Creative Studio Canvas"></div>
+    <div class="studio-pins-layer" id="studio-pins-layer" aria-label="Studio Object Labels"></div>
+  </main>
+
+  <!-- Left & Right Solid-Core Torn-Paper Edge-Fading Focus Panels -->
+  <aside class="studio-focus-panel studio-focus-panel--left" id="studio-focus-left" aria-hidden="true">
+    <div class="studio-focus-body" id="studio-focus-left-content"></div>
+  </aside>
+
+  <aside class="studio-focus-panel studio-focus-panel--right" id="studio-focus-right" aria-hidden="true">
+    <div class="studio-focus-body" id="studio-focus-right-content"></div>
+  </aside>
+
+  <!-- Lookbook Left/Right Flip Arrows -->
+  <div class="book-side-nav" id="lookbook-flip-bar" aria-label="Lookbook Page Controls">
+    <button type="button" class="icon-circle-btn book-side-btn book-side-btn--left" id="lookbook-prev-btn" aria-label="Previous Spread">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+    </button>
+    <button type="button" class="icon-circle-btn book-side-btn book-side-btn--right" id="lookbook-next-btn" aria-label="Next Spread">
+      <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+    </button>
+  </div>
+
+  <!-- Full-Screen Editorial Plate Case Study Overlay -->
+  <div class="plate-overlay" id="plate-overlay" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Creative Work Case Study">
+    <header class="plate-nav">
+      <button type="button" class="icon-circle-btn" id="plate-back-btn" aria-label="Close Case Study">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      </button>
+      <div class="plate-breadcrumb">
+        RICKSMER CREATIVE // <strong id="plate-breadcrumb-room">ARCHIVE</strong>
+      </div>
+    </header>
+    <div class="plate-scroll" id="plate-scroll">
+      <div class="plate-inner" id="plate-content"></div>
+    </div>
+  </div>
+
+  <!-- Stealth Unified Studio Access Modal (Triggered ONLY by Stealth 3D Safe Box) -->
+  <div class="auth-modal" id="creative-auth-modal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="creative-auth-title">
+    <div class="auth-card">
+      <button type="button" class="icon-circle-btn auth-close-btn" id="creative-auth-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M18 6L6 18"/><path d="M6 6l12 12"/></svg>
+      </button>
+      <div class="focus-kicker">UNIFIED STUDIO KEY</div>
+      <h3 class="auth-title" id="creative-auth-title">Atelier Editor</h3>
+      <form class="auth-form" id="creative-auth-form">
+        <input class="auth-input" type="password" id="creative-auth-pass" placeholder="Password" autocomplete="current-password" required />
+        <div class="auth-error" id="creative-auth-error" hidden></div>
+        <button class="landing-yes-btn" style="width:100%" id="creative-auth-submit" type="submit">Unlock Unified Studio</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Bottom-Only Hologram Panel for Wristwatch Dev Projects Teaser Carousel -->
+  <section class="watch-carousel-panel" id="watch-carousel-panel" aria-label="Dev Projects Hologram Projector">
+    <div class="watch-carousel-row">
+      <button type="button" class="icon-circle-btn" id="watch-prev-btn" aria-label="Previous Dev Project">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <div class="watch-carousel-text" id="watch-carousel-text">
+        <div class="watch-item-cat" id="watch-item-cat"></div>
+        <div class="watch-item-title" id="watch-item-title"></div>
+        <div class="watch-item-desc" id="watch-item-desc"></div>
+      </div>
+      <button type="button" class="icon-circle-btn" id="watch-next-btn" aria-label="Next Dev Project">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
+    </div>
+    <button type="button" class="watch-portal-btn" id="watch-portal-btn">
+      View Dev Portfolio &#8599;
+    </button>
+  </section>
+
+  <!-- Bootstrap -->
+  <script type="module" src="js/creative-main.js?v=14"></script>
+</body>
+</html>
