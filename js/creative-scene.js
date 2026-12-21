@@ -2893,9 +2893,42 @@ export function initCreativeScene({
       };
       syncHandFrame();
 
+      // Realistic First-Person Human Eyelid Blink Overlay (soft feathered curved upper & lower lids)
+      const triggerPovBlink = (closeDur = 0.11, holdDur = 0.045, openDur = 0.165) => {
+        if (!window.gsap) return;
+        let wrap = document.getElementById('pov-blink-overlay');
+        if (!wrap) {
+          wrap = document.createElement('div');
+          wrap.id = 'pov-blink-overlay';
+          wrap.setAttribute('aria-hidden', 'true');
+          wrap.style.cssText = 'position:fixed;inset:0;z-index:96;pointer-events:none;overflow:hidden;';
+          const topLid = document.createElement('div');
+          topLid.className = 'pov-lid-top';
+          topLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;top:0;height:66vh;background:linear-gradient(180deg,#020306 0%,#030408 72%,rgba(3,4,8,0.86) 87%,rgba(3,4,8,0) 100%);border-bottom-left-radius:50% 18%;border-bottom-right-radius:50% 18%;will-change:transform;transform:translate3d(0,-104%,0);';
+          const botLid = document.createElement('div');
+          botLid.className = 'pov-lid-bot';
+          botLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;bottom:0;height:56vh;background:linear-gradient(0deg,#020306 0%,#030408 70%,rgba(3,4,8,0.84) 86%,rgba(3,4,8,0) 100%);border-top-left-radius:50% 18%;border-top-right-radius:50% 18%;will-change:transform;transform:translate3d(0,104%,0);';
+          wrap.append(topLid, botLid);
+          document.body.appendChild(wrap);
+        }
+        const topLid = wrap.querySelector('.pov-lid-top');
+        const botLid = wrap.querySelector('.pov-lid-bot');
+        if (!topLid || !botLid) return;
+        window.gsap.killTweensOf([topLid, botLid]);
+        const btl = window.gsap.timeline();
+        btl.fromTo(topLid, { yPercent: -104 }, { yPercent: 0, duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(botLid, { yPercent: 104 }, { yPercent: 8, duration: closeDur, ease: 'power2.in' }, 0)
+          .to(topLid, { yPercent: -104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(botLid, { yPercent: 104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur);
+      };
+
       const tl = window.gsap.timeline();
-      // 1. Calmly deproject wristwatch & raise human POV walking hand + floor shadow
-      tl.to(watchAnim, { proj: 0, lift: 0, duration: 0.65, ease: 'power2.inOut' }, 0)
+      // 0. Natural human blink just before walking to the door + mid-walk & doorway blinks!
+      tl.add(() => triggerPovBlink(0.11, 0.045, 0.165), 0.06)
+        .add(() => triggerPovBlink(0.10, 0.04, 0.155), 2.28)
+        .add(() => triggerPovBlink(0.11, 0.045, 0.17), 5.14)
+        // 1. Calmly deproject wristwatch & raise human POV walking hand + floor shadow
+        .to(watchAnim, { proj: 0, lift: 0, duration: 0.65, ease: 'power2.inOut' }, 0)
         .to(hs, { yOff: -0.34, shOp: 0.38, duration: 0.85, ease: 'power2.out', onUpdate: syncHandFrame }, 0.38)
         // 2. Unhurried grounded human walk AROUND the right side of the desk right up to the door handle
         .to(walkState, {
@@ -2992,8 +3025,37 @@ export function initCreativeScene({
         }
       });
 
-      // 1. Slow, grounded human walk out of doorway & around the desk (4.25s)
-      tl.to(st, {
+      // 1. Slow, grounded human walk out of doorway & around the desk (4.25s) + natural POV blinks!
+      const triggerArrivalBlink = (closeDur = 0.10, holdDur = 0.04, openDur = 0.16) => {
+        if (!window.gsap) return;
+        let wrap = document.getElementById('pov-blink-overlay');
+        if (!wrap) {
+          wrap = document.createElement('div');
+          wrap.id = 'pov-blink-overlay';
+          wrap.setAttribute('aria-hidden', 'true');
+          wrap.style.cssText = 'position:fixed;inset:0;z-index:96;pointer-events:none;overflow:hidden;';
+          const topLid = document.createElement('div');
+          topLid.className = 'pov-lid-top';
+          topLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;top:0;height:66vh;background:linear-gradient(180deg,#020306 0%,#030408 72%,rgba(3,4,8,0.86) 87%,rgba(3,4,8,0) 100%);border-bottom-left-radius:50% 18%;border-bottom-right-radius:50% 18%;will-change:transform;transform:translate3d(0,-104%,0);';
+          const botLid = document.createElement('div');
+          botLid.className = 'pov-lid-bot';
+          botLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;bottom:0;height:56vh;background:linear-gradient(0deg,#020306 0%,#030408 70%,rgba(3,4,8,0.84) 86%,rgba(3,4,8,0) 100%);border-top-left-radius:50% 18%;border-top-right-radius:50% 18%;will-change:transform;transform:translate3d(0,104%,0);';
+          wrap.append(topLid, botLid);
+          document.body.appendChild(wrap);
+        }
+        const topLid = wrap.querySelector('.pov-lid-top');
+        const botLid = wrap.querySelector('.pov-lid-bot');
+        if (!topLid || !botLid) return;
+        window.gsap.killTweensOf([topLid, botLid]);
+        const btl = window.gsap.timeline();
+        btl.fromTo(topLid, { yPercent: -104 }, { yPercent: 0, duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(botLid, { yPercent: 104 }, { yPercent: 8, duration: closeDur, ease: 'power2.in' }, 0)
+          .to(topLid, { yPercent: -104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(botLid, { yPercent: 104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur);
+      };
+      tl.add(() => triggerArrivalBlink(0.10, 0.04, 0.16), 0.58)
+        .add(() => triggerArrivalBlink(0.10, 0.04, 0.155), 2.96)
+        .to(st, {
         t: 1,
         duration: 4.25,
         ease: 'power1.inOut',
