@@ -1120,17 +1120,19 @@ export function initCreativeScene({
   };
   const povRig = createPovTransitionRig();
 
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.4 : 2));
+  const renderer = new THREE.WebGLRenderer({ antialias: !isTouch || modelMode, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.25 : 2));
   renderer.setSize(hostEl.clientWidth, hostEl.clientHeight);
+  renderer.domElement.style.touchAction = 'none';
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = isTouch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
   hostEl.innerHTML = '';
   hostEl.appendChild(renderer.domElement);
 
-  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), isTouch ? 4 : 8);
+  const shadowDim = isTouch ? 512 : 1024;
   const envRT = createBalancedEnv(THREE, renderer);
   scene.environment = envRT.texture;
 
@@ -1146,7 +1148,7 @@ export function initCreativeScene({
   sunLight.position.set(-3.6, 4.1, 0.85);
   sunLight.target.position.set(0.35, 0.72, -0.52);
   sunLight.castShadow = true;
-  sunLight.shadow.mapSize.set(1024, 1024);
+  sunLight.shadow.mapSize.set(shadowDim, shadowDim);
   sunLight.shadow.camera.near = 0.5;
   sunLight.shadow.camera.far = 14;
   sunLight.shadow.camera.left = -4;
@@ -1168,7 +1170,7 @@ export function initCreativeScene({
   nightSpotLight.position.set(0.0, 2.95, -0.34);
   nightSpotLight.target.position.set(0.0, 0.76, -0.58);
   nightSpotLight.castShadow = true;
-  nightSpotLight.shadow.mapSize.set(1024, 1024);
+  nightSpotLight.shadow.mapSize.set(shadowDim, shadowDim);
   nightSpotLight.shadow.camera.near = 0.6;
   nightSpotLight.shadow.camera.far = 7.5;
   nightSpotLight.shadow.bias = -0.0005;
@@ -2714,10 +2716,19 @@ export function initCreativeScene({
     applyOrbitToCamera();
   };
 
-  const onClick = () => {
+  const onClick = (e) => {
     if (modelMode || isPaused || isTransitioning || isPortalRunning) return;
+    if (e && typeof e.clientX === 'number') {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointerNDC.set(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+    }
     raycaster.setFromCamera(pointerNDC, camera);
 
+    if (focusedRoomId === 'stack') {
+      const cHits = raycaster.intersectObjects(drawerCardMeshes, false);
+      hoveredDrawerCard = cHits.length ? cHits[0].object : null;
+      return;
+    }
     if (focusedRoomId === 'artifacts') {
       const hits = raycaster.intersectObjects(hitMeshes, false);
       if (hits.length && hits[0].object.userData.roomId === 'artifacts') swapArtifactCard();
@@ -2761,6 +2772,7 @@ export function initCreativeScene({
   const onContextMenu = (e) => { if (modelMode) e.preventDefault(); };
   renderer.domElement.addEventListener('pointerdown', onPointerDown);
   window.addEventListener('pointerup', onPointerUp);
+  window.addEventListener('pointercancel', onPointerUp);
   renderer.domElement.addEventListener('pointermove', onPointerMove);
   renderer.domElement.addEventListener('wheel', onWheel, { passive: false });
   renderer.domElement.addEventListener('contextmenu', onContextMenu);
@@ -3042,8 +3054,8 @@ export function initCreativeScene({
     const t = clock.getElapsedTime();
 
     if (!modelMode) {
-      if (t - lastPadDraw >= 0.06) { lastPadDraw = t; motionPad.render(t); watchDial.render(t); }
-      const winInterval = nightState.animActive ? 0.025 : 0.12;
+      if (t - lastPadDraw >= (isTouch ? 0.11 : 0.06)) { lastPadDraw = t; motionPad.render(t); watchDial.render(t); }
+      const winInterval = nightState.animActive ? (isTouch ? 0.04 : 0.025) : (isTouch ? 0.22 : 0.12);
       if (t - lastWinDraw >= winInterval) {
         lastWinDraw = t;
         liveWindow.render(t, nightState.phase, nightState.timeBoost);
@@ -3189,11 +3201,32 @@ export function initCreativeScene({
     }
   };
 
+  let baseArtFov = 38;
+  const applyResponsiveFov = (w, h) => {
+    const aspect = w / Math.max(h, 1);
+    const mobileWideBoost = (!modelMode && aspect > 1.92 && h < 540)
+      ? Math.min(7, (aspect - 1.82) * 14)
+      : 0;
+    camera.fov = baseArtFov + mobileWideBoost;
+    camera.aspect = aspect;
+    camera.updateProjectionMatrix();
+  };
   const resize = () => {
     const w = Math.max(hostEl.clientWidth, 1), h = Math.max(hostEl.clientHeight, 1);
-    camera.aspect = w / h; camera.updateProjectionMatrix(); renderer.setSize(w, h);
+    applyResponsiveFov(w, h);
+    renderer.setSize(w, h);
   };
+  applyResponsiveFov(Math.max(hostEl.clientWidth, 1), Math.max(hostEl.clientHeight, 1));
   window.addEventListener('resize', resize);
+
+  let pausedByHidden = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      if (!isPaused) { pausedByHidden = true; isPaused = true; if (rafId) { cancelAnimationFrame(rafId); rafId = null; } }
+    } else if (pausedByHidden) {
+      pausedByHidden = false; isPaused = false; clock.getDelta(); tick();
+    }
+  });
 
   tick();
   onReady?.();

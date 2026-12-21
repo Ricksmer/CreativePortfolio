@@ -1092,3 +1092,132 @@ body.is-night .landing-yes-btn {
 body.is-night .landing-yes-btn:hover {
   background: #ffffff;
 }
+
+/* --------------------------------------------------------------------------
+   Mobile & Tablet Responsive Optimization (Landscape 3D + Portrait Gate/Summary)
+   -------------------------------------------------------------------------- */
+button, a { touch-action: manipulation; }
+
+@media (max-width: 1024px) and (min-height: 541px) {
+  .studio-focus-panel,
+  .studio-focus-panel--right.is-wide-single,
+  .studio-focus-panel--left.is-half-screen,
+  .studio-focus-panel.is-compact-stack {
+    width: min(420px, 46vw);
+    min-width: 280px;
+  }
+}
+
+/* Mobile Landscape — Full 3D Art Atelier + Notch Safe-Area Insets + Compact Panels */
+@media (max-height: 540px) and (orientation: landscape), (max-width: 920px) and (orientation: landscape) {
+  .studio-topbar {
+    padding: 10px max(16px, env(safe-area-inset-right)) 10px max(50px, calc(env(safe-area-inset-left) + 42px));
+  }
+  .studio-wordmark { font-size: 0.82rem; }
+  .studio-sub-index,
+  .studio-sep,
+  .studio-time-text { display: none; }
+  .studio-text-link { padding: 5px 10px; font-size: 0.62rem; }
+
+  .torn-rail {
+    width: calc(34px + env(safe-area-inset-left));
+    padding: 46px 0 14px env(safe-area-inset-left);
+    gap: 14px;
+  }
+  .torn-rail-item { font-size: 0.54rem; letter-spacing: 0.1em; gap: 5px; }
+
+  .studio-global-back {
+    top: 12px;
+    left: max(12px, env(safe-area-inset-left));
+    width: 38px;
+    height: 38px;
+  }
+
+  .studio-focus-panel {
+    width: min(295px, 36vw);
+    min-width: 215px;
+  }
+  .studio-focus-panel--right.is-wide-single {
+    width: 42vw;
+    min-width: 245px;
+  }
+  .studio-focus-panel--left.is-half-screen {
+    width: 46vw;
+    min-width: 245px;
+  }
+  .studio-focus-panel.is-compact-stack {
+    width: 30vw;
+    min-width: 190px;
+  }
+  .studio-focus-body,
+  .studio-focus-panel--left.is-half-screen .studio-focus-body {
+    padding: 50px max(18px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    -webkit-overflow-scrolling: touch;
+  }
+  .focus-header { padding-bottom: 10px; margin-bottom: 12px; }
+  .focus-kicker { font-size: 0.56rem; }
+  .focus-title { font-size: 1.38rem; }
+  .focus-hint { font-size: 0.74rem; line-height: 1.45; }
+  .focus-work-card { padding: 11px 13px; }
+  .work-card-title { font-size: 0.88rem; }
+  .work-card-sub { font-size: 0.74rem; line-height: 1.42; margin-bottom: 8px; }
+  .tool-chip { padding: 6px 8px; font-size: 0.72rem; }
+  .focus-contact-row { padding: 9px 0; font-size: 0.78rem; }
+
+  .book-side-btn { width: 40px; height: 40px; }
+  .book-side-btn--left { left: max(12px, env(safe-area-inset-left)); }
+  .book-side-btn--right { right: max(12px, env(safe-area-inset-right)); }
+
+  .watch-carousel-panel {
+    padding: 14px max(18px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    gap: 6px;
+  }
+  .watch-carousel-row { gap: 14px; }
+  .watch-item-cat { font-size: 0.58rem; margin-bottom: 2px; }
+  .watch-item-title { font-size: 1.28rem; margin-bottom: 2px; }
+  .watch-item-desc {
+    font-size: 0.72rem;
+    line-height: 1.36;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .watch-portal-btn { padding: 7px 16px; font-size: 0.62rem; }
+
+  .creative-landing,
+  .landscape-gate {
+    min-height: 100dvh;
+    padding: 18px 20px;
+  }
+  .landing-headline { font-size: clamp(1.9rem, 4.8vw, 3rem); margin-bottom: 8px; }
+  .landing-sub { font-size: 0.62rem; margin-bottom: 18px; }
+  .landing-yes-btn { padding: 10px 32px; font-size: 0.8rem; }
+}
+
+/* Mobile Portrait — Crisp Landing, Rotate Prompt, Summary & Editorial Plates */
+@media (max-width: 640px) and (orientation: portrait) {
+  .creative-landing,
+  .landscape-gate {
+    min-height: 100dvh;
+    padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+  }
+  .landing-headline {
+    white-space: normal;
+    font-size: clamp(2.15rem, 9.6vw, 3.2rem);
+    line-height: 1.08;
+  }
+  .landing-sub {
+    font-size: 0.64rem;
+    letter-spacing: 0.13em;
+    line-height: 1.5;
+  }
+  .summary-topbar,
+  .plate-nav {
+    padding: max(12px, env(safe-area-inset-top)) 16px 12px;
+  }
+  .summary-scroll { padding: 28px 16px max(64px, env(safe-area-inset-bottom)); }
+  .summary-grid,
+  .plate-meta-grid { grid-template-columns: 1fr; }
+  .plate-scroll { padding: 28px 16px max(64px, env(safe-area-inset-bottom)); }
+}
