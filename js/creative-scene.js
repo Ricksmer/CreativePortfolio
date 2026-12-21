@@ -1544,10 +1544,11 @@ export function initCreativeScene({
   const matSpkTerra = new THREE.MeshStandardMaterial({ color: 0xd95b38, roughness: 0.42, metalness: 0.08 });
   const matSpkCobalt = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.42, metalness: 0.08 });
   const artSpkLedMat = new THREE.MeshStandardMaterial({
-    color: 0x45382c,
-    emissive: new THREE.Color(0xffb84d),
+    color: 0x1a261e,
+    emissive: new THREE.Color(0x22c55e),
     emissiveIntensity: 0.0,
-    roughness: 0.25
+    roughness: 0.22,
+    metalness: 0.08
   });
 
   // Warm walnut outer wrap + ivory front cabinet
@@ -1571,6 +1572,28 @@ export function initCreativeScene({
   artTweetRim.position.set(0.076, 0.19, 0.109); artSpeakerGroup.add(artTweetRim);
   const artTweetDome = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), matCharcoal);
   artTweetDome.rotation.x = Math.PI / 2; artTweetDome.position.set(0.076, 0.19, 0.104); artSpeakerGroup.add(artTweetDome);
+
+  // Front-Face Tiny Circular Power Indicator Bulb (Dark when OFF, Crisp Glowing Green when ON!)
+  const artFrontLedRing = new THREE.Mesh(new THREE.TorusGeometry(0.012, 0.003, 10, 20), matBrass);
+  artFrontLedRing.position.set(0.082, 0.072, 0.108); artSpeakerGroup.add(artFrontLedRing);
+  const artFrontLedBulb = new THREE.Mesh(new THREE.SphereGeometry(0.010, 14, 12), artSpkLedMat);
+  artFrontLedBulb.position.set(0.082, 0.072, 0.109); artFrontLedBulb.userData.skipOutline = true; artSpeakerGroup.add(artFrontLedBulb);
+
+  const artLedGlowC = document.createElement('canvas');
+  artLedGlowC.width = 64; artLedGlowC.height = 64;
+  const algCtx = artLedGlowC.getContext('2d');
+  const algGrad = algCtx.createRadialGradient(32, 32, 2, 32, 32, 30);
+  algGrad.addColorStop(0, 'rgba(74, 222, 128, 0.95)');
+  algGrad.addColorStop(0.45, 'rgba(34, 197, 94, 0.42)');
+  algGrad.addColorStop(1, 'rgba(34, 197, 94, 0)');
+  algCtx.fillStyle = algGrad; algCtx.fillRect(0, 0, 64, 64);
+  const artFrontLedHalo = new THREE.Sprite(
+    new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(artLedGlowC), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false })
+  );
+  artFrontLedHalo.scale.set(0.075, 0.075, 1);
+  artFrontLedHalo.position.set(0.082, 0.072, 0.122);
+  artFrontLedHalo.userData.skipOutline = true;
+  artSpeakerGroup.add(artFrontLedHalo);
 
   // Top brass toggle switch + glowing amber power LED + rotary dial
   const artSpkDeck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.008, 0.07), matBrass);
@@ -3717,7 +3740,9 @@ export function initCreativeScene({
         artSpeakerGroup.scale.set(sXZ, sY, sXZ);
         artSpeakerGroup.position.y = 0.018 + thump * 0.0025;
         artSpeakerGroup.rotation.z = on ? Math.sin(t * 28) * thump * 0.006 : 0;
-        artSpkLedMat.emissiveIntensity = on ? (1.1 + thump * 0.65) : (hoveredSpeaker || nightState.isNight ? 0.25 : 0.0);
+        artSpkLedMat.color.setHex(on ? 0x4ade80 : 0x1a261e);
+        artSpkLedMat.emissiveIntensity = on ? (1.7 + thump * 0.7) : 0.0;
+        artFrontLedHalo.material.opacity = on ? (0.72 + thump * 0.25) : 0.0;
       }
       const winInterval = nightState.animActive ? 0.05 : 0.28;
       if (t - lastWinDraw >= winInterval) {
