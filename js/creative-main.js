@@ -11,8 +11,8 @@ import {
   resolveUnifiedStudioUrl,
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
-} from './creative-data.js?v=15';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=15';
+} from './creative-data.js?v=16';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=16';
 
 function esc(s = '') {
   return String(s ?? '')
