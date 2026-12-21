@@ -439,6 +439,90 @@ export async function loadCreativeWorkspace() {
   return merged;
 }
 
+export async function loadCreativePeerReviews() {
+  try {
+    const res = await fetch(
+      `${SUPABASE_URL}/rest/v1/peer_reviews?portfolio=eq.art&status=eq.approved&order=featured_order.asc,created_at.desc&select=*`,
+      { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } }
+    );
+    if (!res.ok) return [];
+    const rows = await res.json();
+    return Array.isArray(rows) ? rows : [];
+  } catch {
+    return [];
+  }
+}
+
+export async function uploadCreativePeerAvatar(file) {
+  if (!file) return '';
+  if (!/^image\/(jpeg|jpg|png|webp|gif)$/i.test(file.type || '')) {
+    throw new Error('Please upload a JPG, PNG, or WebP image.');
+  }
+  const blob = await new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('Could not read image file.'));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Invalid image file.'));
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        canvas.width = 240; canvas.height = 240;
+        const ctx = canvas.getContext('2d');
+        const side = Math.min(img.width, img.height);
+        ctx.drawImage(img, (img.width - side) / 2, (img.height - side) / 2, side, side, 0, 0, 240, 240);
+        canvas.toBlob((out) => (out ? resolve(out) : reject(new Error('Compression failed.'))), 'image/jpeg', 0.86);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+
+  const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
+    auth: { persistSession: false, autoRefreshToken: false }
+  });
+  if (!sb) throw new Error('Storage client unavailable.');
+  const path = `peer-avatars/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.jpg`;
+  const { error } = await sb.storage.from('portfolio-assets').upload(path, blob, { cacheControl: '3600', upsert: false, contentType: 'image/jpeg' });
+  if (error) throw error;
+  const { data } = sb.storage.from('portfolio-assets').getPublicUrl(path);
+  return data?.publicUrl || '';
+}
+
+export async function submitCreativePeerReview({ reviewer_name, organization = '', position = '', review_text, avatarFile = null }) {
+  const cleanName = String(reviewer_name || '').trim().slice(0, 80);
+  const cleanOrg = String(organization || '').trim().slice(0, 120);
+  const cleanPos = String(position || '').trim().slice(0, 120);
+  const cleanText = String(review_text || '').trim().slice(0, 500);
+  if (!cleanName) throw new Error('Please enter your name.');
+  if (cleanText.length < 5) throw new Error('Please write at least a short review (5+ characters).');
+
+  let avatar_url = '';
+  if (avatarFile) avatar_url = await uploadCreativePeerAvatar(avatarFile);
+
+  const res = await fetch(`${SUPABASE_URL}/rest/v1/peer_reviews`, {
+    method: 'POST',
+    headers: {
+      apikey: SUPABASE_PUBLISHABLE_KEY,
+      Authorization: `Bearer ${SUPABASE_PUBLISHABLE_KEY}`,
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify([{
+      reviewer_name: cleanName,
+      organization: cleanOrg,
+      position: cleanPos,
+      avatar_url,
+      review_text: cleanText,
+      portfolio: 'art',
+      status: 'pending'
+    }])
+  });
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(errText || 'Could not submit review.');
+  }
+  return true;
+}
+
 export async function signInUnifiedStudio(password) {
   const sb = window.supabase?.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY, {
     auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false, storageKey: 'atelier_supabase_auth' }

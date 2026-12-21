@@ -1221,3 +1221,210 @@ button, a { touch-action: manipulation; }
   .plate-meta-grid { grid-template-columns: 1fr; }
   .plate-scroll { padding: 28px 16px max(64px, env(safe-area-inset-bottom)); }
 }
+
+/* ==========================================================================
+   Art-Gaeo Chat Panel & Creative Corkboard Peer Reviews (Day + Night Mode)
+   ========================================================================== */
+.studio-focus-panel.is-gaeo-chat .studio-focus-body,
+.studio-focus-panel.is-reviews-panel .studio-focus-body {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding-top: 26px;
+  padding-bottom: 22px;
+}
+
+.gaeo-chat-shell,
+.reviews-panel-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  gap: 12px;
+}
+
+.gaeo-chat-head,
+.reviews-panel-head {
+  flex-shrink: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.gaeo-chat-head-row,
+.reviews-panel-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.gaeo-reset-btn { width: 34px; height: 34px; flex-shrink: 0; }
+
+.gaeo-security-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 6px;
+  font-family: var(--font-mono);
+  font-size: 0.58rem;
+  letter-spacing: 0.12em;
+  color: #b45309;
+}
+
+.gaeo-status-dot {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: #d97706; box-shadow: 0 0 8px rgba(217, 119, 6, 0.55);
+}
+
+.gaeo-chat-log,
+.reviews-list,
+.reviews-form {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-right: 4px;
+}
+
+.gaeo-msg {
+  max-width: 92%;
+  padding: 11px 13px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid var(--hairline);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.gaeo-msg--gaeo { align-self: flex-start; border-left: 3px solid #d97706; }
+.gaeo-msg--user { align-self: flex-end; background: rgba(236, 228, 214, 0.9); border-right: 3px solid #14161c; }
+.gaeo-msg--shield { border-left-color: #d9532f; background: rgba(254, 242, 242, 0.92); }
+.gaeo-msg-meta { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.14em; color: var(--ink-muted); }
+.gaeo-msg--gaeo .gaeo-msg-meta { color: #b45309; }
+.gaeo-msg--shield .gaeo-msg-meta { color: #b91c1c; }
+.gaeo-msg-text { font-size: 0.84rem; line-height: 1.54; color: var(--ink-primary); white-space: pre-line; word-break: break-word; }
+
+.gaeo-typing-dots { display: inline-flex; gap: 5px; padding: 3px 0; }
+.gaeo-typing-dots span { width: 6px; height: 6px; border-radius: 50%; background: #d97706; animation: gaeoDot 900ms infinite ease-in-out; }
+.gaeo-typing-dots span:nth-child(2) { animation-delay: 140ms; }
+.gaeo-typing-dots span:nth-child(3) { animation-delay: 280ms; }
+@keyframes gaeoDot { 0%, 80%, 100% { opacity: 0.3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-4px); } }
+
+.gaeo-chips { flex-shrink: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.gaeo-chip {
+  padding: 5px 10px;
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.05em;
+  color: var(--ink-primary);
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(217, 119, 6, 0.32);
+  cursor: pointer;
+}
+.gaeo-chip:hover { border-color: #d97706; background: rgba(245, 158, 11, 0.14); }
+
+.gaeo-chat-form { flex-shrink: 0; display: flex; gap: 8px; padding-top: 8px; border-top: 1px solid var(--hairline); }
+.gaeo-chat-input {
+  flex: 1 1 auto; min-width: 0; padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.94); border: 1px solid var(--hairline-strong);
+  color: var(--ink-primary); font-family: inherit; font-size: 0.84rem; outline: none;
+}
+.gaeo-chat-input:focus { border-color: #d97706; }
+.gaeo-send-btn {
+  width: 44px; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  background: #d95b38; color: #ffffff; border: none; cursor: pointer;
+}
+
+/* Creative Peer Reviews */
+.reviews-toggle-btn,
+.reviews-submit-btn {
+  padding: 8px 14px;
+  font-family: var(--font-mono);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: #d95b38;
+  border: none;
+  cursor: pointer;
+}
+.reviews-submit-btn { width: 100%; padding: 11px 16px; }
+.reviews-sub-note { margin: 0; font-size: 0.78rem; line-height: 1.5; color: var(--ink-secondary); }
+.review-note-card,
+.reviews-empty-card,
+.reviews-avatar-row {
+  padding: 14px 15px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid var(--hairline);
+  border-left: 3px solid #d97706;
+}
+.review-note-card { cursor: pointer; display: flex; flex-direction: column; gap: 10px; }
+.review-note-card.is-selected { border-left-color: #d95b38; box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08); }
+.review-card-top,
+.reviews-avatar-row { display: flex; align-items: center; gap: 12px; }
+.review-card-avatar,
+.reviews-avatar-preview {
+  width: 42px; height: 42px; border-radius: 50%; overflow: hidden; flex-shrink: 0;
+  display: flex; align-items: center; justify-content: center;
+  background: #fef3c7; border: 1px solid #d97706; color: #92400e; font-weight: 700; font-size: 0.85rem;
+}
+.review-card-avatar img,
+.reviews-avatar-preview img { width: 100%; height: 100%; object-fit: cover; }
+.review-card-name { font-weight: 700; font-size: 0.94rem; color: var(--ink-primary); }
+.review-card-sub { font-family: var(--font-mono); font-size: 0.6rem; color: #b45309; text-transform: uppercase; margin-top: 2px; }
+.review-card-quote { margin: 0; font-size: 0.84rem; line-height: 1.58; color: var(--ink-primary); }
+.reviews-empty-card { display: flex; flex-direction: column; gap: 10px; }
+.reviews-empty-card h3 { margin: 0; font-family: var(--font-display); font-size: 1.25rem; }
+.reviews-empty-card p { margin: 0; font-size: 0.82rem; line-height: 1.55; color: var(--ink-secondary); }
+.reviews-avatar-controls { display: flex; flex-direction: column; gap: 4px; }
+.reviews-upload-btn {
+  width: fit-content; padding: 6px 11px; font-family: var(--font-mono); font-size: 0.6rem;
+  letter-spacing: 0.08em; text-transform: uppercase; color: #92400e;
+  border: 1px solid #d97706; background: #fef3c7; cursor: pointer;
+}
+.reviews-upload-hint, .reviews-char-count { font-family: var(--font-mono); font-size: 0.56rem; color: var(--ink-muted); }
+.reviews-char-count { text-align: right; }
+.reviews-form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.reviews-field { display: flex; flex-direction: column; gap: 5px; }
+.reviews-field label { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-secondary); }
+.reviews-input, .reviews-textarea {
+  width: 100%; padding: 9px 11px; background: #ffffff; border: 1px solid var(--hairline-strong);
+  color: var(--ink-primary); font-family: inherit; font-size: 0.84rem; outline: none;
+}
+.reviews-textarea { min-height: 100px; resize: vertical; }
+.reviews-form-status { padding: 9px 11px; font-size: 0.78rem; line-height: 1.45; border: 1px solid transparent; }
+.reviews-form-status.is-success { background: #ecfdf5; border-color: #10b981; color: #065f46; }
+.reviews-form-status.is-error { background: #fef2f2; border-color: #ef4444; color: #991b1b; }
+
+/* Night Mode Overrides for Art-Gaeo & Creative Reviews */
+body.is-night .gaeo-security-badge,
+body.is-night .gaeo-msg--gaeo .gaeo-msg-meta,
+body.is-night .review-card-sub { color: #fbbf24; }
+body.is-night .gaeo-msg,
+body.is-night .review-note-card,
+body.is-night .reviews-empty-card,
+body.is-night .reviews-avatar-row,
+body.is-night .gaeo-chip { background: #1a2030; color: #eef2fa; border-color: rgba(226, 234, 248, 0.16); }
+body.is-night .gaeo-msg--user { background: #263048; border-right-color: #e2e8f0; }
+body.is-night .gaeo-msg--shield { background: rgba(68, 30, 18, 0.72); border-color: rgba(248, 113, 113, 0.35); }
+body.is-night .gaeo-msg--shield .gaeo-msg-meta { color: #fca5a5; }
+body.is-night .gaeo-chat-input,
+body.is-night .reviews-input,
+body.is-night .reviews-textarea { background: #101420; color: #eef2fa; border-color: rgba(226, 234, 248, 0.22); }
+body.is-night .reviews-upload-btn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
+
+/* Extra-Clean Mobile Landscape Tuning for Art-Gaeo & Reviews */
+@media (max-height: 540px) and (orientation: landscape) {
+  .studio-focus-panel.is-wide-single { width: min(49vw, 430px); }
+  .studio-focus-panel.is-gaeo-chat .studio-focus-body,
+  .studio-focus-panel.is-reviews-panel .studio-focus-body { padding-top: 14px; padding-bottom: 12px; }
+  .gaeo-security-badge { display: none; }
+  .gaeo-chip { padding: 3px 7px; font-size: 0.56rem; }
+  .gaeo-msg { padding: 7px 10px; }
+  .gaeo-msg-text, .review-card-quote { font-size: 0.74rem; line-height: 1.42; }
+  .reviews-form-grid { grid-template-columns: 1fr; gap: 7px; }
+  .reviews-textarea { min-height: 68px; }
+}

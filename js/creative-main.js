@@ -7,12 +7,15 @@
 
 import {
   loadCreativeWorkspace,
+  loadCreativePeerReviews,
+  submitCreativePeerReview,
   resolveDevAtelierUrl,
   resolveUnifiedStudioUrl,
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
-} from './creative-data.js?v=16';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=17';
+} from './creative-data.js?v=18';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=18';
+import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=1';
 
 function esc(s = '') {
   return String(s ?? '')
@@ -95,7 +98,15 @@ function renderLightweightSummary(data) {
 
 async function bootstrap() {
   initClock();
-  const data = await loadCreativeWorkspace();
+  const [data, initialArtReviews] = await Promise.all([
+    loadCreativeWorkspace(),
+    loadCreativePeerReviews()
+  ]);
+  let artPeerReviews = Array.isArray(initialArtReviews) ? initialArtReviews : [];
+  let artReviewIdx = 0;
+  let artReviewFormOpen = false;
+  const artGaeoSession = createArtGaeoSession();
+  let artGaeoTimer = null;
   const devUrl = resolveDevAtelierUrl(data.devPortfolioUrl);
   const unifiedStudioUrl = resolveUnifiedStudioUrl(data.devPortfolioUrl);
 
@@ -309,9 +320,259 @@ async function bootstrap() {
     tornRailEl?.classList.add('is-hidden');
     globalBackBtn?.classList.add('is-visible');
     leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack');
-    rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack');
+    rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack', 'is-gaeo-chat', 'is-reviews-panel');
+    leftPanelEl?.setAttribute('aria-hidden', 'true');
+    rightPanelEl?.setAttribute('aria-hidden', 'true');
     lookbookBarEl?.classList.remove('is-open');
     watchPanelEl?.classList.remove('is-open');
+
+    if (roomId === 'gaeo') {
+      const mountArtGaeoPanel = () => {
+        if (!rightContentEl) return;
+        rightContentEl.innerHTML = '';
+        const shell = document.createElement('div');
+        shell.className = 'gaeo-chat-shell';
+
+        const head = document.createElement('div');
+        head.className = 'gaeo-chat-head';
+        head.innerHTML = `
+          <div class="gaeo-chat-head-row">
+            <div>
+              <div class="focus-kicker">WINDOW COMPANION &middot; SESSION ONLY</div>
+              <h2 class="focus-title" style="margin-bottom:2px;">Art-Gaeo</h2>
+            </div>
+            <button type="button" class="icon-circle-btn gaeo-reset-btn" id="art-gaeo-reset" title="Clear session chat" aria-label="Clear session chat">
+              <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+            </button>
+          </div>
+          <div class="gaeo-security-badge">
+            <span class="gaeo-status-dot" aria-hidden="true"></span>
+            <span>CREATIVE-SCOPED &middot; NO WEB ACCESS &middot; PRIVATE SESSION</span>
+          </div>
+        `;
+        shell.appendChild(head);
+
+        const logEl = document.createElement('div');
+        logEl.className = 'gaeo-chat-log';
+        logEl.setAttribute('role', 'log');
+        logEl.setAttribute('aria-live', 'polite');
+        shell.appendChild(logEl);
+
+        const renderMsgs = () => {
+          logEl.innerHTML = '';
+          artGaeoSession.getMessages().forEach((m) => {
+            const b = document.createElement('div');
+            b.className = `gaeo-msg gaeo-msg--${m.role}${m.mood === 'shield' ? ' gaeo-msg--shield' : ''}`;
+            const meta = document.createElement('div');
+            meta.className = 'gaeo-msg-meta';
+            meta.textContent = m.role === 'user' ? 'YOU' : (m.mood === 'shield' ? 'ART-GAEO · SHIELD' : 'ART-GAEO');
+            const txt = document.createElement('div');
+            txt.className = 'gaeo-msg-text';
+            txt.textContent = m.text;
+            b.append(meta, txt);
+            logEl.appendChild(b);
+          });
+          logEl.scrollTop = logEl.scrollHeight;
+        };
+
+        const chips = document.createElement('div');
+        chips.className = 'gaeo-chips';
+        ART_GAEO_QUICK_PROMPTS.forEach((p) => {
+          const c = document.createElement('button');
+          c.type = 'button'; c.className = 'gaeo-chip'; c.textContent = p;
+          c.addEventListener('click', () => submitArtQuery(p));
+          chips.appendChild(c);
+        });
+        shell.appendChild(chips);
+
+        const form = document.createElement('form');
+        form.className = 'gaeo-chat-form';
+        form.setAttribute('autocomplete', 'off');
+        const input = document.createElement('input');
+        input.type = 'text'; input.className = 'gaeo-chat-input'; input.maxLength = 260;
+        input.placeholder = 'Ask Art-Gaeo about this Creative Studio…';
+        input.setAttribute('aria-label', 'Message Art-Gaeo');
+        const sendBtn = document.createElement('button');
+        sendBtn.type = 'submit'; sendBtn.className = 'gaeo-send-btn'; sendBtn.setAttribute('aria-label', 'Send');
+        sendBtn.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg>';
+        form.append(input, sendBtn);
+        shell.appendChild(form);
+
+        const submitArtQuery = (raw) => {
+          const cleaned = String(raw || '').trim();
+          if (!cleaned) return;
+          if (artGaeoTimer) { clearTimeout(artGaeoTimer); artGaeoTimer = null; }
+          logEl.innerHTML = '';
+          [...artGaeoSession.getMessages(), { role: 'user', text: cleaned.slice(0, 260) }].forEach((m) => {
+            const b = document.createElement('div');
+            b.className = `gaeo-msg gaeo-msg--${m.role}${m.mood === 'shield' ? ' gaeo-msg--shield' : ''}`;
+            const meta = document.createElement('div'); meta.className = 'gaeo-msg-meta';
+            meta.textContent = m.role === 'user' ? 'YOU' : (m.mood === 'shield' ? 'ART-GAEO · SHIELD' : 'ART-GAEO');
+            const txt = document.createElement('div'); txt.className = 'gaeo-msg-text'; txt.textContent = m.text;
+            b.append(meta, txt); logEl.appendChild(b);
+          });
+          const typing = document.createElement('div');
+          typing.className = 'gaeo-msg gaeo-msg--gaeo';
+          typing.innerHTML = '<div class="gaeo-msg-meta">ART-GAEO</div><div class="gaeo-typing-dots"><span></span><span></span><span></span></div>';
+          logEl.appendChild(typing);
+          logEl.scrollTop = logEl.scrollHeight;
+          studio?.setArtGaeoMood?.('thinking');
+          input.value = '';
+          artGaeoTimer = setTimeout(() => {
+            artGaeoTimer = null;
+            const reply = artGaeoSession.respond(cleaned, data);
+            renderMsgs();
+            studio?.setArtGaeoMood?.(reply?.mood || 'idle');
+          }, 340);
+        };
+
+        form.addEventListener('submit', (e) => { e.preventDefault(); submitArtQuery(input.value); });
+        head.querySelector('#art-gaeo-reset')?.addEventListener('click', () => {
+          if (artGaeoTimer) { clearTimeout(artGaeoTimer); artGaeoTimer = null; }
+          artGaeoSession.clear();
+          renderMsgs();
+          studio?.setArtGaeoMood?.('happy');
+        });
+        rightContentEl.appendChild(shell);
+        renderMsgs();
+      };
+      mountArtGaeoPanel();
+      rightPanelEl?.classList.add('is-open', 'is-wide-single', 'is-gaeo-chat');
+      rightPanelEl?.setAttribute('aria-hidden', 'false');
+      return;
+    }
+
+    if (roomId === 'reviews') {
+      artReviewFormOpen = false;
+      const getInit = (n = '') => String(n || 'PR').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase() || 'PR';
+      const mountArtReviewsPanel = () => {
+        if (!rightContentEl) return;
+        rightContentEl.innerHTML = '';
+        const shell = document.createElement('div');
+        shell.className = 'reviews-panel-shell';
+
+        const head = document.createElement('div');
+        head.className = 'reviews-panel-head';
+        const tw = document.createElement('div');
+        tw.innerHTML = '<div class="focus-kicker">CORKBOARD STICKY NOTES &middot; CREATIVE</div><h2 class="focus-title" style="margin-bottom:2px;">Peer Reviews</h2>';
+        const tBtn = document.createElement('button');
+        tBtn.type = 'button'; tBtn.className = 'reviews-toggle-btn';
+        tBtn.textContent = artReviewFormOpen ? '← View Notes' : '+ Add Review';
+        tBtn.addEventListener('click', () => { artReviewFormOpen = !artReviewFormOpen; mountArtReviewsPanel(); });
+        head.append(tw, tBtn);
+        shell.appendChild(head);
+
+        if (artReviewFormOpen) {
+          const note = document.createElement('p');
+          note.className = 'reviews-sub-note';
+          note.textContent = 'Collaborated with Ricksmer on design, branding, pubmats, or motion? Pin a creative review — Ricksmer will approve it before it appears on the corkboard.';
+          shell.appendChild(note);
+
+          const form = document.createElement('form');
+          form.className = 'reviews-form'; form.setAttribute('autocomplete', 'off');
+
+          let avFile = null;
+          const avRow = document.createElement('div'); avRow.className = 'reviews-avatar-row';
+          const avPrev = document.createElement('div'); avPrev.className = 'reviews-avatar-preview'; avPrev.textContent = 'PR';
+          const avCtrl = document.createElement('div'); avCtrl.className = 'reviews-avatar-controls';
+          const fLbl = document.createElement('label'); fLbl.className = 'reviews-upload-btn'; fLbl.textContent = 'Upload Profile Photo';
+          const fInp = document.createElement('input'); fInp.type = 'file'; fInp.accept = 'image/jpeg,image/png,image/webp'; fInp.hidden = true;
+          fLbl.appendChild(fInp);
+          const fHint = document.createElement('span'); fHint.className = 'reviews-upload-hint'; fHint.textContent = 'Optional · JPG, PNG or WebP';
+          avCtrl.append(fLbl, fHint); avRow.append(avPrev, avCtrl); form.appendChild(avRow);
+
+          fInp.addEventListener('change', () => {
+            const f = fInp.files?.[0]; if (!f) return;
+            avFile = f; fHint.textContent = f.name.slice(0, 32);
+            const rd = new FileReader();
+            rd.onload = () => { avPrev.innerHTML = ''; const img = document.createElement('img'); img.src = rd.result; img.alt = ''; avPrev.appendChild(img); };
+            rd.readAsDataURL(f);
+          });
+
+          const mk = (lbl, ph, max, req, ta = false) => {
+            const w = document.createElement('div'); w.className = 'reviews-field';
+            const l = document.createElement('label'); l.textContent = lbl;
+            const e = document.createElement(ta ? 'textarea' : 'input');
+            if (!ta) e.type = 'text';
+            e.className = ta ? 'reviews-textarea' : 'reviews-input';
+            e.placeholder = ph; e.maxLength = max; if (req) e.required = true;
+            w.append(l, e); return { w, e };
+          };
+          const fName = mk('Your Name *', 'e.g., Jamie Cruz', 80, true);
+          const fPos = mk('Position / Role *', 'e.g., Co-Designer · Officer', 120, true);
+          const fOrg = mk('Organization / Affiliation *', 'e.g., GDGoC CIT-U · CMAP', 120, true);
+          const fTxt = mk('Creative Review / Experience *', 'What was it like collaborating creatively with Ricksmer?', 480, true, true);
+          const cnt = document.createElement('div'); cnt.className = 'reviews-char-count'; cnt.textContent = '0 / 480';
+          fTxt.w.appendChild(cnt);
+          fTxt.e.addEventListener('input', () => { cnt.textContent = `${fTxt.e.value.length} / 480`; });
+          fName.e.addEventListener('input', () => { if (!avFile) avPrev.textContent = getInit(fName.e.value); });
+
+          const gr = document.createElement('div'); gr.className = 'reviews-form-grid'; gr.append(fPos.w, fOrg.w);
+          const stBox = document.createElement('div'); stBox.className = 'reviews-form-status'; stBox.hidden = true;
+          const subBtn = document.createElement('button'); subBtn.type = 'submit'; subBtn.className = 'reviews-submit-btn'; subBtn.textContent = 'Submit Review for Approval';
+          form.append(fName.w, gr, fTxt.w, stBox, subBtn);
+          shell.appendChild(form);
+
+          form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            stBox.hidden = true; subBtn.disabled = true; subBtn.textContent = 'Submitting…';
+            try {
+              await submitCreativePeerReview({
+                reviewer_name: fName.e.value, position: fPos.e.value, organization: fOrg.e.value,
+                review_text: fTxt.e.value, avatarFile: avFile
+              });
+              stBox.hidden = false; stBox.className = 'reviews-form-status is-success';
+              stBox.textContent = 'Submitted! Your sticky note is waiting for Ricksmer’s approval in Studio Edit Mode.';
+              form.reset(); avFile = null; avPrev.innerHTML = 'PR'; cnt.textContent = '0 / 480';
+              fHint.textContent = 'Optional · JPG, PNG or WebP';
+            } catch (err) {
+              stBox.hidden = false; stBox.className = 'reviews-form-status is-error';
+              stBox.textContent = err?.message || 'Could not submit review right now.';
+            } finally {
+              subBtn.disabled = false; subBtn.textContent = 'Submit Review for Approval';
+            }
+          });
+        } else if (!artPeerReviews.length) {
+          const emp = document.createElement('div'); emp.className = 'reviews-empty-card';
+          emp.innerHTML = '<h3>No approved creative notes pinned yet</h3><p>Collaborated with Ricksmer on design, campaigns, or creative direction? Pin the first sticky note — once Ricksmer approves it, it will appear right on the corkboard.</p>';
+          const cta = document.createElement('button'); cta.type = 'button'; cta.className = 'reviews-submit-btn'; cta.textContent = '+ Be the First to Pin a Review';
+          cta.addEventListener('click', () => { artReviewFormOpen = true; mountArtReviewsPanel(); });
+          emp.appendChild(cta);
+          shell.appendChild(emp);
+        } else {
+          const list = document.createElement('div'); list.className = 'reviews-list';
+          artPeerReviews.forEach((rev, i) => {
+            const card = document.createElement('article');
+            card.className = `review-note-card${i === artReviewIdx ? ' is-selected' : ''}`;
+            const top = document.createElement('div'); top.className = 'review-card-top';
+            const av = document.createElement('div'); av.className = 'review-card-avatar';
+            if (rev.avatar_url) {
+              const img = document.createElement('img'); img.src = rev.avatar_url; img.alt = ''; img.loading = 'lazy';
+              img.onerror = () => { av.textContent = getInit(rev.reviewer_name); }; av.appendChild(img);
+            } else av.textContent = getInit(rev.reviewer_name);
+            const meta = document.createElement('div'); meta.className = 'review-card-meta';
+            const nm = document.createElement('div'); nm.className = 'review-card-name'; nm.textContent = rev.reviewer_name || 'Creative Peer';
+            const sb = document.createElement('div'); sb.className = 'review-card-sub'; sb.textContent = [rev.position, rev.organization].filter(Boolean).join(' · ') || 'Collaborator';
+            meta.append(nm, sb); top.append(av, meta);
+            const qt = document.createElement('p'); qt.className = 'review-card-quote'; qt.textContent = `“${rev.review_text || ''}”`;
+            card.append(top, qt);
+            card.addEventListener('click', () => {
+              artReviewIdx = i;
+              studio?.setPeerReviewNote?.(rev, i, artPeerReviews.length, false);
+              list.querySelectorAll('.review-note-card').forEach((c, idx) => c.classList.toggle('is-selected', idx === i));
+            });
+            list.appendChild(card);
+          });
+          shell.appendChild(list);
+        }
+        rightContentEl.appendChild(shell);
+      };
+      mountArtReviewsPanel();
+      studio?.setPeerReviewNote?.(artPeerReviews[artReviewIdx] || null, artReviewIdx, artPeerReviews.length, true);
+      rightPanelEl?.classList.add('is-open', 'is-wide-single', 'is-reviews-panel');
+      rightPanelEl?.setAttribute('aria-hidden', 'false');
+      return;
+    }
 
     if (roomId === 'watch') {
       watchIdx = 0;
@@ -446,12 +707,16 @@ async function bootstrap() {
 
   const closeFocusPanels = () => {
     if (!activeRoom) return;
+    if (artGaeoTimer) { clearTimeout(artGaeoTimer); artGaeoTimer = null; }
+    if (activeRoom === 'gaeo') studio?.setArtGaeoMood?.('idle');
     activeRoom = null;
     topbarEl?.classList.remove('is-receded');
     tornRailEl?.classList.remove('is-hidden');
     globalBackBtn?.classList.remove('is-visible');
     leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack');
-    rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack');
+    rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack', 'is-gaeo-chat', 'is-reviews-panel');
+    leftPanelEl?.setAttribute('aria-hidden', 'true');
+    rightPanelEl?.setAttribute('aria-hidden', 'true');
     lookbookBarEl?.classList.remove('is-open');
     watchPanelEl?.classList.remove('is-open');
     studio?.resetCamera();
@@ -582,6 +847,9 @@ async function bootstrap() {
       landingActionsEl?.classList.add('is-ready');
     }
   });
+  if (artPeerReviews.length) {
+    studio?.setPeerReviewNote?.(artPeerReviews[0], 0, artPeerReviews.length, true);
+  }
 
   if (isStudioModelMode && window.parent && window.parent !== window) {
     portalVeil?.classList.add('is-cleared');

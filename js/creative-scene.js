@@ -8,6 +8,8 @@
  *   Visual Artifact Cards (left), Clickable Window Outside Vista, Stealth 3D Safe Box, & Subtle Side Door
  */
 
+import { createCreativeAudio } from './creative-audio.js?v=1';
+
 export const CREATIVE_ROOMS = [
   {
     id: 'pubmats',
@@ -18,6 +20,16 @@ export const CREATIVE_ROOMS = [
     cameraPos: [0.56, 1.66, 0.96],
     cameraTarget: [0.56, 1.66, -1.72],
     pinOffset: [0.56, 2.38, -1.68]
+  },
+  {
+    id: 'reviews',
+    label: 'Peer Reviews',
+    objectName: 'Corkboard Sticky Notes',
+    accent: '#d97706',
+    // Single right 40% panel -> frame corkboard sticky notes at (1.04, 1.30, -1.72) centered in LEFT 60%!
+    cameraPos: [1.24, 1.30, -0.68],
+    cameraTarget: [1.22, 1.30, -1.72],
+    pinOffset: [1.04, 1.58, -1.66]
   },
   {
     id: 'editorial',
@@ -953,6 +965,199 @@ function createRubikTopScreenCanvas(THREE, maxAniso) {
 // Main 3D Art Atelier Scene Factory
 // ============================================================================
 
+function createArtGaeoFaceCanvas(THREE, maxAniso) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 416;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+
+  const drawRR = (x, y, w, h, r) => {
+    const rr = Math.min(r, w * 0.5, h * 0.5);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  };
+
+  const render = (t = 0, mood = 'idle', lookX = 0, lookY = 0, focused = false) => {
+    const bg = ctx.createRadialGradient(256, 175, 24, 256, 208, 310);
+    bg.addColorStop(0, '#1f1c1a');
+    bg.addColorStop(0.6, '#141214');
+    bg.addColorStop(1, '#09080a');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 416);
+
+    // Subtle warm studio glass sheen
+    const sheen = ctx.createLinearGradient(0, 0, 0, 128);
+    sheen.addColorStop(0, 'rgba(255, 242, 220, 0.1)');
+    sheen.addColorStop(1, 'rgba(255, 242, 220, 0)');
+    ctx.fillStyle = sheen;
+    ctx.fillRect(0, 0, 512, 128);
+
+    // Top tiny lens pill
+    ctx.fillStyle = '#080708';
+    ctx.beginPath(); ctx.arc(256, 36, 14, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = '#332b24';
+    ctx.beginPath(); ctx.arc(256, 36, 7, 0, Math.PI * 2); ctx.fill();
+
+    const blinkCycle = (t % 4.0);
+    let blinkScale = 1;
+    if (mood !== 'shield' && mood !== 'thinking' && blinkCycle > 3.82) {
+      blinkScale = Math.max(0.08, Math.abs(Math.cos(((blinkCycle - 3.82) / 0.18) * Math.PI)));
+    }
+
+    const ox = Math.max(-22, Math.min(22, lookX * 20));
+    const oy = Math.max(-15, Math.min(15, -lookY * 13));
+    const pulse = 0.95 + Math.sin(t * 3.0) * 0.05;
+
+    const eyeColor = mood === 'shield' ? '#ff9d42' : '#ffcf5c';
+    const glowColor = mood === 'shield' ? 'rgba(255, 145, 50, 0.68)' : 'rgba(255, 204, 88, 0.72)';
+
+    ctx.save();
+    ctx.shadowColor = glowColor;
+    ctx.shadowBlur = focused ? 32 : 24;
+    ctx.fillStyle = eyeColor;
+    ctx.strokeStyle = eyeColor;
+
+    const leftX = 176 + ox, rightX = 336 + ox, baseY = 222 + oy;
+
+    if (mood === 'happy') {
+      ctx.lineWidth = 24;
+      ctx.lineCap = 'round';
+      [leftX, rightX].forEach((cx) => {
+        ctx.beginPath();
+        ctx.arc(cx, baseY + 18, 44, Math.PI * 1.14, Math.PI * 1.86);
+        ctx.stroke();
+      });
+      ctx.shadowBlur = 16;
+      ctx.fillStyle = 'rgba(235, 108, 76, 0.5)';
+      ctx.beginPath(); ctx.ellipse(leftX - 42, baseY + 46, 20, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(rightX + 42, baseY + 46, 20, 10, 0, 0, Math.PI * 2); ctx.fill();
+    } else if (mood === 'thinking') {
+      const ey = baseY - 12;
+      drawRR(leftX - 52, ey - 24, 104, 48, 20); ctx.fill();
+      drawRR(rightX - 52, ey - 24, 104, 48, 20); ctx.fill();
+      for (let i = 0; i < 3; i++) {
+        const bounce = Math.sin(t * 7.5 - i * 0.9) * 8;
+        ctx.globalAlpha = 0.55 + Math.max(0, Math.sin(t * 7.5 - i * 0.9)) * 0.45;
+        ctx.beginPath(); ctx.arc(216 + i * 40, 326 + bounce, 9, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (mood === 'shield') {
+      ctx.save(); ctx.translate(leftX, baseY - 6); ctx.rotate(0.14); drawRR(-52, -26, 104, 52, 16); ctx.fill(); ctx.restore();
+      ctx.save(); ctx.translate(rightX, baseY - 6); ctx.rotate(-0.14); drawRR(-52, -26, 104, 52, 16); ctx.fill(); ctx.restore();
+      ctx.shadowBlur = 10; ctx.font = '700 22px monospace'; ctx.textAlign = 'center';
+      ctx.fillStyle = '#ffc178'; ctx.fillText('SHIELD ACTIVE', 256, 344);
+    } else {
+      const lw = 104 * pulse, lh = 94 * blinkScale * pulse;
+      const rw = 112 * pulse, rh = 102 * blinkScale * pulse;
+      drawRR(leftX - lw * 0.5, baseY - lh * 0.5 + 4, lw, lh, 28); ctx.fill();
+      drawRR(rightX - rw * 0.5, baseY - rh * 0.5, rw, rh, 30); ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.fillStyle = 'rgba(255, 248, 224, 0.55)';
+      if (blinkScale > 0.3) {
+        drawRR(leftX - lw * 0.36, baseY - lh * 0.34 + 4, lw * 0.72, lh * 0.52, 16); ctx.fill();
+        drawRR(rightX - rw * 0.36, baseY - rh * 0.34, rw * 0.72, rh * 0.52, 18); ctx.fill();
+      }
+    }
+    ctx.restore();
+
+    if (focused) {
+      ctx.fillStyle = mood === 'shield' ? 'rgba(255,165,80,0.62)' : 'rgba(255,208,108,0.52)';
+      ctx.font = '600 15px monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('ART-GAEO // CREATIVE EDITION', 256, 392);
+    }
+    tex.needsUpdate = true;
+  };
+  render(0, 'idle', 0, 0, false);
+  return { texture: tex, render };
+}
+
+function createCreativeReviewNoteCanvas(THREE, maxAniso) {
+  const c = document.createElement('canvas');
+  c.width = 512;
+  c.height = 512;
+  const ctx = c.getContext('2d');
+  const tex = new THREE.CanvasTexture(c);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = maxAniso;
+
+  const draw = (review = null, idx = 0, total = 0) => {
+    const bg = ctx.createLinearGradient(0, 0, 512, 512);
+    bg.addColorStop(0, '#f8eba9');
+    bg.addColorStop(1, '#ecd882');
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, 512, 512);
+
+    ctx.fillStyle = 'rgba(145, 110, 35, 0.14)';
+    ctx.fillRect(0, 0, 512, 74);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#6c4b14';
+    ctx.font = '700 17px monospace';
+    ctx.fillText('CREATIVE REVIEWS', 30, 48);
+
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(56, 40, 14, 0.65)';
+    ctx.font = '600 15px monospace';
+    ctx.fillText(total > 0 ? `${String(idx + 1).padStart(2, '0')}/${String(total).padStart(2, '0')}` : 'PIN NOTE', 482, 48);
+
+    if (!review) {
+      ctx.textAlign = 'left';
+      ctx.fillStyle = '#1b1812';
+      ctx.font = '700 38px serif';
+      ctx.fillText('Peer Notes', 30, 156);
+      ctx.fillText('& Reviews', 30, 202);
+      ctx.fillStyle = 'rgba(30, 26, 18, 0.78)';
+      ctx.font = '400 20px sans-serif';
+      ['Endorsements from', 'creative collaborators,', 'org teams & friends.', '', 'Click to read or pin', 'your own sticky note!'].forEach((l, i) => ctx.fillText(l, 30, 258 + i * 32));
+      tex.needsUpdate = true;
+      return;
+    }
+
+    const avX = 64, avY = 134, avR = 32;
+    ctx.save();
+    ctx.beginPath(); ctx.arc(avX, avY, avR, 0, Math.PI * 2); ctx.closePath();
+    ctx.fillStyle = '#25211a'; ctx.fill(); ctx.clip();
+    const drew = review.avatar_url
+      ? drawContainImage(ctx, review.avatar_url, avX - avR, avY - avR, avR * 2, avR * 2, () => draw(review, idx, total))
+      : false;
+    if (!drew) {
+      const init = String(review.reviewer_name || 'PR').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase();
+      ctx.fillStyle = '#f8eba9'; ctx.font = '700 24px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(init || 'PR', avX, avY + 1);
+    }
+    ctx.restore();
+
+    ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.fillStyle = '#181410'; ctx.font = '700 24px sans-serif';
+    ctx.fillText(String(review.reviewer_name || 'Peer').slice(0, 22), 112, 128);
+    ctx.fillStyle = '#6c4b14'; ctx.font = '600 14px monospace';
+    const sub = [review.position, review.organization].filter(Boolean).join(' · ') || 'Creative Peer';
+    ctx.fillText(sub.slice(0, 30), 112, 154);
+
+    ctx.fillStyle = '#1f1b15'; ctx.font = '400 20px sans-serif';
+    const words = String(review.review_text || '').split(/\s+/);
+    const lines = []; let cur = '';
+    for (const w of words) {
+      const test = cur ? `${cur} ${w}` : w;
+      if (ctx.measureText(test).width > 448 && cur) { lines.push(cur); cur = w; } else cur = test;
+    }
+    if (cur) lines.push(cur);
+    lines.slice(0, 8).forEach((l, i) => ctx.fillText(l, 32, 214 + i * 32));
+    tex.needsUpdate = true;
+  };
+  draw(null, 0, 0);
+  return { texture: tex, draw };
+}
+
 export function initCreativeScene({
   hostEl,
   pinsLayerEl,
@@ -999,24 +1204,32 @@ export function initCreativeScene({
 
     const armBridge = new THREE.Group();
     rigRoot.add(armBridge);
-    const sleeveMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.044 * S, 0.056 * S, 1.0, 16), matSleeve);
-    sleeveMesh.rotation.x = Math.PI / 2;
-    sleeveMesh.position.z = 0.54;
+    const sleeveGeo = new THREE.CylinderGeometry(0.040 * S, 0.052 * S, 1.0, 18);
+    sleeveGeo.rotateX(Math.PI / 2);
+    sleeveGeo.translate(0, 0, 0.5);
+    const sleeveMesh = new THREE.Mesh(sleeveGeo, matSleeve);
+    sleeveMesh.position.z = 0.072 * S;
     armBridge.add(sleeveMesh);
-    const cuffMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.040 * S, 0.044 * S, 0.038 * S, 16), matCuff);
-    cuffMesh.rotation.x = Math.PI / 2;
-    cuffMesh.position.z = 0.055 * S;
+    const cuffGeo = new THREE.CylinderGeometry(0.036 * S, 0.041 * S, 0.036 * S, 18);
+    cuffGeo.rotateX(Math.PI / 2);
+    const cuffMesh = new THREE.Mesh(cuffGeo, matCuff);
+    cuffMesh.position.z = 0.056 * S;
     armBridge.add(cuffMesh);
 
     const handGroup = new THREE.Group();
     rigRoot.add(handGroup);
-    const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.032 * S, 0.037 * S, 0.05 * S, 14), matSkin);
-    wrist.rotation.x = Math.PI / 2; wrist.position.z = 0.04 * S; handGroup.add(wrist);
+    const wristGeo = new THREE.CylinderGeometry(0.028 * S, 0.033 * S, 0.044 * S, 16);
+    wristGeo.rotateX(Math.PI / 2);
+    const wrist = new THREE.Mesh(wristGeo, matSkin);
+    wrist.position.z = 0.034 * S; handGroup.add(wrist);
 
     const handPivot = new THREE.Group();
     handGroup.add(handPivot);
-    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.076 * S, 0.024 * S, 0.082 * S), matSkin);
-    palm.position.set(0, 0, -0.01 * S); handPivot.add(palm);
+    const palm = new THREE.Mesh(new THREE.BoxGeometry(0.072 * S, 0.022 * S, 0.076 * S), matSkin);
+    palm.position.set(0, 0, -0.012 * S); handPivot.add(palm);
+    const palmBack = new THREE.Mesh(new THREE.SphereGeometry(0.036 * S, 14, 10), matSkin);
+    palmBack.scale.set(1.04, 0.34, 1.06);
+    palmBack.position.set(0, 0.004 * S, -0.010 * S); handPivot.add(palmBack);
 
     const fingerSpecs = [
       { x: -0.026 * S, len: 0.056 * S, r: 0.0082 * S },
@@ -1083,16 +1296,16 @@ export function initCreativeScene({
     };
 
     const placeHand = (localPos, rx, ry, rz, curl) => {
-      handGroup.position.copy(localPos);
+      const clampedZ = Math.min(-0.34 * S, localPos.z);
+      handGroup.position.set(localPos.x, localPos.y, clampedZ);
       handPivot.rotation.set(rx, ry, rz);
       setCurl(curl);
-      armBridge.position.copy(localPos);
-      tmpDir.copy(shoulderLocal).sub(localPos);
-      const len = Math.max(0.25 * S, tmpDir.length());
+      armBridge.position.set(localPos.x, localPos.y, clampedZ);
+      tmpDir.copy(shoulderLocal).sub(armBridge.position);
+      const len = Math.max(0.28 * S, tmpDir.length());
       tmpDir.normalize();
       armBridge.quaternion.setFromUnitVectors(zAxis, tmpDir);
       sleeveMesh.scale.set(1, 1, len);
-      sleeveMesh.position.z = len * 0.5 + 0.04 * S;
     };
 
     const placeHandWithHandle = (idleLocalPos, handleObj, gripWeight, rx, ry, rz, curl) => {
@@ -1186,6 +1399,17 @@ export function initCreativeScene({
   deskBounceLight.layers.enable(1);
   deskBounceLight.position.set(0.28, 1.08, -0.82);
   scene.add(deskBounceLight);
+
+  // Ultra-subtle dim dual-tone gradient ambient LED accent lights in Dark Mode (keeps Art-Gaeo & Shelf Speaker visible + soft color wash!)
+  const nightLedLeft = new THREE.PointLight(0x7c6cf8, 0, 3.8, 1.6);
+  nightLedLeft.layers.enable(1);
+  nightLedLeft.position.set(-1.68, 1.68, -1.18);
+  scene.add(nightLedLeft);
+
+  const nightLedRight = new THREE.PointLight(0xe87b64, 0, 4.0, 1.6);
+  nightLedRight.layers.enable(1);
+  nightLedRight.position.set(1.66, 1.56, -1.32);
+  scene.add(nightLedRight);
 
   // Subtle narrow volumetric top-down light haze (visible ONLY when overhead spotlight turns on at night!)
   const hazeCanvas = document.createElement('canvas');
@@ -1302,30 +1526,97 @@ export function initCreativeScene({
   const bbLeft = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.13, 6.8), matWainscot);
   bbLeft.position.set(-SIDE_X + 0.015, 0.065, 1.5); scene.add(bbLeft);
 
-  // Studio Furniture 1: Left-Wall Floating Wooden Art Shelf + Design Books + Potted Plant!
+  // Studio Furniture 1: Left-Wall Floating Wooden Art Shelf + Retro-Modern Creative 3D Speaker (Replaces Books!) + Potted Plant!
+  const creativeAudio = !modelMode ? createCreativeAudio() : null;
   const shelfGroup = new THREE.Group();
   shelfGroup.position.set(-SIDE_X + 0.14, 1.82, -0.82);
   scene.add(shelfGroup);
-  const shelfPlank = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.034, 1.12), matWalnut);
+  const shelfPlank = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.036, 1.18), matWalnut);
   shelfPlank.castShadow = true; shelfPlank.receiveShadow = true; shelfGroup.add(shelfPlank);
-  // Colorful graphic design monographs stacked vertically on shelf
-  [
-    { col: '#2563eb', h: 0.24, z: -0.36, t: 0.032 },
-    { col: '#d9532f', h: 0.21, z: -0.32, t: 0.028 },
-    { col: '#e5a928', h: 0.25, z: -0.28, t: 0.034 },
-    { col: '#1f8a5b', h: 0.22, z: -0.24, t: 0.03 }
-  ].forEach((bk) => {
-    const b = new THREE.Mesh(new THREE.BoxGeometry(0.18, bk.h, bk.t), new THREE.MeshStandardMaterial({ color: bk.col, roughness: 0.72 }));
-    b.position.set(0, 0.017 + bk.h / 2, bk.z); b.castShadow = true; shelfGroup.add(b);
+
+  // Retro-Modern Bauhaus Creative Speaker on the left shelf (Warm Cream + Oak + Terracotta + Brass Toggle Switch!)
+  const artSpeakerGroup = new THREE.Group();
+  artSpeakerGroup.position.set(0.02, 0.018, -0.22);
+  artSpeakerGroup.rotation.y = Math.PI / 2 - 0.24;
+  shelfGroup.add(artSpeakerGroup);
+
+  const matSpkCream = new THREE.MeshStandardMaterial({ color: 0xf2eadc, roughness: 0.44, metalness: 0.06 });
+  const matSpkTerra = new THREE.MeshStandardMaterial({ color: 0xd95b38, roughness: 0.42, metalness: 0.08 });
+  const matSpkCobalt = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.42, metalness: 0.08 });
+  const artSpkLedMat = new THREE.MeshStandardMaterial({
+    color: 0x45382c,
+    emissive: new THREE.Color(0xffb84d),
+    emissiveIntensity: 0.0,
+    roughness: 0.25
   });
+
+  // Warm walnut outer wrap + ivory front cabinet
+  const artSpkOuter = new THREE.Mesh(new THREE.BoxGeometry(0.29, 0.28, 0.20), matWalnut);
+  artSpkOuter.position.set(0, 0.14, 0); artSpkOuter.castShadow = true; artSpeakerGroup.add(artSpkOuter);
+  const artSpkFace = new THREE.Mesh(new THREE.BoxGeometry(0.255, 0.245, 0.016), matSpkCream);
+  artSpkFace.position.set(0, 0.14, 0.098); artSpeakerGroup.add(artSpkFace);
+
+  // Terracotta woofer trim + charcoal cone + brushed-brass dust cap (subtle boom-boom vibration!)
+  const artWooferRim = new THREE.Mesh(new THREE.TorusGeometry(0.082, 0.009, 12, 32), matSpkTerra);
+  artWooferRim.position.set(-0.026, 0.125, 0.109); artSpeakerGroup.add(artWooferRim);
+  const artWooferPivot = new THREE.Group();
+  artWooferPivot.position.set(-0.026, 0.125, 0.103); artSpeakerGroup.add(artWooferPivot);
+  const artWooferCone = new THREE.Mesh(new THREE.CylinderGeometry(0.074, 0.026, 0.026, 28, 1, true), matCharcoal);
+  artWooferCone.rotation.x = Math.PI / 2; artWooferCone.position.z = -0.004; artWooferPivot.add(artWooferCone);
+  const artWooferCap = new THREE.Mesh(new THREE.SphereGeometry(0.028, 18, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), matBrass);
+  artWooferCap.rotation.x = Math.PI / 2; artWooferCap.position.z = -0.008; artWooferPivot.add(artWooferCap);
+
+  // Cobalt Bauhaus micro tweeter accent + brass accent stripe
+  const artTweetRim = new THREE.Mesh(new THREE.TorusGeometry(0.030, 0.006, 10, 24), matSpkCobalt);
+  artTweetRim.position.set(0.076, 0.19, 0.109); artSpeakerGroup.add(artTweetRim);
+  const artTweetDome = new THREE.Mesh(new THREE.SphereGeometry(0.022, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), matCharcoal);
+  artTweetDome.rotation.x = Math.PI / 2; artTweetDome.position.set(0.076, 0.19, 0.104); artSpeakerGroup.add(artTweetDome);
+
+  // Top brass toggle switch + glowing amber power LED + rotary dial
+  const artSpkDeck = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.008, 0.07), matBrass);
+  artSpkDeck.position.set(0, 0.284, 0.035); artSpeakerGroup.add(artSpkDeck);
+  const artSpkKnob = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.022, 0.020, 18), matSpkCream);
+  artSpkKnob.position.set(-0.068, 0.296, 0.035); artSpeakerGroup.add(artSpkKnob);
+  const artSpkLed = new THREE.Mesh(new THREE.CylinderGeometry(0.009, 0.009, 0.010, 14), artSpkLedMat);
+  artSpkLed.position.set(0, 0.290, 0.035); artSpkLed.userData.skipOutline = true; artSpeakerGroup.add(artSpkLed);
+
+  const artSpeakerSwitchPivot = new THREE.Group();
+  artSpeakerSwitchPivot.position.set(0.068, 0.290, 0.035);
+  artSpeakerSwitchPivot.rotation.z = 0.44;
+  artSpeakerGroup.add(artSpeakerSwitchPivot);
+  const artSwStick = new THREE.Mesh(new THREE.CylinderGeometry(0.005, 0.004, 0.036, 12), matBrass);
+  artSwStick.position.y = 0.018; artSpeakerSwitchPivot.add(artSwStick);
+  const artSwTip = new THREE.Mesh(new THREE.SphereGeometry(0.008, 12, 10), matSpkTerra);
+  artSwTip.position.y = 0.036; artSpeakerSwitchPivot.add(artSwTip);
+
+  const artSpeakerHitMesh = new THREE.Mesh(new THREE.BoxGeometry(0.40, 0.42, 0.34), new THREE.MeshBasicMaterial({ visible: false }));
+  artSpeakerHitMesh.position.set(0, 0.16, 0.02); artSpeakerGroup.add(artSpeakerHitMesh);
+
+  let hoveredSpeaker = false;
+  let speakerPinEl = null;
+  const syncSpeakerPin = () => {
+    if (!speakerPinEl) return;
+    speakerPinEl.textContent = creativeAudio?.isPlaying?.() ? 'Music · On' : 'Music · Off';
+  };
+  const toggleSpeakerMusic = () => {
+    if (!creativeAudio) return;
+    const on = creativeAudio.toggle();
+    syncSpeakerPin();
+    if (window.gsap) {
+      window.gsap.to(artSpeakerSwitchPivot.rotation, { z: on ? -0.44 : 0.44, duration: 0.22, ease: 'back.out(2.2)' });
+    } else {
+      artSpeakerSwitchPivot.rotation.z = on ? -0.44 : 0.44;
+    }
+  };
+
   // Sculptural potted studio plant on shelf
   const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.056, 0.12, 18), new THREE.MeshStandardMaterial({ color: 0xc26d4a, roughness: 0.8 }));
-  pot.position.set(0, 0.077, 0.28); pot.castShadow = true; shelfGroup.add(pot);
+  pot.position.set(0, 0.077, 0.30); pot.castShadow = true; shelfGroup.add(pot);
   const matLeaf = new THREE.MeshStandardMaterial({ color: 0x3b7a44, roughness: 0.65 });
   for (let i = 0; i < 7; i++) {
     const ang = (i / 7) * Math.PI * 2;
     const leaf = new THREE.Mesh(new THREE.ConeGeometry(0.032, 0.13, 8), matLeaf);
-    leaf.position.set(Math.cos(ang) * 0.035, 0.17, 0.28 + Math.sin(ang) * 0.035);
+    leaf.position.set(Math.cos(ang) * 0.035, 0.17, 0.30 + Math.sin(ang) * 0.035);
     leaf.rotation.set(Math.sin(ang) * 0.48, 0, -Math.cos(ang) * 0.48);
     shelfGroup.add(leaf);
   }
@@ -1360,9 +1651,163 @@ export function initCreativeScene({
     const bar = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), matCharcoal);
     bar.position.set(x, y, z); winGroup.add(bar);
   });
-  // Warm oak interior windowsill ledge
-  const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.10, 0.032, 0.14), matOak);
-  sill.position.set(0, -winH / 2 - 0.012, 0.04); sill.castShadow = true; winGroup.add(sill);
+  // Extended warm oak interior windowsill display ledge (gives Art-Gaeo a cozy perch by the window!)
+  const sill = new THREE.Mesh(new THREE.BoxGeometry(winW + 0.18, 0.036, 0.30), matOak);
+  sill.position.set(0, -winH / 2 - 0.012, 0.10); sill.castShadow = true; sill.receiveShadow = true; winGroup.add(sill);
+
+  // =========================================================================
+  // 1B. 3D ART-GAEO WINDOW COMPANION ROBOT (Creative Cream/Brass/Terracotta Theme!)
+  // =========================================================================
+  const artGaeoGroup = new THREE.Group();
+  artGaeoGroup.position.set(-1.46, 0.966, BACK_Z + 0.155);
+  artGaeoGroup.rotation.y = 0.28;
+  artGaeoGroup.scale.setScalar(0.36);
+  scene.add(artGaeoGroup);
+
+  const matAgCream = new THREE.MeshStandardMaterial({ color: 0xf4ece0, roughness: 0.34, metalness: 0.08 });
+  const matAgWarmDark = new THREE.MeshStandardMaterial({ color: 0x2d2926, roughness: 0.46, metalness: 0.18 });
+  const matAgTerra = new THREE.MeshStandardMaterial({ color: 0xd95b38, roughness: 0.36, metalness: 0.14 });
+  const matAgOchre = new THREE.MeshStandardMaterial({
+    color: 0xffc64b,
+    emissive: new THREE.Color(0xf59e0b),
+    emissiveIntensity: 0.55,
+    roughness: 0.28
+  });
+
+  // Mini warm-oak hoverboard dock on the window sill
+  const agDeckShape = new THREE.Shape();
+  const adw = 0.35, adh = 0.14, adr = 0.10;
+  agDeckShape.moveTo(-adw + adr, -adh); agDeckShape.lineTo(adw - adr, -adh);
+  agDeckShape.quadraticCurveTo(adw, -adh, adw, 0); agDeckShape.quadraticCurveTo(adw, adh, adw - adr, adh);
+  agDeckShape.lineTo(-adw + adr, adh); agDeckShape.quadraticCurveTo(-adw, adh, -adw, 0);
+  agDeckShape.quadraticCurveTo(-adw, -adh, -adw + adr, -adh);
+  const agDeckGeo = new THREE.ExtrudeGeometry(agDeckShape, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 3 });
+  agDeckGeo.rotateX(-Math.PI / 2);
+  const agDeckPos = agDeckGeo.attributes.position;
+  for (let i = 0; i < agDeckPos.count; i++) {
+    const k = Math.max(0, Math.abs(agDeckPos.getX(i)) - 0.20);
+    agDeckPos.setY(i, agDeckPos.getY(i) + k * k * 1.55);
+  }
+  agDeckGeo.computeVertexNormals();
+  const agDeckMesh = new THREE.Mesh(agDeckGeo, matWalnut);
+  agDeckMesh.position.y = 0.024; agDeckMesh.castShadow = true; artGaeoGroup.add(agDeckMesh);
+  const agDockRing = new THREE.Mesh(new THREE.RingGeometry(0.085, 0.102, 28), matAgOchre);
+  agDockRing.rotation.x = -Math.PI / 2; agDockRing.position.set(0, 0.056, 0); agDockRing.userData.skipOutline = true; artGaeoGroup.add(agDockRing);
+
+  const agBodyPivot = new THREE.Group();
+  agBodyPivot.position.set(0, 0.054, 0);
+  artGaeoGroup.add(agBodyPivot);
+
+  const makeAgLeg = (side) => {
+    const lp = new THREE.Group();
+    lp.position.set(side * 0.105, 0.255, 0);
+    const strut = new THREE.Mesh(new THREE.BoxGeometry(0.082, 0.19, 0.115), matAgCream);
+    strut.position.y = -0.095; strut.castShadow = true; lp.add(strut);
+    const foot = new THREE.Mesh(new THREE.BoxGeometry(0.145, 0.082, 0.19), matAgCream);
+    foot.position.set(0, -0.205, 0.028); foot.castShadow = true; lp.add(foot);
+    const sole = new THREE.Mesh(new THREE.BoxGeometry(0.168, 0.024, 0.222), matAgTerra);
+    sole.position.set(0, -0.244, 0.032); lp.add(sole);
+    return lp;
+  };
+  const agLeftLeg = makeAgLeg(-1);
+  const agRightLeg = makeAgLeg(1);
+  agRightLeg.rotation.z = 0.08;
+  agRightLeg.position.y = 0.262;
+  agBodyPivot.add(agLeftLeg, agRightLeg);
+
+  const agHeadPivot = new THREE.Group();
+  agHeadPivot.position.set(0, 0.445, 0.01);
+  agBodyPivot.add(agHeadPivot);
+
+  const agRounded = (w, h, r) => {
+    const s = new THREE.Shape(); const hw = w * 0.5, hh = h * 0.5;
+    s.moveTo(-hw + r, -hh); s.lineTo(hw - r, -hh); s.quadraticCurveTo(hw, -hh, hw, -hh + r);
+    s.lineTo(hw, hh - r); s.quadraticCurveTo(hw, hh, hw - r, hh); s.lineTo(-hw + r, hh);
+    s.quadraticCurveTo(-hw, hh, -hw, hh - r); s.lineTo(-hw, -hh + r); s.quadraticCurveTo(-hw, -hh, -hw + r, -hh);
+    return s;
+  };
+  const agHeadGeo = new THREE.ExtrudeGeometry(agRounded(0.36, 0.295, 0.072), { depth: 0.23, bevelEnabled: true, bevelThickness: 0.042, bevelSize: 0.034, bevelSegments: 4 });
+  agHeadGeo.center();
+  const agHeadShell = new THREE.Mesh(agHeadGeo, matAgCream);
+  agHeadShell.castShadow = true; agHeadPivot.add(agHeadShell);
+
+  const agBezOuter = agRounded(0.375, 0.305, 0.076);
+  agBezOuter.holes.push(agRounded(0.312, 0.244, 0.056));
+  const agBezGeo = new THREE.ExtrudeGeometry(agBezOuter, { depth: 0.022, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.007, bevelSegments: 3 });
+  agBezGeo.center();
+  const agBezel = new THREE.Mesh(agBezGeo, matBrass);
+  agBezel.position.set(0, 0, 0.164); agHeadPivot.add(agBezel);
+
+  const artGaeoFace = createArtGaeoFaceCanvas(THREE, maxAniso);
+  const artGaeoFaceMat = new THREE.MeshStandardMaterial({
+    map: artGaeoFace.texture,
+    emissive: new THREE.Color(0xffffff),
+    emissiveMap: artGaeoFace.texture,
+    emissiveIntensity: 1.25,
+    roughness: 0.18,
+    metalness: 0.04
+  });
+  const agFaceGeo = new THREE.ShapeGeometry(agRounded(0.318, 0.252, 0.054), 12);
+  const afp = agFaceGeo.attributes.position, afu = agFaceGeo.attributes.uv;
+  for (let i = 0; i < afp.count; i++) afu.setXY(i, (afp.getX(i) + 0.159) / 0.318, (afp.getY(i) + 0.126) / 0.252);
+  afu.needsUpdate = true;
+  const agFaceMesh = new THREE.Mesh(agFaceGeo, artGaeoFaceMat);
+  agFaceMesh.position.set(0, 0, 0.161); agFaceMesh.userData.skipOutline = true; agHeadPivot.add(agFaceMesh);
+
+  // Coral-Terracotta & Sunlit-Ochre Studio Headphones with Cobalt Accents!
+  const agBand = new THREE.Mesh(new THREE.TorusGeometry(0.242, 0.022, 12, 32, Math.PI * 1.06), matAgTerra);
+  agBand.rotation.z = -Math.PI * 0.03; agBand.position.set(0, 0.03, 0.01); agBand.scale.set(1.04, 0.94, 1.35);
+  agHeadPivot.add(agBand);
+  [-1, 1].forEach((side) => {
+    const accBand = new THREE.Mesh(new THREE.TorusGeometry(0.242, 0.024, 10, 12, 0.24), matAgOchre);
+    accBand.rotation.z = side < 0 ? Math.PI * 0.72 : Math.PI * 0.16;
+    accBand.position.set(0, 0.03, 0.01); accBand.scale.set(1.04, 0.94, 1.38); accBand.userData.skipOutline = true;
+    agHeadPivot.add(accBand);
+    const cup = new THREE.Group(); cup.position.set(side * 0.236, 0.01, 0.01); agHeadPivot.add(cup);
+    const cush = new THREE.Mesh(new THREE.CylinderGeometry(0.088, 0.094, 0.034, 20), matAgWarmDark);
+    cush.rotation.z = Math.PI / 2; cush.position.x = -side * 0.012; cup.add(cush);
+    const shell = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.088, 0.044, 20), matAgTerra);
+    shell.rotation.z = Math.PI / 2; shell.position.x = side * 0.014; cup.add(shell);
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.008, 10, 20), matAgOchre);
+    ring.rotation.y = Math.PI / 2; ring.position.x = side * 0.026; ring.userData.skipOutline = true; cup.add(ring);
+    const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.036, 0.012, 18), matSpkCobalt);
+    cap.rotation.z = Math.PI / 2; cap.position.x = side * 0.036; cap.userData.skipOutline = true; cup.add(cap);
+  });
+
+  let artGaeoMood = 'idle';
+  let artGaeoMoodTimer = null;
+  let artGaeoBounce = 0;
+  let lastArtGaeoDraw = 0;
+  const setArtGaeoMood = (nextMood = 'idle') => {
+    artGaeoMood = nextMood;
+    if (nextMood === 'happy' || nextMood === 'shield') artGaeoBounce = 1;
+    if (artGaeoMoodTimer) { clearTimeout(artGaeoMoodTimer); artGaeoMoodTimer = null; }
+    if (nextMood === 'happy' || nextMood === 'shield') {
+      artGaeoMoodTimer = setTimeout(() => { if (artGaeoMood === nextMood) artGaeoMood = 'idle'; }, 3400);
+    }
+    artGaeoFace.render(clock ? clock.getElapsedTime() : 0, artGaeoMood, pointerNorm.x, pointerNorm.y, focusedRoomId === 'gaeo');
+  };
+
+  if (!modelMode) {
+    registerInteractive('gaeo', artGaeoGroup, [0.90, 0.90, 0.72], [0, 0.42, 0], (h, f, t) => {
+      const active = Math.max(h, f);
+      artGaeoBounce *= 0.91;
+      agBodyPivot.position.y = 0.054 + Math.sin(t * 2.4) * 0.005 + Math.max(0, Math.sin(t * 14) * 0.028 * artGaeoBounce);
+      const tapSpeed = artGaeoMood === 'happy' ? 11.0 : 3.2;
+      const tapAmp = artGaeoMood === 'happy' ? 0.14 : (0.04 + active * 0.05);
+      agRightLeg.rotation.z = 0.08 + Math.sin(t * tapSpeed) * tapAmp;
+      agLeftLeg.rotation.z = -Math.sin(t * tapSpeed * 0.5) * 0.025;
+
+      const targetHeadY = (f > 0.2 ? -0.14 : 0.06) + pointerNorm.x * (0.24 * active);
+      const targetHeadX = (-0.12 * (1 - f)) + (artGaeoMood === 'thinking' ? -0.1 : 0) - pointerNorm.y * (0.14 * active);
+      const targetHeadZ = artGaeoMood === 'shield' ? Math.sin(t * 24) * 0.11 * artGaeoBounce : Math.sin(t * 1.8) * 0.045;
+      agHeadPivot.rotation.y += (targetHeadY - agHeadPivot.rotation.y) * 0.12;
+      agHeadPivot.rotation.x += (targetHeadX - agHeadPivot.rotation.x) * 0.12;
+      agHeadPivot.rotation.z += (targetHeadZ - agHeadPivot.rotation.z) * 0.14;
+      artGaeoFaceMat.emissiveIntensity = (nightState.isNight ? 1.38 : 1.18) + active * 0.22;
+      matAgOchre.emissiveIntensity = (nightState.isNight ? 0.95 : 0.45) + active * 0.35;
+    });
+  }
 
   const liveWindow = createLiveWindowScenery(THREE, maxAniso);
   const sceneryPlane = new THREE.Mesh(
@@ -1488,13 +1933,69 @@ export function initCreativeScene({
     if (item?.id) corkPosters.set(item.id, { group: pHolder, baseZ: 0.022 });
   });
 
-  [
-    { x: 0.66, y: -0.38, col: '#f5dd84', rot: -0.06 },
-    { x: 0.34, y: -0.44, col: '#9ee6b8', rot: 0.05 },
-    { x: -0.22, y: 0.52, col: '#f7b2b2', rot: -0.04 }
-  ].forEach((sn) => {
-    const note = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.17, 0.004), new THREE.MeshStandardMaterial({ color: sn.col, roughness: 0.9 }));
-    note.position.set(sn.x, sn.y, 0.022); note.rotation.z = sn.rot; note.userData.skipOutline = true; corkGroup.add(note);
+  // Decorative pink top sticky note on corkboard
+  const topPinkNote = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.17, 0.004), new THREE.MeshStandardMaterial({ color: '#f7b2b2', roughness: 0.9 }));
+  topPinkNote.position.set(-0.22, 0.52, 0.022); topPinkNote.rotation.z = -0.04; topPinkNote.userData.skipOutline = true; corkGroup.add(topPinkNote);
+
+  // =========================================================================
+  // 3B. INTERACTIVE CORKBOARD STICKY NOTES CLUSTER -> CREATIVE PEER REVIEWS (`reviews`)
+  // =========================================================================
+  const artReviewsGroup = new THREE.Group();
+  artReviewsGroup.position.set(1.04, 1.30, BACK_Z + 0.056);
+  scene.add(artReviewsGroup);
+
+  // Supporting fanned pastel sticky notes behind the live review sticky note
+  const mintBackNote = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.24, 0.005), new THREE.MeshStandardMaterial({ color: '#9ee6b8', roughness: 0.9 }));
+  mintBackNote.position.set(-0.15, -0.06, -0.004); mintBackNote.rotation.z = 0.08; mintBackNote.castShadow = true; artReviewsGroup.add(mintBackNote);
+  const blushBackNote = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.005), new THREE.MeshStandardMaterial({ color: '#f7c5be', roughness: 0.9 }));
+  blushBackNote.position.set(0.12, 0.07, -0.006); blushBackNote.rotation.z = -0.10; blushBackNote.castShadow = true; artReviewsGroup.add(blushBackNote);
+
+  // Live Top Sticky Note (displays approved Creative Peer Review with avatar, name, role/org & quote!)
+  const artReviewCanvas = createCreativeReviewNoteCanvas(THREE, maxAniso);
+  const artReviewMat = new THREE.MeshStandardMaterial({
+    map: artReviewCanvas.texture,
+    roughness: 0.88,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 1
+  });
+  const artMainNote = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.32, 0.008), [
+    matOak, matOak, matOak, matOak, artReviewMat, matOak
+  ]);
+  artMainNote.rotation.z = -0.03;
+  artMainNote.castShadow = true;
+  artReviewsGroup.add(artMainNote);
+
+  // Washi tape + brass pushpin anchoring the top creative review sticky note
+  const revTape = new THREE.Mesh(new THREE.PlaneGeometry(0.11, 0.034), new THREE.MeshStandardMaterial({ color: '#10b981', transparent: true, opacity: 0.72, roughness: 0.6 }));
+  revTape.position.set(-0.04, 0.155, 0.008); revTape.rotation.z = 0.06; revTape.userData.skipOutline = true; artReviewsGroup.add(revTape);
+  const revPin = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 12), matBrass);
+  revPin.position.set(0.09, 0.125, 0.014); revPin.userData.skipOutline = true; artReviewsGroup.add(revPin);
+
+  let curArtReviewId = null;
+  const setPeerReviewNote = (review, idx = 0, total = 0, instant = false) => {
+    const nextId = review?.id || '__empty__';
+    if (!window.gsap || instant || nextId === curArtReviewId) {
+      curArtReviewId = nextId;
+      artReviewCanvas.draw(review || null, idx, total);
+      artReviewMat.opacity = 1;
+      return;
+    }
+    curArtReviewId = nextId;
+    window.gsap.killTweensOf(artMainNote.rotation);
+    window.gsap.to(artMainNote.rotation, {
+      x: -0.45,
+      duration: 0.18,
+      ease: 'power2.in',
+      onComplete: () => {
+        artReviewCanvas.draw(review || null, idx, total);
+        window.gsap.to(artMainNote.rotation, { x: 0, duration: 0.28, ease: 'back.out(1.6)' });
+      }
+    });
+  };
+
+  registerInteractive('reviews', artReviewsGroup, [0.52, 0.42, 0.10], [0, 0, 0.03], (h, f) => {
+    artMainNote.position.z = h * 0.018 + f * 0.025;
   });
 
   let activeCorkId = null;
@@ -2250,17 +2751,44 @@ export function initCreativeScene({
   if (pinsLayerEl && !modelMode) {
     pinsLayerEl.innerHTML = '';
     CREATIVE_ROOMS.forEach((r) => {
-      const el = document.createElement('div');
+      const el = document.createElement('button');
+      el.type = 'button';
       el.className = 'studio-pin';
+      el.dataset.room = r.id;
       el.style.setProperty('--pin-accent', r.accent);
       el.textContent = r.label;
+      el.addEventListener('click', () => { if (!focusedRoomId && !isTransitioning && !isPortalRunning) focusRoom(r.id); });
       pinsLayerEl.appendChild(el);
       pinEls.set(r.id, { el, anchor: new THREE.Vector3(...r.pinOffset) });
     });
-    windowPinEl = document.createElement('div');
+    // Art-Gaeo Window Companion Pin (not in CREATIVE_ROOMS)
+    const agPin = document.createElement('button');
+    agPin.type = 'button';
+    agPin.className = 'studio-pin';
+    agPin.dataset.room = 'gaeo';
+    agPin.style.setProperty('--pin-accent', '#f59e0b');
+    agPin.textContent = 'Art-Gaeo';
+    agPin.addEventListener('click', () => { if (!focusedRoomId && !isTransitioning && !isPortalRunning) focusRoom('gaeo'); });
+    pinsLayerEl.appendChild(agPin);
+    pinEls.set('gaeo', { el: agPin, anchor: new THREE.Vector3(-1.46, 1.32, -1.62) });
+
+    // Left Shelf Retro Creative Speaker Music Pin
+    speakerPinEl = document.createElement('button');
+    speakerPinEl.type = 'button';
+    speakerPinEl.className = 'studio-pin';
+    speakerPinEl.dataset.room = 'speaker';
+    speakerPinEl.style.setProperty('--pin-accent', '#d95b38');
+    syncSpeakerPin();
+    speakerPinEl.addEventListener('click', () => { if (!focusedRoomId && !isTransitioning && !isPortalRunning) toggleSpeakerMusic(); });
+    pinsLayerEl.appendChild(speakerPinEl);
+    pinEls.set('__speaker_toggle__', { el: speakerPinEl, anchor: new THREE.Vector3(-1.92, 2.22, -1.04) });
+
+    windowPinEl = document.createElement('button');
+    windowPinEl.type = 'button';
     windowPinEl.className = 'studio-pin';
     windowPinEl.style.setProperty('--pin-accent', '#f59e0b');
     windowPinEl.textContent = 'Night Time';
+    windowPinEl.addEventListener('click', () => { if (!focusedRoomId && !isTransitioning && !isPortalRunning) toggleDayNight(); });
     pinsLayerEl.appendChild(windowPinEl);
     pinEls.set('__window_toggle__', { el: windowPinEl, anchor: new THREE.Vector3(-1.46, 2.38, -1.72) });
   }
@@ -2319,9 +2847,11 @@ export function initCreativeScene({
 
     fillLight.intensity = 0.24 * Math.pow(dayRemain, 1.6);
 
-    // Narrow overhead spotlight + soft table-surface bounce light (ONLY on once night arrives!)
+    // Narrow overhead spotlight + soft table bounce + subtle dim dual-tone gradient LED wash in Dark Mode!
     nightSpotLight.intensity = sp * (11.2 + dynWave * 0.35);
     deskBounceLight.intensity = sp * (2.55 + dynWave * 0.08);
+    nightLedLeft.intensity = sp * (1.22 + dynWave * 0.06);
+    nightLedRight.intensity = sp * (0.86 - dynWave * 0.04);
     spotHazeMesh.visible = sp > 0.01;
     spotHazeMat.opacity = sp * (0.11 + dynWave * 0.006);
 
@@ -2595,15 +3125,18 @@ export function initCreativeScene({
   let isPaused = false;
   let rafId = null;
 
-  const updateHover = (nextId, isWin = false) => {
-    if (nextId === hoveredRoomId && isWin === hoveredWindow) return;
+  const updateHover = (nextId, isWin = false, isSpk = false) => {
+    if (nextId === hoveredRoomId && isWin === hoveredWindow && isSpk === hoveredSpeaker) return;
     if (hoveredRoomId && pinEls.has(hoveredRoomId)) pinEls.get(hoveredRoomId).el.classList.remove('is-hovered');
     if (hoveredWindow && windowPinEl) windowPinEl.classList.remove('is-hovered');
+    if (hoveredSpeaker && speakerPinEl) speakerPinEl.classList.remove('is-hovered');
     hoveredRoomId = nextId;
     hoveredWindow = isWin;
+    hoveredSpeaker = isSpk;
     if (hoveredRoomId && pinEls.has(hoveredRoomId)) pinEls.get(hoveredRoomId).el.classList.add('is-hovered');
     if (hoveredWindow && windowPinEl) windowPinEl.classList.add('is-hovered');
-    renderer.domElement.style.cursor = (hoveredRoomId || hoveredWindow) ? 'pointer' : 'default';
+    if (hoveredSpeaker && speakerPinEl) speakerPinEl.classList.add('is-hovered');
+    renderer.domElement.style.cursor = (hoveredRoomId || hoveredWindow || hoveredSpeaker) ? 'pointer' : 'default';
   };
 
   // Subtle WebGL Backdrop Veil when Watch Hologram is Active!
@@ -2746,9 +3279,29 @@ export function initCreativeScene({
       }
       return;
     }
+    if (focusedRoomId === 'gaeo') {
+      const hits = raycaster.intersectObjects(hitMeshes, false);
+      if (hits.length && hits[0].object.userData.roomId === 'gaeo') {
+        setArtGaeoMood('happy');
+      }
+      return;
+    }
     if (focusedRoomId) return;
 
+    // Clicking the Left Shelf Retro Speaker toggles sunlit studio music ON/OFF!
+    const spkHits = raycaster.intersectObject(artSpeakerHitMesh, false);
+    if (spkHits.length) {
+      toggleSpeakerMusic();
+      return;
+    }
+
     // Clicking the Sun / Moon Window smoothly animates passing time (Day <-> Night Dark Mode!)
+    // Make sure Art-Gaeo perched on the windowsill gets priority if clicked directly!
+    const directHits = raycaster.intersectObjects(hitMeshes, false);
+    if (directHits.length && directHits[0].object.userData.roomId === 'gaeo') {
+      focusRoom('gaeo');
+      return;
+    }
     const wHits = raycaster.intersectObject(winHitMesh, false);
     if (wHits.length) {
       toggleDayNight();
@@ -2783,15 +3336,23 @@ export function initCreativeScene({
   renderer.domElement.addEventListener('contextmenu', onContextMenu);
   renderer.domElement.addEventListener('click', onClick);
 
+  const getCreativeRoomCamera = (roomId) => {
+    if (roomId === 'gaeo') {
+      return { cameraPos: [-1.14, 1.18, -0.76], cameraTarget: [-1.24, 1.10, -1.62] };
+    }
+    return CREATIVE_ROOMS.find((r) => r.id === roomId) || null;
+  };
+
   function focusRoom(roomId, instant = false) {
     if (modelMode) return;
-    const room = CREATIVE_ROOMS.find((r) => r.id === roomId);
+    const room = getCreativeRoomCamera(roomId);
     if (!room) return;
     focusedRoomId = roomId;
     isTransitioning = !instant;
-    updateHover(null, false);
+    updateHover(null, false, false);
+    if (roomId === 'gaeo') setArtGaeoMood('happy');
     pinsLayerEl?.classList.add('is-hidden');
-    renderer.domElement.style.cursor = roomId === 'watch' ? 'grab' : (roomId === 'artifacts' || roomId === 'contact') ? 'pointer' : 'default';
+    renderer.domElement.style.cursor = roomId === 'watch' ? 'grab' : (roomId === 'artifacts' || roomId === 'contact' || roomId === 'gaeo') ? 'pointer' : 'default';
 
     if (window.gsap && !instant) {
       window.gsap.killTweensOf(camera.position); window.gsap.killTweensOf(lookTarget); window.gsap.killTweensOf(coffeeAnim); window.gsap.killTweensOf(watchAnim);
@@ -2893,40 +3454,48 @@ export function initCreativeScene({
       };
       syncHandFrame();
 
-      // Realistic First-Person Human Eyelid Blink Overlay (soft feathered curved upper & lower lids)
-      const triggerPovBlink = (closeDur = 0.11, holdDur = 0.045, openDur = 0.165) => {
+      // Unmistakable First-Person Human Eye-Blink Overlay (z-index above all veils, solid curved lids + socket vignette)
+      const triggerPovBlink = (closeDur = 0.16, holdDur = 0.085, openDur = 0.22) => {
         if (!window.gsap) return;
         let wrap = document.getElementById('pov-blink-overlay');
         if (!wrap) {
           wrap = document.createElement('div');
           wrap.id = 'pov-blink-overlay';
           wrap.setAttribute('aria-hidden', 'true');
-          wrap.style.cssText = 'position:fixed;inset:0;z-index:96;pointer-events:none;overflow:hidden;';
+          wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden;';
+          const vig = document.createElement('div');
+          vig.className = 'pov-lid-vig';
+          vig.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse 72% 58% at 50% 50%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.92) 100%);opacity:0;';
           const topLid = document.createElement('div');
           topLid.className = 'pov-lid-top';
-          topLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;top:0;height:66vh;background:linear-gradient(180deg,#020306 0%,#030408 72%,rgba(3,4,8,0.86) 87%,rgba(3,4,8,0) 100%);border-bottom-left-radius:50% 18%;border-bottom-right-radius:50% 18%;will-change:transform;transform:translate3d(0,-104%,0);';
+          topLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;top:0;height:66vh;background:linear-gradient(180deg,#000000 0%,#020306 82%,rgba(2,3,6,0.92) 93%,rgba(2,3,6,0) 100%);border-bottom-left-radius:50% 22%;border-bottom-right-radius:50% 22%;will-change:transform;';
           const botLid = document.createElement('div');
           botLid.className = 'pov-lid-bot';
-          botLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;bottom:0;height:56vh;background:linear-gradient(0deg,#020306 0%,#030408 70%,rgba(3,4,8,0.84) 86%,rgba(3,4,8,0) 100%);border-top-left-radius:50% 18%;border-top-right-radius:50% 18%;will-change:transform;transform:translate3d(0,104%,0);';
-          wrap.append(topLid, botLid);
+          botLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;bottom:0;height:62vh;background:linear-gradient(0deg,#000000 0%,#020306 80%,rgba(2,3,6,0.92) 92%,rgba(2,3,6,0) 100%);border-top-left-radius:50% 22%;border-top-right-radius:50% 22%;will-change:transform;';
+          wrap.append(vig, topLid, botLid);
           document.body.appendChild(wrap);
+          window.gsap.set(topLid, { yPercent: -108 });
+          window.gsap.set(botLid, { yPercent: 108 });
         }
+        const vig = wrap.querySelector('.pov-lid-vig');
         const topLid = wrap.querySelector('.pov-lid-top');
         const botLid = wrap.querySelector('.pov-lid-bot');
         if (!topLid || !botLid) return;
-        window.gsap.killTweensOf([topLid, botLid]);
+        window.gsap.killTweensOf([vig, topLid, botLid]);
         const btl = window.gsap.timeline();
-        btl.fromTo(topLid, { yPercent: -104 }, { yPercent: 0, duration: closeDur, ease: 'power2.in' }, 0)
-          .fromTo(botLid, { yPercent: 104 }, { yPercent: 8, duration: closeDur, ease: 'power2.in' }, 0)
-          .to(topLid, { yPercent: -104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
-          .to(botLid, { yPercent: 104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur);
+        btl.fromTo(topLid, { yPercent: -108 }, { yPercent: 4, duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(botLid, { yPercent: 108 }, { yPercent: -4, duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(vig, { opacity: 0 }, { opacity: 0.9, duration: closeDur, ease: 'power1.in' }, 0)
+          .to(topLid, { yPercent: -108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(botLid, { yPercent: 108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(vig, { opacity: 0, duration: openDur, ease: 'power1.out' }, closeDur + holdDur);
       };
 
       const tl = window.gsap.timeline();
-      // 0. Natural human blink just before walking to the door + mid-walk & doorway blinks!
-      tl.add(() => triggerPovBlink(0.11, 0.045, 0.165), 0.06)
-        .add(() => triggerPovBlink(0.10, 0.04, 0.155), 2.28)
-        .add(() => triggerPovBlink(0.11, 0.045, 0.17), 5.14)
+      // 0. Clear natural human blink JUST BEFORE walking to the door + mid-walk & doorway blinks!
+      tl.add(() => triggerPovBlink(0.16, 0.085, 0.22), 0.06)
+        .add(() => triggerPovBlink(0.14, 0.07, 0.20), 2.38)
+        .add(() => triggerPovBlink(0.15, 0.075, 0.21), 5.20)
         // 1. Calmly deproject wristwatch & raise human POV walking hand + floor shadow
         .to(watchAnim, { proj: 0, lift: 0, duration: 0.65, ease: 'power2.inOut' }, 0)
         .to(hs, { yOff: -0.34, shOp: 0.38, duration: 0.85, ease: 'power2.out', onUpdate: syncHandFrame }, 0.38)
@@ -3025,36 +3594,44 @@ export function initCreativeScene({
         }
       });
 
-      // 1. Slow, grounded human walk out of doorway & around the desk (4.25s) + natural POV blinks!
-      const triggerArrivalBlink = (closeDur = 0.10, holdDur = 0.04, openDur = 0.16) => {
+      // 1. Slow, grounded human walk out of doorway & around the desk (4.25s) + unmistakable POV blinks!
+      const triggerArrivalBlink = (closeDur = 0.15, holdDur = 0.075, openDur = 0.21) => {
         if (!window.gsap) return;
         let wrap = document.getElementById('pov-blink-overlay');
         if (!wrap) {
           wrap = document.createElement('div');
           wrap.id = 'pov-blink-overlay';
           wrap.setAttribute('aria-hidden', 'true');
-          wrap.style.cssText = 'position:fixed;inset:0;z-index:96;pointer-events:none;overflow:hidden;';
+          wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden;';
+          const vig = document.createElement('div');
+          vig.className = 'pov-lid-vig';
+          vig.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse 72% 58% at 50% 50%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.92) 100%);opacity:0;';
           const topLid = document.createElement('div');
           topLid.className = 'pov-lid-top';
-          topLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;top:0;height:66vh;background:linear-gradient(180deg,#020306 0%,#030408 72%,rgba(3,4,8,0.86) 87%,rgba(3,4,8,0) 100%);border-bottom-left-radius:50% 18%;border-bottom-right-radius:50% 18%;will-change:transform;transform:translate3d(0,-104%,0);';
+          topLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;top:0;height:66vh;background:linear-gradient(180deg,#000000 0%,#020306 82%,rgba(2,3,6,0.92) 93%,rgba(2,3,6,0) 100%);border-bottom-left-radius:50% 22%;border-bottom-right-radius:50% 22%;will-change:transform;';
           const botLid = document.createElement('div');
           botLid.className = 'pov-lid-bot';
-          botLid.style.cssText = 'position:absolute;left:-8vw;right:-8vw;bottom:0;height:56vh;background:linear-gradient(0deg,#020306 0%,#030408 70%,rgba(3,4,8,0.84) 86%,rgba(3,4,8,0) 100%);border-top-left-radius:50% 18%;border-top-right-radius:50% 18%;will-change:transform;transform:translate3d(0,104%,0);';
-          wrap.append(topLid, botLid);
+          botLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;bottom:0;height:62vh;background:linear-gradient(0deg,#000000 0%,#020306 80%,rgba(2,3,6,0.92) 92%,rgba(2,3,6,0) 100%);border-top-left-radius:50% 22%;border-top-right-radius:50% 22%;will-change:transform;';
+          wrap.append(vig, topLid, botLid);
           document.body.appendChild(wrap);
+          window.gsap.set(topLid, { yPercent: -108 });
+          window.gsap.set(botLid, { yPercent: 108 });
         }
+        const vig = wrap.querySelector('.pov-lid-vig');
         const topLid = wrap.querySelector('.pov-lid-top');
         const botLid = wrap.querySelector('.pov-lid-bot');
         if (!topLid || !botLid) return;
-        window.gsap.killTweensOf([topLid, botLid]);
+        window.gsap.killTweensOf([vig, topLid, botLid]);
         const btl = window.gsap.timeline();
-        btl.fromTo(topLid, { yPercent: -104 }, { yPercent: 0, duration: closeDur, ease: 'power2.in' }, 0)
-          .fromTo(botLid, { yPercent: 104 }, { yPercent: 8, duration: closeDur, ease: 'power2.in' }, 0)
-          .to(topLid, { yPercent: -104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
-          .to(botLid, { yPercent: 104, duration: openDur, ease: 'power2.out' }, closeDur + holdDur);
+        btl.fromTo(topLid, { yPercent: -108 }, { yPercent: 4, duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(botLid, { yPercent: 108 }, { yPercent: -4, duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(vig, { opacity: 0 }, { opacity: 0.9, duration: closeDur, ease: 'power1.in' }, 0)
+          .to(topLid, { yPercent: -108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(botLid, { yPercent: 108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(vig, { opacity: 0, duration: openDur, ease: 'power1.out' }, closeDur + holdDur);
       };
-      tl.add(() => triggerArrivalBlink(0.10, 0.04, 0.16), 0.58)
-        .add(() => triggerArrivalBlink(0.10, 0.04, 0.155), 2.96)
+      tl.add(() => triggerArrivalBlink(0.15, 0.075, 0.21), 0.90)
+        .add(() => triggerArrivalBlink(0.14, 0.07, 0.20), 3.08)
         .to(st, {
         t: 1,
         duration: 4.25,
@@ -3123,6 +3700,25 @@ export function initCreativeScene({
     if (!modelMode) {
       const padInterval = (focusedRoomId === 'motion' || focusedRoomId === 'watch') ? 0.07 : 0.16;
       if (t - lastPadDraw >= padInterval) { lastPadDraw = t; motionPad.render(t); watchDial.render(t); }
+      const agInterval = focusedRoomId === 'gaeo' ? 0.065 : (hoveredRoomId === 'gaeo' ? 0.08 : 0.16);
+      if (t - lastArtGaeoDraw >= agInterval) {
+        lastArtGaeoDraw = t;
+        artGaeoFace.render(t, artGaeoMood, pointerNorm.x, pointerNorm.y, focusedRoomId === 'gaeo');
+      }
+      // Retro Shelf Speaker subtle realistic boom-boom woofer excursion & cabinet micro-vibrate!
+      if (creativeAudio) {
+        const on = creativeAudio.isPlaying();
+        const pulse = creativeAudio.getPulse();
+        const thump = on ? Math.pow(Math.max(0, pulse), 1.6) : 0;
+        artWooferPivot.position.z = 0.103 + thump * 0.011;
+        const cs = 1 + thump * 0.055;
+        artWooferPivot.scale.set(cs, cs, 1);
+        const sXZ = 1 + thump * 0.011, sY = 1 + thump * 0.014;
+        artSpeakerGroup.scale.set(sXZ, sY, sXZ);
+        artSpeakerGroup.position.y = 0.018 + thump * 0.0025;
+        artSpeakerGroup.rotation.z = on ? Math.sin(t * 28) * thump * 0.006 : 0;
+        artSpkLedMat.emissiveIntensity = on ? (1.1 + thump * 0.65) : (hoveredSpeaker || nightState.isNight ? 0.25 : 0.0);
+      }
       const winInterval = nightState.animActive ? 0.05 : 0.28;
       if (t - lastWinDraw >= winInterval) {
         lastWinDraw = t;
@@ -3159,7 +3755,7 @@ export function initCreativeScene({
         camera.position.y += (OVERVIEW_CAM_POS.y + pointerNorm.y * 0.14 * ps - camera.position.y) * 0.06;
         lookTarget.x += (OVERVIEW_CAM_TARGET.x + pointerNorm.x * 0.08 * ps - lookTarget.x) * 0.06;
       } else {
-        const room = CREATIVE_ROOMS.find((r) => r.id === focusedRoomId);
+        const room = getCreativeRoomCamera(focusedRoomId);
         if (room && focusedRoomId !== 'monograph' && focusedRoomId !== 'artifacts') {
           const ps = isTouch ? 0 : 1;
           camera.position.x += (room.cameraPos[0] + pointerNorm.x * 0.04 * ps - camera.position.x) * 0.08;
@@ -3173,12 +3769,17 @@ export function initCreativeScene({
       pointerDirty = false;
       raycaster.setFromCamera(pointerNDC, camera);
       if (!focusedRoomId) {
-        const hits = raycaster.intersectObjects(hitMeshes, false);
-        if (hits.length) {
-          updateHover(hits[0].object.userData.roomId, false);
+        const spkHits = raycaster.intersectObject(artSpeakerHitMesh, false);
+        if (spkHits.length) {
+          updateHover(null, false, true);
         } else {
-          const wHits = raycaster.intersectObject(winHitMesh, false);
-          updateHover(null, wHits.length > 0);
+          const hits = raycaster.intersectObjects(hitMeshes, false);
+          if (hits.length) {
+            updateHover(hits[0].object.userData.roomId, false, false);
+          } else {
+            const wHits = raycaster.intersectObject(winHitMesh, false);
+            updateHover(null, wHits.length > 0, false);
+          }
         }
       } else if (focusedRoomId === 'stack') {
         const cHits = raycaster.intersectObjects(drawerCardMeshes, false);
@@ -3266,7 +3867,7 @@ export function initCreativeScene({
 
     if (!modelMode && !focusedRoomId && !isPortalRunning) {
       // Only project & update the 1 currently hovered pin (zero invisible DOM writes per frame!)
-      const activePinKey = hoveredRoomId || (hoveredWindow ? '__window_toggle__' : null);
+      const activePinKey = hoveredRoomId || (hoveredSpeaker ? '__speaker_toggle__' : (hoveredWindow ? '__window_toggle__' : null));
       if (activePinKey && pinEls.has(activePinKey)) {
         const w = hostEl.clientWidth, h = hostEl.clientHeight;
         const { el, anchor } = pinEls.get(activePinKey);
@@ -3314,6 +3915,9 @@ export function initCreativeScene({
     flipCanvasSheet,
     swapArtifactCard,
     setWatchSlide,
+    setPeerReviewNote,
+    setArtGaeoMood,
+    toggleSpeakerMusic,
     previewPubmat: (id) => { activeCorkId = id || null; },
     previewBrandPalette,
     previewMotion: (item) => motionPad.setItem(item),
