@@ -38,6 +38,7 @@ export const CREATIVE_DRAWER_TOOLS = [
   { name: 'Illustrator', slug: 'adobeillustrator', group: 'DESIGN' },
   { name: 'Canva', slug: 'canva', group: 'DESIGN' },
   { name: 'Ibis Paint', slug: 'ibispaint', group: 'DESIGN' },
+  { name: 'Aseprite', slug: 'aseprite', group: 'DESIGN' },
   { name: 'Blender', slug: 'blender', group: 'DESIGN' },
   { name: 'After Effects', slug: 'adobeaftereffects', group: 'MOTION' },
   { name: 'Premiere', slug: 'adobepremierepro', group: 'MOTION' },

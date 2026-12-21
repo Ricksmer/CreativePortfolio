@@ -2089,23 +2089,31 @@ export function initCreativeScene({
     post.rotation.x = Math.PI / 2; post.position.set(sx, 0.015, dD / 2 + 0.05); drawerGroup.add(post);
   });
 
-  // 12 Creative Tool Logo Cards in 2 neat rows of 6 recessed inside the deep wooden drawer!
+  // Creative Tool Logo Cards cleanly organized in 2 rows (Back = DESIGN incl. Aseprite, Front = MOTION) inside the deep wooden drawer!
   const drawerCardMeshes = [];
-  const toolsList = drawerTools.slice(0, 12);
-  toolsList.forEach((tool, idx) => {
-    const row = Math.floor(idx / 6);
-    const col = idx % 6;
-    const tx = -0.56 + col * 0.224;
-    const tz = row === 0 ? -0.18 : 0.14;
-    const cTex = createDrawerToolTexture(THREE, maxAniso, tool);
-    const cardMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.195, 0.016, 0.145),
-      [matBrass, matBrass, new THREE.MeshStandardMaterial({ map: cTex, roughness: 0.48 }), matCharcoal, matBrass, matBrass]
-    );
-    cardMesh.position.set(tx, 0.044, tz);
-    cardMesh.userData = { tool, baseY: 0.044, baseZ: tz, hoverVal: 0, skipOutline: true };
-    drawerGroup.add(cardMesh);
-    drawerCardMeshes.push(cardMesh);
+  const designRow = drawerTools.filter((t) => t.group === 'DESIGN');
+  const motionRow = drawerTools.filter((t) => t.group !== 'DESIGN');
+  [
+    { list: designRow, tz: -0.18 },
+    { list: motionRow, tz: 0.15 }
+  ].forEach(({ list, tz }) => {
+    const count = Math.max(list.length, 1);
+    const span = 1.32;
+    const stepX = count > 1 ? span / count : 0;
+    const startX = -((count - 1) * stepX) / 2;
+    const cardW = Math.min(0.195, stepX - 0.02);
+    list.forEach((tool, col) => {
+      const tx = startX + col * stepX;
+      const cTex = createDrawerToolTexture(THREE, maxAniso, tool);
+      const cardMesh = new THREE.Mesh(
+        new THREE.BoxGeometry(cardW, 0.016, 0.145),
+        [matBrass, matBrass, new THREE.MeshStandardMaterial({ map: cTex, roughness: 0.48 }), matCharcoal, matBrass, matBrass]
+      );
+      cardMesh.position.set(tx, 0.044, tz);
+      cardMesh.userData = { tool, baseY: 0.044, baseZ: tz, hoverVal: 0, skipOutline: true };
+      drawerGroup.add(cardMesh);
+      drawerCardMeshes.push(cardMesh);
+    });
   });
 
   registerInteractive('stack', drawerGroup, [1.60, 0.30, 0.42], [0, 0, dD / 2 + 0.02], (h, f) => {

@@ -13,9 +13,9 @@ import {
   resolveUnifiedStudioUrl,
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
-} from './creative-data.js?v=18';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=21';
-import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=1';
+} from './creative-data.js?v=19';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=22';
+import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
   return String(s ?? '')

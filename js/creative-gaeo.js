@@ -151,19 +151,19 @@ function generateCreativeReply(q, data, lastTopic = null) {
   }
 
   // 3. Creative Tools / Most-Used Design Tool
-  const mentionsTools = /\b(tool|tools|software|stack|apps?|design\s+in|figma|photoshop|canva|ibis\s*paint|after\s*effects|davinci|capcut|blender|three\.?js|illustrator|procreate)\b/.test(low);
+  const mentionsTools = /\b(tool|tools|software|stack|apps?|design\s+in|figma|photoshop|canva|ibis\s*paint|aseprite|pixel\s*art|after\s*effects|davinci|capcut|blender|three\.?js|illustrator|procreate)\b/.test(low);
   if ((mentionsTools && asksSingle) || (lastTopic === 'tools' && asksFollowUp)) {
     return {
       mood: 'happy',
       topic: 'tools',
-      text: "If I pick just one creative workhorse, it's Figma for brand systems, UI/UX, and Swiss grid layouts — paired closely with Adobe Photoshop for pubmats & print posters, and After Effects / DaVinci Resolve for kinetic motion reels!"
+      text: "If I pick just one creative workhorse, it's Figma for brand systems, UI/UX, and Swiss grid layouts — paired closely with Adobe Photoshop & Aseprite for pubmats, print posters, and pixel art, plus After Effects / DaVinci Resolve for kinetic motion reels!"
     };
   }
   if (mentionsTools) {
     return {
       mood: 'happy',
       topic: 'tools',
-      text: "Ricksmer's Creative Toolkit spans Design (Figma, Photoshop, Canva, Ibis Paint, Blender, Illustrator) and Motion/3D (After Effects, DaVinci Resolve, CapCut, Three.js, GSAP, Notion). Click the wooden under-desk Creative Tools drawer to inspect all 12 tool cards!"
+      text: "Ricksmer's Creative Toolkit spans Design (Figma, Photoshop, Illustrator, Canva, Ibis Paint, Aseprite, Blender) and Motion/3D (After Effects, Premiere, DaVinci Resolve, CapCut, Three.js, Notion). Click the wooden under-desk Creative Tools drawer to inspect all 13 tool cards!"
     };
   }
 
