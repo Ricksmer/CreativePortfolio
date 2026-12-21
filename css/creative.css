@@ -1533,100 +1533,171 @@ body.is-night .corner-icon-btn.is-playing {
   border-color: #f59e0b;
 }
 
-/* Left Guided Tour Panel (Appears in Play Mode — Click Any Section to Jump & Pause!) */
+/* Left Guided Tour Panel — Sleek Auto-Height Floating Editorial Cotton-Vellum Card */
 .tour-panel {
   position: fixed;
-  top: 72px;
-  left: max(14px, env(safe-area-inset-left));
-  bottom: max(18px, env(safe-area-inset-bottom));
-  width: 196px;
+  top: 50%;
+  left: max(18px, env(safe-area-inset-left));
+  width: 204px;
+  max-height: calc(100vh - 148px);
   z-index: 41;
   display: flex;
   flex-direction: column;
-  padding: 12px 10px;
-  background: rgba(250, 246, 239, 0.94);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(20, 22, 28, 0.16);
-  box-shadow: 0 14px 36px rgba(20, 22, 28, 0.14);
+  padding: 14px 12px 12px;
+  border-radius: 14px;
+  background: linear-gradient(165deg, rgba(252, 249, 244, 0.9) 0%, rgba(245, 240, 232, 0.94) 100%);
+  backdrop-filter: blur(22px) saturate(125%);
+  -webkit-backdrop-filter: blur(22px) saturate(125%);
+  border: 1px solid rgba(20, 22, 28, 0.12);
+  box-shadow: 0 22px 46px rgba(20, 22, 28, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.85);
   opacity: 0;
   pointer-events: none;
-  transform: translateX(-22px);
-  transition: opacity 0.3s ease, transform 0.38s var(--ease-expo);
+  transform: translate3d(-20px, -50%, 0);
+  transition: opacity 0.34s ease, transform 0.42s var(--ease-expo);
 }
 
 .tour-panel.is-open {
   opacity: 1;
   pointer-events: auto;
-  transform: translateX(0);
+  transform: translate3d(0, -50%, 0);
+}
+
+.tour-panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 6px 10px;
+  margin-bottom: 8px;
+  border-bottom: 1px solid rgba(20, 22, 28, 0.09);
+}
+
+.tour-panel-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.54rem;
+  letter-spacing: 0.2em;
+  color: var(--ink-muted);
+}
+
+.tour-panel-counter {
+  font-family: var(--font-mono);
+  font-size: 0.56rem;
+  letter-spacing: 0.1em;
+  color: #d95b38;
+  font-weight: 700;
 }
 
 .tour-panel-list {
-  flex: 1;
   overflow-y: auto;
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  scrollbar-width: thin;
+  gap: 2px;
+  scrollbar-width: none;
 }
 
+.tour-panel-list::-webkit-scrollbar { display: none; }
+
 .tour-item-btn {
+  position: relative;
   width: 100%;
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 9px;
+  gap: 9px;
+  padding: 7px 8px;
+  border-radius: 8px;
   text-align: left;
   background: transparent;
-  border: 1px solid transparent;
-  border-left: 2px solid transparent;
-  color: var(--ink-secondary);
-  font-family: var(--font-mono);
-  font-size: 0.6rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  border: none;
+  color: rgba(20, 22, 28, 0.58);
+  font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
   cursor: pointer;
-  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  overflow: hidden;
+  transition: background 0.2s ease, color 0.2s ease;
 }
 
 .tour-item-btn:hover {
-  background: rgba(20, 22, 28, 0.06);
+  background: rgba(20, 22, 28, 0.055);
   color: var(--ink-primary);
 }
 
 .tour-item-btn.is-active {
-  background: rgba(217, 91, 56, 0.12);
-  border-left-color: #d95b38;
-  color: var(--ink-primary);
+  background: rgba(255, 255, 255, 0.88);
+  color: #14161c;
   font-weight: 700;
+  box-shadow: 0 4px 12px rgba(20, 22, 28, 0.06);
 }
 
-.tour-item-dot {
+.tour-item-swatch {
   width: 6px;
   height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.45;
+  border-radius: 2px;
+  background: var(--tour-accent, #d95b38);
+  opacity: 0.42;
   flex-shrink: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
 }
 
-.tour-item-btn.is-active .tour-item-dot {
-  background: #d95b38;
+.tour-item-btn:hover .tour-item-swatch,
+.tour-item-btn.is-active .tour-item-swatch {
   opacity: 1;
+  transform: scale(1.18);
+}
+
+.tour-item-label {
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tour-item-bar {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--tour-accent, #d95b38);
+  transform-origin: left center;
+  transform: scaleX(0);
+  opacity: 0;
+  border-radius: 2px;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+}
+
+.tour-item-btn.is-active .tour-item-bar {
+  opacity: 0.92;
 }
 
 body.is-night .tour-panel {
-  background: rgba(16, 20, 31, 0.94);
-  border-color: rgba(226, 234, 248, 0.16);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+  background: linear-gradient(165deg, rgba(18, 22, 34, 0.88) 0%, rgba(12, 15, 24, 0.94) 100%);
+  border-color: rgba(226, 234, 248, 0.14);
+  box-shadow: 0 22px 48px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
+body.is-night .tour-panel-head {
+  border-bottom-color: rgba(226, 234, 248, 0.1);
+}
+
+body.is-night .tour-item-btn {
+  color: rgba(226, 234, 248, 0.56);
 }
 
 body.is-night .tour-item-btn:hover {
   background: rgba(255, 255, 255, 0.06);
+  color: #f8fafc;
+}
+
+body.is-night .tour-item-btn.is-active {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+  box-shadow: none;
 }
 
 @media (min-width: 961px) {
   body.is-tour-open .studio-focus-panel--left {
-    left: 218px;
+    left: 234px;
   }
 }
 
@@ -1636,15 +1707,19 @@ body.is-night .tour-item-btn:hover {
     bottom: max(12px, env(safe-area-inset-bottom));
     gap: 7px;
   }
-  .corner-icon-btn { width: 35px; height: 35px; }
+  .corner-icon-btn { width: 36px; height: 36px; }
   .tour-panel {
-    top: 52px;
-    width: 144px;
-    padding: 8px 6px;
+    top: 52%;
+    left: max(10px, env(safe-area-inset-left));
+    width: 158px;
+    max-height: calc(100vh - 96px);
+    padding: 9px 8px;
+    border-radius: 11px;
   }
+  .tour-panel-head { padding: 0 4px 6px; margin-bottom: 5px; }
   .tour-item-btn {
-    padding: 6px 6px;
-    font-size: 0.52rem;
+    padding: 5px 6px;
+    font-size: 0.64rem;
     gap: 6px;
   }
 }

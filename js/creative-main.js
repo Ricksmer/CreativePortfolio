@@ -897,24 +897,28 @@ async function bootstrap() {
   });
 
   // =========================================================================
-  // Guided Studio Auto-Tour (Play / Stop / Resume + Left Section Picker)
+  // Guided Studio Auto-Tour (Calm Full-Scroll Choreography + Single-Icon Toggle)
   // =========================================================================
   const CREATIVE_TOUR_ORDER = [
-    { id: 'monograph', label: 'Portfolio Book' },
-    { id: 'pubmats', label: 'Pubmats & Campaigns' },
-    { id: 'editorial', label: 'Editorial & Prints' },
-    { id: 'branding', label: 'Brand Systems' },
-    { id: 'motion', label: 'Motion & Reels' },
-    { id: 'artifacts', label: 'Visual Artifacts' },
-    { id: 'stack', label: 'Creative Suite' },
-    { id: 'reviews', label: 'Peer Reviews' },
-    { id: 'watch', label: 'Dev Portfolio' },
-    { id: 'contact', label: 'Contact' },
-    { id: 'coffee', label: 'Buy Me a Coffee' }
+    { id: 'monograph', label: 'Portfolio Book', accent: '#14161c' },
+    { id: 'pubmats', label: 'Pubmats & Campaigns', accent: '#2563eb' },
+    { id: 'editorial', label: 'Editorial & Prints', accent: '#d9532f' },
+    { id: 'branding', label: 'Brand Systems', accent: '#1f8a5b' },
+    { id: 'motion', label: 'Motion & Reels', accent: '#e5a928' },
+    { id: 'artifacts', label: 'Visual Artifacts', accent: '#be4b6d' },
+    { id: 'stack', label: 'Creative Suite', accent: '#0ea5e9' },
+    { id: 'reviews', label: 'Peer Reviews', accent: '#d97706' },
+    { id: 'watch', label: 'Dev Portfolio', accent: '#6366f1' },
+    { id: 'contact', label: 'Contact', accent: '#7c3aed' },
+    { id: 'coffee', label: 'Buy Me a Coffee', accent: '#b45309' }
   ];
+
+  const PLAY_ICON_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>';
+  const STOP_ICON_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="currentColor" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>';
 
   const tourPanelEl = document.getElementById('creative-tour-panel');
   const tourListEl = document.getElementById('creative-tour-list');
+  const tourCounterEl = document.getElementById('creative-tour-counter');
   const tourPlayBtn = document.getElementById('creative-tour-play-btn');
   const cornerSummaryBtn = document.getElementById('creative-corner-summary-btn');
 
@@ -923,28 +927,41 @@ async function bootstrap() {
   let tourIdx = 0;
   let tourToken = 0;
   let tourTimers = [];
+  let tourScrollTweens = [];
 
   const clearTourTimers = () => {
     tourTimers.forEach((id) => clearTimeout(id));
     tourTimers = [];
+    tourScrollTweens.forEach((tw) => tw?.kill?.());
+    tourScrollTweens = [];
+  };
+
+  const setCreativeTourBarProgress = (idx, ratio) => {
+    const bar = tourListEl?.querySelector(`[data-tour-idx="${idx}"] .tour-item-bar`);
+    if (bar) bar.style.transform = `scaleX(${Math.max(0, Math.min(1, ratio))})`;
   };
 
   const syncTourUI = () => {
-    const playSvg = tourPlayBtn?.querySelector('.icon-play');
-    const stopSvg = tourPlayBtn?.querySelector('.icon-stop');
-    if (playSvg) playSvg.hidden = tourPlaying;
-    if (stopSvg) stopSvg.hidden = !tourPlaying;
-    tourPlayBtn?.classList.toggle('is-playing', tourPlaying);
-    tourPlayBtn?.setAttribute('aria-label', tourPlaying ? 'Stop Guided Tour' : 'Play Guided Tour');
-    tourPlayBtn?.setAttribute('title', tourPlaying ? 'Stop Guided Tour' : 'Play Guided Tour');
-
+    if (tourPlayBtn) {
+      tourPlayBtn.innerHTML = tourPlaying ? STOP_ICON_SVG : PLAY_ICON_SVG;
+      tourPlayBtn.classList.toggle('is-playing', tourPlaying);
+      tourPlayBtn.setAttribute('aria-label', tourPlaying ? 'Stop Guided Tour' : 'Play Guided Tour');
+      tourPlayBtn.setAttribute('title', tourPlaying ? 'Stop Guided Tour' : 'Play Guided Tour');
+    }
+    if (tourCounterEl) {
+      tourCounterEl.textContent = `${String(tourIdx + 1).padStart(2, '0')} / ${String(CREATIVE_TOUR_ORDER.length).padStart(2, '0')}`;
+    }
     tourPanelEl?.classList.toggle('is-open', tourOpen);
     tourPanelEl?.setAttribute('aria-hidden', tourOpen ? 'false' : 'true');
     document.body.classList.toggle('is-tour-open', tourOpen);
 
     if (tourListEl) {
       tourListEl.querySelectorAll('.tour-item-btn').forEach((btn, i) => {
-        btn.classList.toggle('is-active', tourOpen && i === tourIdx);
+        const active = tourOpen && i === tourIdx;
+        btn.classList.toggle('is-active', active);
+        const bar = btn.querySelector('.tour-item-bar');
+        if (bar && !active) bar.style.transform = 'scaleX(0)';
+        if (active) btn.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
       });
     }
   };
@@ -958,18 +975,50 @@ async function bootstrap() {
     syncTourUI();
   }
 
-  const scheduleTourStep = (ms, token, fn) => {
-    const tid = setTimeout(() => {
-      if (token !== tourToken || !tourPlaying) return;
-      fn();
-    }, ms);
+  const waitCreativeTour = (ms, token) => new Promise((resolve) => {
+    if (token !== tourToken || !tourPlaying) { resolve(false); return; }
+    const tid = setTimeout(() => resolve(token === tourToken && tourPlaying), ms);
     tourTimers.push(tid);
+  });
+
+  const smoothScrollArtPanel = (el, token) => new Promise((resolve) => {
+    if (!el || token !== tourToken || !tourPlaying) { resolve(token === tourToken && tourPlaying); return; }
+    const maxScroll = Math.max(0, el.scrollHeight - el.clientHeight);
+    if (maxScroll <= 18) { resolve(true); return; }
+    const dur = Math.min(5.2, Math.max(1.8, maxScroll / 150));
+    if (window.gsap) {
+      const tw = window.gsap.to(el, {
+        scrollTop: maxScroll,
+        duration: dur,
+        ease: 'sine.inOut',
+        onComplete: () => resolve(token === tourToken && tourPlaying)
+      });
+      tourScrollTweens.push(tw);
+    } else {
+      el.scrollTo({ top: maxScroll, behavior: 'smooth' });
+      const tid = setTimeout(() => resolve(token === tourToken && tourPlaying), dur * 1000);
+      tourTimers.push(tid);
+    }
+  });
+
+  const highlightArtCardCalm = (selector, containerEl) => {
+    if (!containerEl) return;
+    const card = containerEl.querySelector(selector);
+    if (!card) return;
+    containerEl.querySelectorAll('.is-active').forEach((el) => el.classList.remove('is-active'));
+    card.classList.add('is-active');
+    const targetTop = Math.max(0, card.offsetTop - Math.max(40, (containerEl.clientHeight - card.offsetHeight) * 0.35));
+    if (window.gsap) {
+      const tw = window.gsap.to(containerEl, { scrollTop: targetTop, duration: 0.72, ease: 'power2.out' });
+      tourScrollTweens.push(tw);
+    } else {
+      containerEl.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
   };
 
-  const runCreativeTourAt = (idx) => {
+  const runCreativeTourAt = async (idx) => {
     if (!tourPlaying) return;
     if (idx >= CREATIVE_TOUR_ORDER.length) {
-      // Finished entire studio tour — return gracefully to overview
       stopCreativeTour({ closePanel: true, resetIdx: true });
       closeFocusPanels();
       return;
@@ -980,131 +1029,182 @@ async function bootstrap() {
     tourIdx = idx;
     tourOpen = true;
     syncTourUI();
+    setCreativeTourBarProgress(idx, 0.06);
 
     const step = CREATIVE_TOUR_ORDER[idx];
     if (activeRoom !== step.id) {
       studio?.focusRoom(step.id);
     }
 
-    const next = () => runCreativeTourAt(idx + 1);
+    // 1. Wait for camera flight + 3D prop choreography + panel fade-in to completely settle first
+    const settleMs = step.id === 'watch' ? 2400 : 1900;
+    if (!(await waitCreativeTour(settleMs, token))) return;
+    setCreativeTourBarProgress(idx, 0.18);
 
     if (step.id === 'monograph') {
       const total = Math.max((data.notebookSpreads || []).length, 1);
-      let t = 2200;
+      // Let Spread 1 (portrait + overview) settle clearly before turning
+      if (!(await waitCreativeTour(2200, token))) return;
       for (let s = 1; s < total; s++) {
-        scheduleTourStep(t, token, () => {
-          spreadIdx = s;
-          const sp = data.notebookSpreads[s];
-          if (sp) studio?.setNotebookSpread(sp.left, sp.right, 1, false);
-          updateNotebookButtons();
-        });
-        t += 2200;
+        spreadIdx = s;
+        const sp = data.notebookSpreads[s];
+        if (sp) studio?.setNotebookSpread(sp.left, sp.right, 1, false);
+        updateNotebookButtons();
+        setCreativeTourBarProgress(idx, 0.18 + (s / total) * 0.78);
+        if (!(await waitCreativeTour(2900, token))) return;
       }
-      scheduleTourStep(t + 600, token, next);
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(900, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
     if (step.id === 'pubmats') {
       const list = data.pubmats || [];
-      let t = 1800;
-      for (let i = 1; i < Math.min(list.length, 4); i++) {
-        scheduleTourStep(t, token, () => studio?.previewPubmat(list[i].id));
-        t += 1500;
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        studio?.previewPubmat(it.id);
+        highlightArtCardCalm(`[data-hover-item="pubmats:${CSS.escape(it.id)}"]`, leftContentEl);
+        highlightArtCardCalm(`[data-hover-item="pubmats:${CSS.escape(it.id)}"]`, rightContentEl);
+        setCreativeTourBarProgress(idx, 0.18 + ((i + 1) / Math.max(list.length, 1)) * 0.78);
+        if (!(await waitCreativeTour(2400, token))) return;
       }
-      scheduleTourStep(t + 500, token, next);
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(850, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
     if (step.id === 'editorial') {
       const list = data.editorial || [];
-      let t = 2100;
-      for (let i = 1; i < Math.min(list.length, 4); i++) {
-        scheduleTourStep(t, token, () => {
+      for (let i = 0; i < list.length; i++) {
+        if (i > 0) {
           canvasIdx = i;
           if (rightContentEl && activeRoom === 'editorial') rightContentEl.innerHTML = renderCanvasEaselPanel();
           studio?.flipCanvasSheet(list[i], false);
-        });
-        t += 1900;
+          if (!(await waitCreativeTour(1200, token))) return;
+        }
+        setCreativeTourBarProgress(idx, 0.18 + ((i + 0.65) / Math.max(list.length, 1)) * 0.76);
+        if (!(await waitCreativeTour(1900, token))) return;
       }
-      scheduleTourStep(t + 500, token, next);
+      if (!(await smoothScrollArtPanel(rightContentEl, token))) return;
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(850, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
     if (step.id === 'branding') {
       const list = data.branding || [];
-      let t = 1800;
-      for (let i = 0; i < Math.min(list.length, 3); i++) {
-        scheduleTourStep(t, token, () => studio?.previewBrandPalette(list[i].palette));
-        t += 1400;
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        studio?.previewBrandPalette(it.palette);
+        highlightArtCardCalm(`[data-hover-item="branding:${CSS.escape(it.id)}"]`, rightContentEl);
+        setCreativeTourBarProgress(idx, 0.18 + ((i + 1) / Math.max(list.length, 1)) * 0.78);
+        if (!(await waitCreativeTour(2400, token))) return;
       }
-      scheduleTourStep(t + 500, token, next);
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(850, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
     if (step.id === 'motion') {
       const list = data.motion || [];
-      let t = 1800;
-      for (let i = 0; i < Math.min(list.length, 3); i++) {
-        scheduleTourStep(t, token, () => studio?.previewMotion(list[i]));
-        t += 1400;
+      for (let i = 0; i < list.length; i++) {
+        const it = list[i];
+        studio?.previewMotion(it);
+        highlightArtCardCalm(`[data-hover-item="motion:${CSS.escape(it.id)}"]`, rightContentEl);
+        setCreativeTourBarProgress(idx, 0.18 + ((i + 1) / Math.max(list.length, 1)) * 0.78);
+        if (!(await waitCreativeTour(2400, token))) return;
       }
-      scheduleTourStep(t + 500, token, next);
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(850, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
     if (step.id === 'artifacts') {
-      const count = Math.min(Math.max((data.artifacts || []).length, 1), 4);
-      let t = 1900;
-      for (let i = 1; i < count; i++) {
-        scheduleTourStep(t, token, () => {
+      const list = data.artifacts || [];
+      const count = Math.max(list.length, 1);
+      for (let i = 0; i < count; i++) {
+        if (i > 0) {
           const nextIdx = studio?.swapArtifactCard();
           artifactIdx = typeof nextIdx === 'number' ? nextIdx : (artifactIdx + 1) % count;
           if (rightContentEl && activeRoom === 'artifacts') rightContentEl.innerHTML = renderArtifactCardsPanel();
-        });
-        t += 1700;
+          if (!(await waitCreativeTour(1300, token))) return;
+        }
+        setCreativeTourBarProgress(idx, 0.18 + ((i + 0.65) / count) * 0.76);
+        if (!(await smoothScrollArtPanel(rightContentEl, token))) return;
+        if (!(await waitCreativeTour(1900, token))) return;
       }
-      scheduleTourStep(t + 500, token, next);
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(850, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
     if (step.id === 'reviews') {
-      const count = Math.min(artPeerReviews.length, 3);
-      let t = 2200;
-      for (let i = 1; i < count; i++) {
-        scheduleTourStep(t, token, () => {
-          artReviewIdx = i;
-          studio?.setPeerReviewNote?.(artPeerReviews[i], i, artPeerReviews.length, false);
-        });
-        t += 1700;
+      if (artPeerReviews.length) {
+        for (let i = 0; i < artPeerReviews.length; i++) {
+          if (i > 0) {
+            artReviewIdx = i;
+            studio?.setPeerReviewNote?.(artPeerReviews[i], i, artPeerReviews.length, false);
+            if (!(await waitCreativeTour(900, token))) return;
+          }
+          const cards = rightContentEl?.querySelectorAll('.review-note-card');
+          if (cards?.[i]) {
+            cards.forEach((c, ci) => c.classList.toggle('is-selected', ci === i));
+            cards[i].scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          }
+          setCreativeTourBarProgress(idx, 0.2 + ((i + 1) / artPeerReviews.length) * 0.76);
+          if (!(await waitCreativeTour(2300, token))) return;
+        }
+      } else {
+        if (!(await smoothScrollArtPanel(rightContentEl, token))) return;
+        if (!(await waitCreativeTour(2200, token))) return;
       }
-      scheduleTourStep(t + 700, token, next);
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(850, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
     if (step.id === 'watch') {
-      const len = Math.min((data.devProjects || []).length, 4);
-      let t = 2200;
-      for (let i = 1; i < len; i++) {
-        scheduleTourStep(t, token, () => {
+      const list = data.devProjects || [];
+      for (let i = 0; i < list.length; i++) {
+        if (i > 0) {
           watchIdx = i;
           studio?.setWatchSlide(i);
           updateWatchText(true);
-        });
-        t += 1600;
+        }
+        setCreativeTourBarProgress(idx, 0.18 + ((i + 1) / Math.max(list.length, 1)) * 0.78);
+        if (!(await waitCreativeTour(2500, token))) return;
       }
-      scheduleTourStep(t + 600, token, next);
+      setCreativeTourBarProgress(idx, 1);
+      if (!(await waitCreativeTour(900, token))) return;
+      runCreativeTourAt(idx + 1);
       return;
     }
 
-    // stack, contact, coffee
-    scheduleTourStep(3400, token, next);
+    // stack, contact, coffee — calmly scroll any overflowing panel + settle
+    setCreativeTourBarProgress(idx, 0.45);
+    await Promise.all([
+      smoothScrollArtPanel(leftContentEl, token),
+      smoothScrollArtPanel(rightContentEl, token)
+    ]);
+    if (token !== tourToken || !tourPlaying) return;
+    setCreativeTourBarProgress(idx, 1);
+    if (!(await waitCreativeTour(2400, token))) return;
+    runCreativeTourAt(idx + 1);
   };
 
   if (tourListEl) {
     tourListEl.innerHTML = CREATIVE_TOUR_ORDER.map((item, i) => `
-      <button type="button" class="tour-item-btn" data-tour-idx="${i}">
-        <span class="tour-item-dot" aria-hidden="true"></span>
-        <span>${esc(item.label)}</span>
+      <button type="button" class="tour-item-btn" data-tour-idx="${i}" style="--tour-accent:${item.accent}">
+        <span class="tour-item-swatch" aria-hidden="true"></span>
+        <span class="tour-item-label">${esc(item.label)}</span>
+        <span class="tour-item-bar" aria-hidden="true"></span>
       </button>
     `).join('');
 
@@ -1124,15 +1224,12 @@ async function bootstrap() {
 
   tourPlayBtn?.addEventListener('click', () => {
     if (tourPlaying) {
-      // Stop current play (stay in place with left panel open so pressing Play continues here)
       stopCreativeTour({ closePanel: false, resetIdx: false });
       return;
     }
     if (!activeRoom) {
-      // On desk landing page -> start fresh from the beginning
       tourIdx = 0;
     } else {
-      // Continuing from currently selected/focused section
       const match = CREATIVE_TOUR_ORDER.findIndex((x) => x.id === activeRoom);
       if (match >= 0) tourIdx = match;
     }
