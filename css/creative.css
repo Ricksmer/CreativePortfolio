@@ -473,8 +473,8 @@ a { color: inherit; text-decoration: none; }
   transform: translateX(44px);
 }
 .studio-focus-panel--right.is-wide-single {
-  width: 40vw;
-  min-width: 430px;
+  width: 50vw;
+  min-width: 440px;
 }
 .studio-focus-panel--left.is-half-screen {
   width: 50vw;
@@ -1416,15 +1416,235 @@ body.is-night .reviews-input,
 body.is-night .reviews-textarea { background: #101420; color: #eef2fa; border-color: rgba(226, 234, 248, 0.22); }
 body.is-night .reviews-upload-btn { background: rgba(245, 158, 11, 0.15); color: #fcd34d; }
 
-/* Extra-Clean Mobile Landscape Tuning for Art-Gaeo & Reviews */
-@media (max-height: 540px) and (orientation: landscape) {
-  .studio-focus-panel.is-wide-single { width: min(49vw, 430px); }
+/* Extra-Clean Mobile Landscape Tuning: 60% Text / 40% Item + Smaller Crisp Fonts */
+@media (max-width: 960px), (max-height: 560px) and (orientation: landscape) {
+  .studio-focus-panel--right.is-wide-single,
+  .studio-focus-panel--left.is-half-screen {
+    width: 60vw !important;
+    min-width: 0 !important;
+  }
+  .studio-focus-panel {
+    width: min(36vw, 300px);
+  }
+  .studio-focus-panel.is-compact-stack {
+    width: min(32vw, 240px);
+    min-width: 0;
+  }
+  .studio-focus-body,
+  .studio-focus-panel--left.is-half-screen .studio-focus-body,
+  .studio-focus-panel--right .studio-focus-body,
+  .studio-focus-panel--left .studio-focus-body {
+    padding: 46px 16px 26px 28px;
+  }
+  .studio-focus-panel--left .studio-focus-body,
+  .studio-focus-panel--left.is-half-screen .studio-focus-body {
+    padding: 46px 28px 26px max(16px, env(safe-area-inset-left));
+  }
+  .focus-kicker { font-size: 0.5rem; letter-spacing: 0.13em; }
+  .focus-title { font-size: clamp(1.06rem, 2.4vw, 1.38rem); }
+  .focus-hint { font-size: 0.68rem; line-height: 1.4; }
+  .focus-work-card { padding: 9px 11px; }
+  .work-card-title { font-size: 0.8rem; }
+  .work-card-sub { font-size: 0.68rem; line-height: 1.38; margin-bottom: 6px; }
+  .tool-chip { padding: 5px 7px; font-size: 0.66rem; }
+  .focus-contact-row { padding: 7px 0; font-size: 0.72rem; }
   .studio-focus-panel.is-gaeo-chat .studio-focus-body,
-  .studio-focus-panel.is-reviews-panel .studio-focus-body { padding-top: 14px; padding-bottom: 12px; }
+  .studio-focus-panel.is-reviews-panel .studio-focus-body { padding-top: 12px; padding-bottom: 12px; }
   .gaeo-security-badge { display: none; }
-  .gaeo-chip { padding: 3px 7px; font-size: 0.56rem; }
-  .gaeo-msg { padding: 7px 10px; }
-  .gaeo-msg-text, .review-card-quote { font-size: 0.74rem; line-height: 1.42; }
-  .reviews-form-grid { grid-template-columns: 1fr; gap: 7px; }
-  .reviews-textarea { min-height: 68px; }
+  .gaeo-chip { padding: 3px 6px; font-size: 0.52rem; }
+  .gaeo-msg { padding: 6px 9px; }
+  .gaeo-msg-text, .review-card-quote { font-size: 0.69rem; line-height: 1.38; }
+  .review-card-name { font-size: 0.8rem; }
+  .review-card-sub { font-size: 0.54rem; }
+  .review-card-avatar { width: 30px; height: 30px; font-size: 0.68rem; }
+  .reviews-form-grid { grid-template-columns: 1fr; gap: 6px; }
+  .reviews-input, .reviews-textarea { padding: 7px 9px; font-size: 0.72rem; }
+  .reviews-textarea { min-height: 60px; }
+}
+
+/* ==========================================================================
+   Icon-Only Corner Controls (Play Guided Tour + Summary) & Left Tour Rail
+   ========================================================================== */
+.corner-fab-bar {
+  position: fixed;
+  right: max(22px, env(safe-area-inset-right));
+  bottom: max(22px, env(safe-area-inset-bottom));
+  z-index: 44;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  transition: opacity 0.22s ease;
+}
+
+body.is-gaeo-open .corner-fab-bar {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.corner-icon-btn {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(251, 248, 243, 0.94);
+  color: #14161c;
+  border: 1px solid rgba(20, 22, 28, 0.24);
+  box-shadow: 0 10px 24px rgba(20, 22, 28, 0.16);
+  cursor: pointer;
+  transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.corner-icon-btn:hover {
+  transform: translateY(-2px);
+  background: #14161c;
+  color: #ffffff;
+  border-color: #14161c;
+}
+
+.corner-icon-btn .icon-play { display: block; }
+.corner-icon-btn .icon-stop { display: none; }
+.corner-icon-btn.is-playing .icon-play { display: none; }
+.corner-icon-btn.is-playing .icon-stop { display: block; }
+
+.corner-icon-btn.is-playing {
+  background: #d95b38;
+  color: #ffffff;
+  border-color: #d95b38;
+  box-shadow: 0 0 0 4px rgba(217, 91, 56, 0.22), 0 10px 24px rgba(217, 91, 56, 0.28);
+}
+
+body.is-night .corner-icon-btn {
+  background: rgba(20, 25, 38, 0.92);
+  color: #eef2fa;
+  border-color: rgba(226, 234, 248, 0.28);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.48);
+}
+
+body.is-night .corner-icon-btn:hover {
+  background: #eef2fa;
+  color: #121622;
+}
+
+body.is-night .corner-icon-btn.is-playing {
+  background: #d95b38;
+  color: #ffffff;
+  border-color: #f59e0b;
+}
+
+/* Left Guided Tour Panel (Appears in Play Mode — Click Any Section to Jump & Pause!) */
+.tour-panel {
+  position: fixed;
+  top: 72px;
+  left: max(14px, env(safe-area-inset-left));
+  bottom: max(18px, env(safe-area-inset-bottom));
+  width: 196px;
+  z-index: 41;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 10px;
+  background: rgba(250, 246, 239, 0.94);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(20, 22, 28, 0.16);
+  box-shadow: 0 14px 36px rgba(20, 22, 28, 0.14);
+  opacity: 0;
+  pointer-events: none;
+  transform: translateX(-22px);
+  transition: opacity 0.3s ease, transform 0.38s var(--ease-expo);
+}
+
+.tour-panel.is-open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(0);
+}
+
+.tour-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  scrollbar-width: thin;
+}
+
+.tour-item-btn {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 9px;
+  text-align: left;
+  background: transparent;
+  border: 1px solid transparent;
+  border-left: 2px solid transparent;
+  color: var(--ink-secondary);
+  font-family: var(--font-mono);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.tour-item-btn:hover {
+  background: rgba(20, 22, 28, 0.06);
+  color: var(--ink-primary);
+}
+
+.tour-item-btn.is-active {
+  background: rgba(217, 91, 56, 0.12);
+  border-left-color: #d95b38;
+  color: var(--ink-primary);
+  font-weight: 700;
+}
+
+.tour-item-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.45;
+  flex-shrink: 0;
+}
+
+.tour-item-btn.is-active .tour-item-dot {
+  background: #d95b38;
+  opacity: 1;
+}
+
+body.is-night .tour-panel {
+  background: rgba(16, 20, 31, 0.94);
+  border-color: rgba(226, 234, 248, 0.16);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.5);
+}
+
+body.is-night .tour-item-btn:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+@media (min-width: 961px) {
+  body.is-tour-open .studio-focus-panel--left {
+    left: 218px;
+  }
+}
+
+@media (max-width: 960px), (max-height: 560px) and (orientation: landscape) {
+  .corner-fab-bar {
+    right: max(12px, env(safe-area-inset-right));
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 7px;
+  }
+  .corner-icon-btn { width: 35px; height: 35px; }
+  .tour-panel {
+    top: 52px;
+    width: 144px;
+    padding: 8px 6px;
+  }
+  .tour-item-btn {
+    padding: 6px 6px;
+    font-size: 0.52rem;
+    gap: 6px;
+  }
 }

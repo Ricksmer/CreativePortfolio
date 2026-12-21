@@ -26,19 +26,19 @@ export const CREATIVE_ROOMS = [
     label: 'Peer Reviews',
     objectName: 'Corkboard Sticky Notes',
     accent: '#d97706',
-    // Single right 40% panel -> frame corkboard sticky notes at (1.04, 1.30, -1.72) centered in LEFT 60%!
-    cameraPos: [1.24, 1.30, -0.68],
-    cameraTarget: [1.22, 1.30, -1.72],
-    pinOffset: [1.04, 1.58, -1.66]
+    // Tucked lower into bottom-right corkboard corner (1.32, 1.17, -1.72); 50/50 split -> centered in LEFT 50%!
+    cameraPos: [1.62, 1.17, -0.58],
+    cameraTarget: [1.60, 1.17, -1.72],
+    pinOffset: [1.32, 1.44, -1.66]
   },
   {
     id: 'editorial',
     label: 'Editorial & Prints',
     objectName: 'Canvas Easel Stand',
     accent: '#d9532f',
-    // Placed on left slightly behind notebook (-0.56, -1.04); shift +X so easel sits centered in LEFT 60%!
-    cameraPos: [-0.32, 1.24, 0.30],
-    cameraTarget: [-0.32, 1.04, -1.04],
+    // 50/50 split -> shift +X so easel sits centered in LEFT 50%!
+    cameraPos: [-0.22, 1.24, 0.36],
+    cameraTarget: [-0.22, 1.04, -1.04],
     pinOffset: [-0.56, 1.46, -1.04]
   },
   {
@@ -46,9 +46,9 @@ export const CREATIVE_ROOMS = [
     label: 'Visual Artifacts',
     objectName: 'Leaning Artifact Cards',
     accent: '#be4b6d',
-    // Single right 40% panel -> shift +X so leaned cards at (-1.12, -0.60) sit centered in LEFT 60%!
-    cameraPos: [-0.90, 1.36, 0.50],
-    cameraTarget: [-0.92, 0.94, -0.60],
+    // 50/50 split -> shift +X so leaned cards at (-1.12, -0.60) sit centered in LEFT 50%!
+    cameraPos: [-0.80, 1.36, 0.56],
+    cameraTarget: [-0.82, 0.94, -0.60],
     pinOffset: [-1.12, 1.22, -0.60]
   },
   {
@@ -66,9 +66,9 @@ export const CREATIVE_ROOMS = [
     label: 'Brand Systems',
     objectName: 'Pantone Swatch Deck',
     accent: '#1f8a5b',
-    // Single right 40% panel -> shift +X so Pantone fan at (-0.76, -0.22) sits centered in LEFT 60%!
-    cameraPos: [-0.54, 1.48, 0.54],
-    cameraTarget: [-0.56, 0.78, -0.22],
+    // 50/50 split -> shift +X so Pantone fan at (-0.76, -0.22) sits centered in LEFT 50%!
+    cameraPos: [-0.46, 1.48, 0.60],
+    cameraTarget: [-0.48, 0.78, -0.22],
     pinOffset: [-0.76, 0.96, -0.22]
   },
   {
@@ -76,9 +76,9 @@ export const CREATIVE_ROOMS = [
     label: 'Motion & Reels',
     objectName: 'Stylus & Drawing Pad',
     accent: '#6366f1',
-    // Single right 40% panel -> shift +X so pad at (0.72, -0.24) sits centered in LEFT 60%!
-    cameraPos: [0.94, 1.52, 0.62],
-    cameraTarget: [0.92, 0.78, -0.24],
+    // 50/50 split -> shift +X so pad at (0.72, -0.24) sits centered in LEFT 50%!
+    cameraPos: [1.02, 1.52, 0.68],
+    cameraTarget: [1.00, 0.78, -0.24],
     pinOffset: [0.72, 1.00, -0.24]
   },
   {
@@ -96,9 +96,9 @@ export const CREATIVE_ROOMS = [
     label: 'Buy Me a Coffee',
     objectName: 'Studio Espresso Mug',
     accent: '#b4693a',
-    // Single right 40% panel -> shift +X so mug at (-1.28, -0.20) sits centered in LEFT 60%!
-    cameraPos: [-1.06, 1.24, 0.58],
-    cameraTarget: [-1.08, 0.86, -0.20],
+    // 50/50 split -> shift +X so mug at (-1.28, -0.20) sits centered in LEFT 50%!
+    cameraPos: [-0.98, 1.24, 0.64],
+    cameraTarget: [-1.00, 0.86, -0.20],
     pinOffset: [-1.28, 1.06, -0.20]
   },
   {
@@ -1962,9 +1962,10 @@ export function initCreativeScene({
 
   // =========================================================================
   // 3B. INTERACTIVE CORKBOARD STICKY NOTES CLUSTER -> CREATIVE PEER REVIEWS (`reviews`)
+  // Placed low & deep into the bottom-right corner of the corkboard!
   // =========================================================================
   const artReviewsGroup = new THREE.Group();
-  artReviewsGroup.position.set(1.04, 1.30, BACK_Z + 0.056);
+  artReviewsGroup.position.set(1.32, 1.17, BACK_Z + 0.056);
   scene.add(artReviewsGroup);
 
   // Supporting fanned pastel sticky notes behind the live review sticky note
@@ -3361,7 +3362,8 @@ export function initCreativeScene({
 
   const getCreativeRoomCamera = (roomId) => {
     if (roomId === 'gaeo') {
-      return { cameraPos: [-1.14, 1.18, -0.76], cameraTarget: [-1.24, 1.10, -1.62] };
+      // 50/50 split -> frame Art-Gaeo centered inside LEFT 50%
+      return { cameraPos: [-1.04, 1.18, -0.72], cameraTarget: [-1.14, 1.10, -1.62] };
     }
     return CREATIVE_ROOMS.find((r) => r.id === roomId) || null;
   };
@@ -3477,48 +3479,47 @@ export function initCreativeScene({
       };
       syncHandFrame();
 
-      // Unmistakable First-Person Human Eye-Blink Overlay (z-index above all veils, solid curved lids + socket vignette)
-      const triggerPovBlink = (closeDur = 0.16, holdDur = 0.085, openDur = 0.22) => {
+      // Unmistakable First-Person Human Eye-Blink Overlay (solid curved eyelids sweeping top & bottom shut, zero idle edge shadow!)
+      const triggerPovBlink = (closeDur = 0.17, holdDur = 0.09, openDur = 0.23) => {
         if (!window.gsap) return;
         let wrap = document.getElementById('pov-blink-overlay');
         if (!wrap) {
           wrap = document.createElement('div');
           wrap.id = 'pov-blink-overlay';
           wrap.setAttribute('aria-hidden', 'true');
-          wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden;';
+          wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden;visibility:hidden;';
           const vig = document.createElement('div');
           vig.className = 'pov-lid-vig';
-          vig.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse 72% 58% at 50% 50%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.92) 100%);opacity:0;';
+          vig.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse 70% 56% at 50% 50%, rgba(0,0,0,0) 28%, rgba(0,0,0,0.95) 100%);opacity:0;';
           const topLid = document.createElement('div');
           topLid.className = 'pov-lid-top';
-          topLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;top:0;height:66vh;background:linear-gradient(180deg,#000000 0%,#020306 82%,rgba(2,3,6,0.92) 93%,rgba(2,3,6,0) 100%);border-bottom-left-radius:50% 22%;border-bottom-right-radius:50% 22%;will-change:transform;';
+          topLid.style.cssText = 'position:absolute;left:-12vw;right:-12vw;top:-78vh;height:62vh;background:#010205;box-shadow:0 28px 64px 28px #010205;border-bottom-left-radius:50% 24%;border-bottom-right-radius:50% 24%;will-change:transform;';
           const botLid = document.createElement('div');
           botLid.className = 'pov-lid-bot';
-          botLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;bottom:0;height:62vh;background:linear-gradient(0deg,#000000 0%,#020306 80%,rgba(2,3,6,0.92) 92%,rgba(2,3,6,0) 100%);border-top-left-radius:50% 22%;border-top-right-radius:50% 22%;will-change:transform;';
+          botLid.style.cssText = 'position:absolute;left:-12vw;right:-12vw;bottom:-78vh;height:62vh;background:#010205;box-shadow:0 -28px 64px 28px #010205;border-top-left-radius:50% 24%;border-top-right-radius:50% 24%;will-change:transform;';
           wrap.append(vig, topLid, botLid);
           document.body.appendChild(wrap);
-          window.gsap.set(topLid, { yPercent: -108 });
-          window.gsap.set(botLid, { yPercent: 108 });
         }
         const vig = wrap.querySelector('.pov-lid-vig');
         const topLid = wrap.querySelector('.pov-lid-top');
         const botLid = wrap.querySelector('.pov-lid-bot');
         if (!topLid || !botLid) return;
         window.gsap.killTweensOf([vig, topLid, botLid]);
-        const btl = window.gsap.timeline();
-        btl.fromTo(topLid, { yPercent: -108 }, { yPercent: 4, duration: closeDur, ease: 'power2.in' }, 0)
-          .fromTo(botLid, { yPercent: 108 }, { yPercent: -4, duration: closeDur, ease: 'power2.in' }, 0)
-          .fromTo(vig, { opacity: 0 }, { opacity: 0.9, duration: closeDur, ease: 'power1.in' }, 0)
-          .to(topLid, { yPercent: -108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
-          .to(botLid, { yPercent: 108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+        wrap.style.visibility = 'visible';
+        const btl = window.gsap.timeline({ onComplete: () => { wrap.style.visibility = 'hidden'; } });
+        btl.fromTo(topLid, { y: 0 }, { y: '76vh', duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(botLid, { y: 0 }, { y: '-76vh', duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(vig, { opacity: 0 }, { opacity: 0.95, duration: closeDur, ease: 'power1.in' }, 0)
+          .to(topLid, { y: 0, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(botLid, { y: 0, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
           .to(vig, { opacity: 0, duration: openDur, ease: 'power1.out' }, closeDur + holdDur);
       };
 
       const tl = window.gsap.timeline();
       // 0. Clear natural human blink JUST BEFORE walking to the door + mid-walk & doorway blinks!
-      tl.add(() => triggerPovBlink(0.16, 0.085, 0.22), 0.06)
-        .add(() => triggerPovBlink(0.14, 0.07, 0.20), 2.38)
-        .add(() => triggerPovBlink(0.15, 0.075, 0.21), 5.20)
+      tl.add(() => triggerPovBlink(0.17, 0.09, 0.23), 0.06)
+        .add(() => triggerPovBlink(0.15, 0.075, 0.21), 2.45)
+        .add(() => triggerPovBlink(0.16, 0.08, 0.22), 5.24)
         // 1. Calmly deproject wristwatch & raise human POV walking hand + floor shadow
         .to(watchAnim, { proj: 0, lift: 0, duration: 0.65, ease: 'power2.inOut' }, 0)
         .to(hs, { yOff: -0.34, shOp: 0.38, duration: 0.85, ease: 'power2.out', onUpdate: syncHandFrame }, 0.38)
@@ -3618,43 +3619,42 @@ export function initCreativeScene({
       });
 
       // 1. Slow, grounded human walk out of doorway & around the desk (4.25s) + unmistakable POV blinks!
-      const triggerArrivalBlink = (closeDur = 0.15, holdDur = 0.075, openDur = 0.21) => {
+      const triggerArrivalBlink = (closeDur = 0.16, holdDur = 0.085, openDur = 0.22) => {
         if (!window.gsap) return;
         let wrap = document.getElementById('pov-blink-overlay');
         if (!wrap) {
           wrap = document.createElement('div');
           wrap.id = 'pov-blink-overlay';
           wrap.setAttribute('aria-hidden', 'true');
-          wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden;';
+          wrap.style.cssText = 'position:fixed;inset:0;z-index:10050;pointer-events:none;overflow:hidden;visibility:hidden;';
           const vig = document.createElement('div');
           vig.className = 'pov-lid-vig';
-          vig.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse 72% 58% at 50% 50%, rgba(0,0,0,0) 35%, rgba(0,0,0,0.92) 100%);opacity:0;';
+          vig.style.cssText = 'position:absolute;inset:0;background:radial-gradient(ellipse 70% 56% at 50% 50%, rgba(0,0,0,0) 28%, rgba(0,0,0,0.95) 100%);opacity:0;';
           const topLid = document.createElement('div');
           topLid.className = 'pov-lid-top';
-          topLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;top:0;height:66vh;background:linear-gradient(180deg,#000000 0%,#020306 82%,rgba(2,3,6,0.92) 93%,rgba(2,3,6,0) 100%);border-bottom-left-radius:50% 22%;border-bottom-right-radius:50% 22%;will-change:transform;';
+          topLid.style.cssText = 'position:absolute;left:-12vw;right:-12vw;top:-78vh;height:62vh;background:#010205;box-shadow:0 28px 64px 28px #010205;border-bottom-left-radius:50% 24%;border-bottom-right-radius:50% 24%;will-change:transform;';
           const botLid = document.createElement('div');
           botLid.className = 'pov-lid-bot';
-          botLid.style.cssText = 'position:absolute;left:-10vw;right:-10vw;bottom:0;height:62vh;background:linear-gradient(0deg,#000000 0%,#020306 80%,rgba(2,3,6,0.92) 92%,rgba(2,3,6,0) 100%);border-top-left-radius:50% 22%;border-top-right-radius:50% 22%;will-change:transform;';
+          botLid.style.cssText = 'position:absolute;left:-12vw;right:-12vw;bottom:-78vh;height:62vh;background:#010205;box-shadow:0 -28px 64px 28px #010205;border-top-left-radius:50% 24%;border-top-right-radius:50% 24%;will-change:transform;';
           wrap.append(vig, topLid, botLid);
           document.body.appendChild(wrap);
-          window.gsap.set(topLid, { yPercent: -108 });
-          window.gsap.set(botLid, { yPercent: 108 });
         }
         const vig = wrap.querySelector('.pov-lid-vig');
         const topLid = wrap.querySelector('.pov-lid-top');
         const botLid = wrap.querySelector('.pov-lid-bot');
         if (!topLid || !botLid) return;
         window.gsap.killTweensOf([vig, topLid, botLid]);
-        const btl = window.gsap.timeline();
-        btl.fromTo(topLid, { yPercent: -108 }, { yPercent: 4, duration: closeDur, ease: 'power2.in' }, 0)
-          .fromTo(botLid, { yPercent: 108 }, { yPercent: -4, duration: closeDur, ease: 'power2.in' }, 0)
-          .fromTo(vig, { opacity: 0 }, { opacity: 0.9, duration: closeDur, ease: 'power1.in' }, 0)
-          .to(topLid, { yPercent: -108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
-          .to(botLid, { yPercent: 108, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+        wrap.style.visibility = 'visible';
+        const btl = window.gsap.timeline({ onComplete: () => { wrap.style.visibility = 'hidden'; } });
+        btl.fromTo(topLid, { y: 0 }, { y: '76vh', duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(botLid, { y: 0 }, { y: '-76vh', duration: closeDur, ease: 'power2.in' }, 0)
+          .fromTo(vig, { opacity: 0 }, { opacity: 0.95, duration: closeDur, ease: 'power1.in' }, 0)
+          .to(topLid, { y: 0, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
+          .to(botLid, { y: 0, duration: openDur, ease: 'power2.out' }, closeDur + holdDur)
           .to(vig, { opacity: 0, duration: openDur, ease: 'power1.out' }, closeDur + holdDur);
       };
-      tl.add(() => triggerArrivalBlink(0.15, 0.075, 0.21), 0.90)
-        .add(() => triggerArrivalBlink(0.14, 0.07, 0.20), 3.08)
+      tl.add(() => triggerArrivalBlink(0.16, 0.085, 0.22), 0.72)
+        .add(() => triggerArrivalBlink(0.15, 0.075, 0.21), 2.95)
         .to(st, {
         t: 1,
         duration: 4.25,

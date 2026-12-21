@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=18';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=19';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=21';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=1';
 
 function esc(s = '') {
@@ -234,6 +234,8 @@ async function bootstrap() {
       if (topbarEl) topbarEl.style.display = 'none';
       if (tornRailEl) tornRailEl.style.display = 'none';
       if (globalBackBtn) globalBackBtn.style.display = 'none';
+      document.getElementById('creative-corner-fab')?.setAttribute('style', 'display:none');
+      document.getElementById('creative-tour-panel')?.setAttribute('style', 'display:none');
       document.querySelector('.paper-grain')?.setAttribute('style', 'display:none');
     }
     inStudio = true;
@@ -315,6 +317,7 @@ async function bootstrap() {
 
   const openFocusPanels = (roomId) => {
     activeRoom = roomId;
+    document.body.classList.toggle('is-gaeo-open', roomId === 'gaeo');
     setAccent(roomId);
     topbarEl?.classList.add('is-receded');
     tornRailEl?.classList.add('is-hidden');
@@ -710,6 +713,8 @@ async function bootstrap() {
     if (artGaeoTimer) { clearTimeout(artGaeoTimer); artGaeoTimer = null; }
     if (activeRoom === 'gaeo') studio?.setArtGaeoMood?.('idle');
     activeRoom = null;
+    document.body.classList.remove('is-gaeo-open');
+    stopCreativeTour({ closePanel: true, resetIdx: true });
     topbarEl?.classList.remove('is-receded');
     tornRailEl?.classList.remove('is-hidden');
     globalBackBtn?.classList.remove('is-visible');
@@ -891,10 +896,276 @@ async function bootstrap() {
     }
   });
 
-  yesBtn?.addEventListener('click', () => { inStudio = true; landingEl?.classList.add('is-hidden'); evaluateOrientationGate(); });
+  // =========================================================================
+  // Guided Studio Auto-Tour (Play / Stop / Resume + Left Section Picker)
+  // =========================================================================
+  const CREATIVE_TOUR_ORDER = [
+    { id: 'monograph', label: 'Portfolio Book' },
+    { id: 'pubmats', label: 'Pubmats & Campaigns' },
+    { id: 'editorial', label: 'Editorial & Prints' },
+    { id: 'branding', label: 'Brand Systems' },
+    { id: 'motion', label: 'Motion & Reels' },
+    { id: 'artifacts', label: 'Visual Artifacts' },
+    { id: 'stack', label: 'Creative Suite' },
+    { id: 'reviews', label: 'Peer Reviews' },
+    { id: 'watch', label: 'Dev Portfolio' },
+    { id: 'contact', label: 'Contact' },
+    { id: 'coffee', label: 'Buy Me a Coffee' }
+  ];
+
+  const tourPanelEl = document.getElementById('creative-tour-panel');
+  const tourListEl = document.getElementById('creative-tour-list');
+  const tourPlayBtn = document.getElementById('creative-tour-play-btn');
+  const cornerSummaryBtn = document.getElementById('creative-corner-summary-btn');
+
+  let tourOpen = false;
+  let tourPlaying = false;
+  let tourIdx = 0;
+  let tourToken = 0;
+  let tourTimers = [];
+
+  const clearTourTimers = () => {
+    tourTimers.forEach((id) => clearTimeout(id));
+    tourTimers = [];
+  };
+
+  const syncTourUI = () => {
+    const playSvg = tourPlayBtn?.querySelector('.icon-play');
+    const stopSvg = tourPlayBtn?.querySelector('.icon-stop');
+    if (playSvg) playSvg.hidden = tourPlaying;
+    if (stopSvg) stopSvg.hidden = !tourPlaying;
+    tourPlayBtn?.classList.toggle('is-playing', tourPlaying);
+    tourPlayBtn?.setAttribute('aria-label', tourPlaying ? 'Stop Guided Tour' : 'Play Guided Tour');
+    tourPlayBtn?.setAttribute('title', tourPlaying ? 'Stop Guided Tour' : 'Play Guided Tour');
+
+    tourPanelEl?.classList.toggle('is-open', tourOpen);
+    tourPanelEl?.setAttribute('aria-hidden', tourOpen ? 'false' : 'true');
+    document.body.classList.toggle('is-tour-open', tourOpen);
+
+    if (tourListEl) {
+      tourListEl.querySelectorAll('.tour-item-btn').forEach((btn, i) => {
+        btn.classList.toggle('is-active', tourOpen && i === tourIdx);
+      });
+    }
+  };
+
+  function stopCreativeTour({ closePanel = false, resetIdx = false } = {}) {
+    tourToken++;
+    clearTourTimers();
+    tourPlaying = false;
+    if (closePanel) tourOpen = false;
+    if (resetIdx) tourIdx = 0;
+    syncTourUI();
+  }
+
+  const scheduleTourStep = (ms, token, fn) => {
+    const tid = setTimeout(() => {
+      if (token !== tourToken || !tourPlaying) return;
+      fn();
+    }, ms);
+    tourTimers.push(tid);
+  };
+
+  const runCreativeTourAt = (idx) => {
+    if (!tourPlaying) return;
+    if (idx >= CREATIVE_TOUR_ORDER.length) {
+      // Finished entire studio tour — return gracefully to overview
+      stopCreativeTour({ closePanel: true, resetIdx: true });
+      closeFocusPanels();
+      return;
+    }
+
+    const token = ++tourToken;
+    clearTourTimers();
+    tourIdx = idx;
+    tourOpen = true;
+    syncTourUI();
+
+    const step = CREATIVE_TOUR_ORDER[idx];
+    if (activeRoom !== step.id) {
+      studio?.focusRoom(step.id);
+    }
+
+    const next = () => runCreativeTourAt(idx + 1);
+
+    if (step.id === 'monograph') {
+      const total = Math.max((data.notebookSpreads || []).length, 1);
+      let t = 2200;
+      for (let s = 1; s < total; s++) {
+        scheduleTourStep(t, token, () => {
+          spreadIdx = s;
+          const sp = data.notebookSpreads[s];
+          if (sp) studio?.setNotebookSpread(sp.left, sp.right, 1, false);
+          updateNotebookButtons();
+        });
+        t += 2200;
+      }
+      scheduleTourStep(t + 600, token, next);
+      return;
+    }
+
+    if (step.id === 'pubmats') {
+      const list = data.pubmats || [];
+      let t = 1800;
+      for (let i = 1; i < Math.min(list.length, 4); i++) {
+        scheduleTourStep(t, token, () => studio?.previewPubmat(list[i].id));
+        t += 1500;
+      }
+      scheduleTourStep(t + 500, token, next);
+      return;
+    }
+
+    if (step.id === 'editorial') {
+      const list = data.editorial || [];
+      let t = 2100;
+      for (let i = 1; i < Math.min(list.length, 4); i++) {
+        scheduleTourStep(t, token, () => {
+          canvasIdx = i;
+          if (rightContentEl && activeRoom === 'editorial') rightContentEl.innerHTML = renderCanvasEaselPanel();
+          studio?.flipCanvasSheet(list[i], false);
+        });
+        t += 1900;
+      }
+      scheduleTourStep(t + 500, token, next);
+      return;
+    }
+
+    if (step.id === 'branding') {
+      const list = data.branding || [];
+      let t = 1800;
+      for (let i = 0; i < Math.min(list.length, 3); i++) {
+        scheduleTourStep(t, token, () => studio?.previewBrandPalette(list[i].palette));
+        t += 1400;
+      }
+      scheduleTourStep(t + 500, token, next);
+      return;
+    }
+
+    if (step.id === 'motion') {
+      const list = data.motion || [];
+      let t = 1800;
+      for (let i = 0; i < Math.min(list.length, 3); i++) {
+        scheduleTourStep(t, token, () => studio?.previewMotion(list[i]));
+        t += 1400;
+      }
+      scheduleTourStep(t + 500, token, next);
+      return;
+    }
+
+    if (step.id === 'artifacts') {
+      const count = Math.min(Math.max((data.artifacts || []).length, 1), 4);
+      let t = 1900;
+      for (let i = 1; i < count; i++) {
+        scheduleTourStep(t, token, () => {
+          const nextIdx = studio?.swapArtifactCard();
+          artifactIdx = typeof nextIdx === 'number' ? nextIdx : (artifactIdx + 1) % count;
+          if (rightContentEl && activeRoom === 'artifacts') rightContentEl.innerHTML = renderArtifactCardsPanel();
+        });
+        t += 1700;
+      }
+      scheduleTourStep(t + 500, token, next);
+      return;
+    }
+
+    if (step.id === 'reviews') {
+      const count = Math.min(artPeerReviews.length, 3);
+      let t = 2200;
+      for (let i = 1; i < count; i++) {
+        scheduleTourStep(t, token, () => {
+          artReviewIdx = i;
+          studio?.setPeerReviewNote?.(artPeerReviews[i], i, artPeerReviews.length, false);
+        });
+        t += 1700;
+      }
+      scheduleTourStep(t + 700, token, next);
+      return;
+    }
+
+    if (step.id === 'watch') {
+      const len = Math.min((data.devProjects || []).length, 4);
+      let t = 2200;
+      for (let i = 1; i < len; i++) {
+        scheduleTourStep(t, token, () => {
+          watchIdx = i;
+          studio?.setWatchSlide(i);
+          updateWatchText(true);
+        });
+        t += 1600;
+      }
+      scheduleTourStep(t + 600, token, next);
+      return;
+    }
+
+    // stack, contact, coffee
+    scheduleTourStep(3400, token, next);
+  };
+
+  if (tourListEl) {
+    tourListEl.innerHTML = CREATIVE_TOUR_ORDER.map((item, i) => `
+      <button type="button" class="tour-item-btn" data-tour-idx="${i}">
+        <span class="tour-item-dot" aria-hidden="true"></span>
+        <span>${esc(item.label)}</span>
+      </button>
+    `).join('');
+
+    tourListEl.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-tour-idx]');
+      if (!btn) return;
+      const picked = parseInt(btn.dataset.tourIdx, 10);
+      if (Number.isNaN(picked) || !CREATIVE_TOUR_ORDER[picked]) return;
+      // Clicking a section during play STOPS auto-play and focuses that section; pressing Play resumes from here!
+      stopCreativeTour({ closePanel: false, resetIdx: false });
+      tourIdx = picked;
+      tourOpen = true;
+      syncTourUI();
+      studio?.focusRoom(CREATIVE_TOUR_ORDER[picked].id);
+    });
+  }
+
+  tourPlayBtn?.addEventListener('click', () => {
+    if (tourPlaying) {
+      // Stop current play (stay in place with left panel open so pressing Play continues here)
+      stopCreativeTour({ closePanel: false, resetIdx: false });
+      return;
+    }
+    if (!activeRoom) {
+      // On desk landing page -> start fresh from the beginning
+      tourIdx = 0;
+    } else {
+      // Continuing from currently selected/focused section
+      const match = CREATIVE_TOUR_ORDER.findIndex((x) => x.id === activeRoom);
+      if (match >= 0) tourIdx = match;
+    }
+    tourOpen = true;
+    tourPlaying = true;
+    syncTourUI();
+    runCreativeTourAt(tourIdx);
+  });
+
+  cornerSummaryBtn?.addEventListener('click', () => {
+    if (tourPlaying) stopCreativeTour({ closePanel: false, resetIdx: false });
+    summaryOverlay?.classList.add('is-open');
+    summaryOverlay?.setAttribute('aria-hidden', 'false');
+    studio?.pause();
+  });
+
+  yesBtn?.addEventListener('click', () => {
+    inStudio = true;
+    landingEl?.classList.add('is-hidden');
+    evaluateOrientationGate();
+    if (!isMobilePortrait()) studio?.playDoorArrival?.();
+  });
   summaryBtn?.addEventListener('click', () => { summaryOverlay?.classList.add('is-open'); summaryOverlay?.setAttribute('aria-hidden', 'false'); studio?.pause(); });
-  summaryBackBtn?.addEventListener('click', () => { summaryOverlay?.classList.remove('is-open'); summaryOverlay?.setAttribute('aria-hidden', 'true'); });
-  summaryEnterBtn?.addEventListener('click', () => { summaryOverlay?.classList.remove('is-open'); summaryOverlay?.setAttribute('aria-hidden', 'true'); inStudio = true; landingEl?.classList.add('is-hidden'); evaluateOrientationGate(); });
+  summaryBackBtn?.addEventListener('click', () => { summaryOverlay?.classList.remove('is-open'); summaryOverlay?.setAttribute('aria-hidden', 'true'); if (inStudio && !isMobilePortrait()) studio?.resume(); });
+  summaryEnterBtn?.addEventListener('click', () => {
+    summaryOverlay?.classList.remove('is-open');
+    summaryOverlay?.setAttribute('aria-hidden', 'true');
+    const wasInStudio = inStudio;
+    inStudio = true;
+    landingEl?.classList.add('is-hidden');
+    evaluateOrientationGate();
+    if (!wasInStudio && !isMobilePortrait()) studio?.playDoorArrival?.();
+  });
   summaryDevBtn?.addEventListener('click', () => { window.location.href = devUrl; });
 
   landscapeSummaryBtn?.addEventListener('click', () => { landscapeGateEl?.classList.remove('is-visible'); summaryOverlay?.classList.add('is-open'); });
@@ -918,6 +1189,7 @@ async function bootstrap() {
     updateWatchText(true);
   });
   watchPortalBtn?.addEventListener('click', () => {
+    stopCreativeTour({ closePanel: true, resetIdx: true });
     watchPanelEl?.classList.remove('is-open');
     globalBackBtn?.classList.remove('is-visible');
     studio?.openDevDoorPortal();
