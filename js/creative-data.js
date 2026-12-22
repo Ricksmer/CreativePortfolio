@@ -67,6 +67,51 @@ export const DEFAULT_CREATIVE_DATA = {
   // 1. BROWN CORKBOARD MOODBOARD -> Pubmats & Visual Campaigns
   pubmats: [
     {
+      id: 'pub-css-membership',
+      title: 'CSS 25–26 · Membership Drive Pubmat',
+      kicker: 'CMAP · COMPUTER STUDENTS’ SOCIETY · 2025',
+      client: 'CIT-U Computer Students’ Society (CMAP)',
+      year: '2025',
+      palette: ['#d9a520', '#1c180f', '#f5f0e6', '#8a6814'],
+      motif: 'cmap',
+      summary: 'High-contrast gold-and-obsidian perspective-grid campaign poster announcing the CSS Membership Drive extension with scannable QR registration.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/css-membership-pubmat.jpg',
+      body: [
+        'Designed for CIT University Computer Students’ Society under CMAP — pairing a radial dark-gold architectural tunnel backdrop with bold condensed display typography and a clean scannable QR block.'
+      ],
+      deliverables: 'Campaign Pubmat · QR Poster · Social Announcement'
+    },
+    {
+      id: 'pub-cmap-editorial',
+      title: 'CSS 25–26 · 1st Special Session Documentation',
+      kicker: 'CREATIVES OFFICER · CMAP · 2025–2026',
+      client: 'Committee on Media and Publications (CMAP · CSS)',
+      year: '2025–2026',
+      palette: ['#d9a520', '#18140d', '#f8fafc', '#8a6814'],
+      motif: 'cmap',
+      summary: 'Reusable session documentation and attendance pubmat system created for official Computer Students’ Society general assemblies and virtual sessions.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/css-session-doc-pubmat.jpg',
+      body: [
+        'Engineered an institutional CSS 25–26 Figma pubmat template suite covering session attendance, meeting documentation, and milestone recaps — preserving crisp typographic hierarchy and consistent footer branding.'
+      ],
+      deliverables: 'Documentation Template · Attendance Pubmats · CSS Brand Frame'
+    },
+    {
+      id: 'pub-psc-butilense',
+      title: 'Butilense · PSC XI Pitch & Identity Visuals',
+      kicker: '1ST RUNNER-UP · REGION VII · 2026',
+      client: 'Team OctoCats · DICT Region VII',
+      year: '2026',
+      palette: ['#1f8a5b', '#84cc16', '#14532d', '#f7fee7'],
+      motif: 'butilense',
+      summary: 'Startup pitch deck visual architecture, grain-viewfinder icon system, and product showcase boards for Butilense.',
+      coverImage: 'https://dccpthjjdrlzfyazjgvt.supabase.co/storage/v1/object/public/portfolio-assets/awards/psc-xi-butilense-winner.jpg',
+      body: [
+        'Designed the visual identity and pitch deck for Butilense — an offline smartphone optical rice grain analyzer that won 1st Runner-Up out of 243 entries at the Philippine Startup Challenge XI Region VII Finals.'
+      ],
+      deliverables: 'Startup Logo · Pitch Deck · Product UI Mockups'
+    },
+    {
       id: 'pub-gdgoc-season',
       title: 'GDGoC CIT-U · Visual Campaign System',
       kicker: 'CHIEF CREATIVES OFFICER · 2026',
@@ -83,21 +128,6 @@ export const DEFAULT_CREATIVE_DATA = {
       deliverables: 'Event Pubmats · Speaker Cards · Stage Graphics · Brand Templates'
     },
     {
-      id: 'pub-cmap-editorial',
-      title: 'CMAP · Institutional Publication Series',
-      kicker: 'CREATIVES OFFICER · 2025–2026',
-      client: 'Committee on Media and Publications (CMAP)',
-      year: '2025–2026',
-      palette: ['#d9532f', '#2563eb', '#f4c542', '#14161c'],
-      motif: 'cmap',
-      summary: 'High-impact editorial infographics, institutional announcements, and campus publication mastheads.',
-      coverImage: '',
-      body: [
-        'Crafted official university publication materials, editorial infographics, and milestone feature cards balancing clear information hierarchy with bold typographic rhythm.'
-      ],
-      deliverables: 'Editorial Infographics · Publication Covers · Feature Spreads'
-    },
-    {
       id: 'pub-dost-siete',
       title: 'DOST SA SIETE · Scholar Community Visuals',
       kicker: 'CREATIVES COMMITTEE · 2024–2025',
@@ -111,40 +141,55 @@ export const DEFAULT_CREATIVE_DATA = {
         'Produced regional visual campaigns celebrating DOST-SEI scholars across Cebu and Central Visayas, blending technical clarity with warm human storytelling.'
       ],
       deliverables: 'Regional Event Posters · Scholar Spotlights · Orientation Deck'
-    },
-    {
-      id: 'pub-psc-butilense',
-      title: 'Butilense · PSC XI Pitch & Identity Visuals',
-      kicker: '1ST RUNNER-UP · REGION VII · 2026',
-      client: 'Team OctoCats · DICT Region VII',
-      year: '2026',
-      palette: ['#1f8a5b', '#84cc16', '#14532d', '#f7fee7'],
-      motif: 'butilense',
-      summary: 'Startup pitch deck visual architecture, grain-viewfinder icon system, and product showcase boards for Butilense.',
-      coverImage: 'https://dccpthjjdrlzfyazjgvt.supabase.co/storage/v1/object/public/portfolio-assets/awards/psc-xi-butilense-winner.jpg',
-      body: [
-        'Designed the visual identity and pitch deck for Butilense — an offline smartphone optical rice grain analyzer that won 1st Runner-Up out of 243 entries at the Philippine Startup Challenge XI Region VII Finals.'
-      ],
-      deliverables: 'Startup Logo · Pitch Deck · Product UI Mockups'
     }
   ],
 
-  // 2. FLIPPABLE CANVAS EASEL STAND (Right of Desk) -> Editorial Posters & Print Proofs
+  // 2. FLIPPABLE CANVAS EASEL STAND (Left of Desk) -> Editorial Posters & Print Proofs
   editorial: [
     {
-      id: 'ed-bauhaus-grid',
-      title: 'Chromatic Grid Specimen 01',
-      kicker: 'EDITORIAL POSTER · SWISS GEOMETRY',
-      client: 'Personal Print Archive',
-      year: '2026',
-      palette: ['#2563eb', '#d9532f', '#e5a928', '#1f8a5b'],
+      id: 'ed-yellowstone-esci',
+      title: 'Yellowstone National Park · Ecosystem Poster',
+      kicker: 'EDITORIAL PRINT · A4 MAGAZINE SPREAD',
+      client: 'Environmental Science Editorial · CIT-U',
+      year: '2025',
+      palette: ['#0f98a6', '#facc15', '#1e3a2f', '#f4f7f5'],
       motif: 'bauhaus',
-      summary: 'Exploratory Bauhaus and International Typographic Style poster series studying rhythm, tension, and primary color balance.',
-      coverImage: '',
+      summary: 'A4 editorial wildlife spread pairing organic wave masks, layered kinetic display type ("It Takes a Pack to Make an Ecosystem"), and structured three-column conservation copy.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/yellowstone-editorial-poster.jpg',
       body: [
-        'A print-focused geometric composition study exploring modular 3×4 Swiss grids, quarter-circle arcs, and warm uncoated cotton rag paper textures.'
+        'Composed an A4 nature magazine poster celebrating Yellowstone’s ecological balance — integrating layered typography around the wolf focal subject, clean cyan-and-gold visual contrast, and a three-column geology/wildlife/conservation layout.'
       ],
-      deliverables: 'A2 Print Proof · Modular Grid System · Type Specimen'
+      deliverables: 'A4 Editorial Poster · Layered Typography · Photo Strip Layout'
+    },
+    {
+      id: 'ed-rawgrid-brochure',
+      title: 'RawGrid · Streetwear Tri-Fold Brochure',
+      kicker: 'PRINT COLLATERAL · MULTIMEDIA · #WEARTHEGRIT',
+      client: 'RawGrid Streetwear Concept',
+      year: '2025',
+      palette: ['#7f1d1d', '#d6c7a9', '#141212', '#991b1b'],
+      motif: 'bauhaus',
+      summary: 'Three-panel grunge-meets-Swiss streetwear brochure combining custom hand-styled display lettering, crimson photography overlays, perspective wireframes, and splatter texture.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/rawgrid-brochure.jpg',
+      body: [
+        'Designed a full print-ready tri-fold brand brochure for the RawGrid streetwear concept — balancing raw distressed ink textures and crimson editorial photography against structured wireframe grids and clear contact panels.'
+      ],
+      deliverables: 'Tri-Fold Brochure · Custom Display Mark · Print Layout'
+    },
+    {
+      id: 'ed-rawgrid-flyer',
+      title: 'RawGrid · Streetwear Promotional Flyer',
+      kicker: 'PROMOTIONAL PRINT · MULTIMEDIA',
+      client: 'RawGrid Streetwear Concept',
+      year: '2025',
+      palette: ['#6b1616', '#d6c7a9', '#181414', '#b91c1c'],
+      motif: 'bauhaus',
+      summary: 'Streetwear launch flyer highlighting graphic tee drops, pop-up community showcases, barcode accents, and QR-linked store details.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/rawgrid-flyer.jpg',
+      body: [
+        'Companion promotional flyer for RawGrid translating the brochure’s crimson-and-parchment grit aesthetic into a scannable single-sheet retail handout featuring apparel mockups and structured offering highlights.'
+      ],
+      deliverables: 'Promotional Flyer · Apparel Mockup Layout · Print Assets'
     },
     {
       id: 'ed-pinoy-party-keyart',
@@ -160,21 +205,6 @@ export const DEFAULT_CREATIVE_DATA = {
         'Created the exhibition poster and visual presentation materials for Pinoy Party at the DOST ICon Game Development Showcase.'
       ],
       deliverables: 'Exhibition Portrait Poster · Title Crest · Character UI'
-    },
-    {
-      id: 'ed-chroma-monograph',
-      title: 'ARCHIVUM · Monograph Editorial Layout',
-      kicker: 'BOOK & PRINT DIRECTION · 2026',
-      client: 'Obsidian Atelier Series',
-      year: '2026',
-      palette: ['#14161c', '#94a3b8', '#e6dfd5', '#818cf8'],
-      motif: 'monograph',
-      summary: 'Multi-spread editorial layout system balancing hairline structural dividers, typographic contrast, and generous negative space.',
-      coverImage: '',
-      body: [
-        'Designed the multi-page editorial monograph system that bridges architectural minimalism with tactile book proportions.'
-      ],
-      deliverables: 'Book Spread System · Editorial Grid · Print Tokens'
     },
     {
       id: 'ed-neochrome-posters',
@@ -196,19 +226,49 @@ export const DEFAULT_CREATIVE_DATA = {
   // 3. PANTONE COLOR SWATCH FAN -> Brand Systems & Visual Identity
   branding: [
     {
+      id: 'br-renttabai',
+      title: 'RentTaBai · Brand Identity & Mobile System',
+      kicker: 'COMPLETE BRAND GUIDE & UI · 2026',
+      client: 'RentTaBai Cebu Rental Platform',
+      year: '2026',
+      palette: ['#BF4B40', '#78350F', '#EAB308', '#1F1F1F', '#FFFBEB'],
+      motif: 'sarismart',
+      summary: 'Warm Cebuano housing & rental brand identity featuring a modular roof-monogram logo mark, terracotta-espresso-gold palette, Anton + Montserrat typography, and full mobile app prototype.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/renttabai-brand-guide.jpg',
+      body: [
+        'Built the complete brand architecture for RentTaBai from logo ideation through a cohesive branding guide and interactive mobile prototype — pairing approachable local warmth (terracotta, espresso brown, golden yellow, cream) with crisp geometric roof iconography.'
+      ],
+      deliverables: 'Primary & Secondary Logos · Color & Type Guide · Custom Icons · Mobile UI'
+    },
+    {
       id: 'br-sarismart',
-      title: 'SariSmart · Retail OS Identity',
-      kicker: 'PRODUCT & BRAND SYSTEM',
+      title: 'SariSmart · Retail OS Brand & UI System',
+      kicker: 'PRODUCT & BRAND SYSTEM · 2026',
       client: 'SariSmart Platform',
       year: '2026',
-      palette: ['#059669', '#10b981', '#0f172a', '#f8fafc'],
+      palette: ['#059669', '#a7f3d0', '#7f1d1d', '#0f172a'],
       motif: 'sarismart',
-      summary: 'Trustworthy emerald-and-slate brand identity built for Filipino neighborhood sari-sari store owners and modern web telemetry.',
-      coverImage: '',
+      summary: 'Complete interlocking-S monogram logo, emerald-and-slate token system, reusable UI cards, and end-to-end Android inventory app screens designed in Figma.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/sarismart-brand-ui.jpg',
       body: [
-        'Crafted an approachable yet high-precision visual identity spanning Android mobile inventory interfaces, printable PDF price sheets, and a clean Next.js web OS.'
+        'Crafted an approachable yet high-precision visual identity in Figma spanning custom geometric brand marks, modular alert/content cards, and complete mobile screens (Login, Register, Dashboard, Profile, Inventory, and Add Product) for Filipino neighborhood sari-sari store owners.'
       ],
-      deliverables: 'Design Tokens · UI Kit · Print Sheet Layout · Mark'
+      deliverables: 'Logo Mark · Design Tokens · Component Library · Mobile App Screens'
+    },
+    {
+      id: 'br-hci-health',
+      title: 'Maternal Care HCI · Design System & Prototype',
+      kicker: 'HCI PRODUCT IDENTITY · UI/UX · 2026',
+      client: 'Human-Computer Interaction Studio',
+      year: '2026',
+      palette: ['#3F2870', '#5A6CFF', '#FFD23F', '#1B1530'],
+      motif: 'klaro',
+      summary: 'Human-centered mobile healthcare branding guide, Anton + DM Sans typographic scale, accessible color tokens, and multi-screen interactive Figma prototype.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/hci-design-system.jpg',
+      body: [
+        'Developed a full HCI brand & interface system combining deep violet, vivid indigo, and warm gold accents with clear typographic hierarchy (Anton + DM Sans), custom healthcare iconography, and over 25 interactive mobile prototype screens.'
+      ],
+      deliverables: 'Typography & Color System · Moodboard · 25+ Mobile Prototype Screens'
     },
     {
       id: 'br-klaro',
@@ -291,8 +351,53 @@ export const DEFAULT_CREATIVE_DATA = {
     }
   ],
 
-  // 5. SWAPPABLE 3D ARTIFACT CARDS (Left of Desk) -> Visual Experiments & Artifacts
+  // 5. SWAPPABLE 3D ARTIFACT CARDS (Left of Desk) -> Apparel, Event Frames & Visual Artifacts
   artifacts: [
+    {
+      id: 'art-ccs-jersey',
+      title: 'CCS Intrams · Royal Regal Jersey Design',
+      kicker: 'APPAREL & JERSEY DESIGN · CHINESE COLLAR · 2026',
+      client: 'College of Computer Studies · CIT-U',
+      year: '2026',
+      palette: ['#1e3a8a', '#e8d8b9', '#991b1b', '#eab308'],
+      motif: 'gdgoc',
+      summary: 'Custom sublimated Chinese-collar college jersey blending cream sunburst shoulders, royal blue damask patterning, crimson-and-gold trim, and embossed CCS crest.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/ccs-intrams-jersey-spread.jpg',
+      body: [
+        'Designed the official revised Chinese-collar intramurals jersey for CIT-U’s College of Computer Studies — combining regal sunburst linework across cream shoulders, ornate royal-blue baroque filigree, crimson-gold accents, and custom front/back sublimation templates.'
+      ],
+      deliverables: 'Front & Back Sublimation Layouts · Collar Variants · CCS Crest Detailing'
+    },
+    {
+      id: 'art-akwe-emerald',
+      title: 'CCS 2026 Acquaintance · Baroque Emerald Frame',
+      kicker: 'EVENT PHOTO FRAME · THE SOCIETY’S GRAND AFFAIR',
+      client: 'Computer Students’ Society 26–27',
+      year: '2026',
+      palette: ['#114b3c', '#eab308', '#d4af37', '#1a1a1a'],
+      motif: 'proofs',
+      summary: 'Portrait social photo frame crafted for CCS 2026 Acquaintance Party featuring gilded baroque acanthus moldings over a rich emerald botanical damask backdrop.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/ccs-akwe-emerald-frame.jpg',
+      body: [
+        'Created the gilded portrait photo frame series for "CCS 2026 Acquaintance Party: The Society’s Grand Affair" — pairing ornate 3D gold filigree framing with custom calligraphic headline lettering and subtle emerald damask texture.'
+      ],
+      deliverables: '1080×1920 Portrait Event Frame · Calligraphic Title Lockup'
+    },
+    {
+      id: 'art-akwe-mirror',
+      title: 'CCS 2026 Acquaintance · Victorian Mirror Frame',
+      kicker: 'EVENT PHOTO FRAME · THE SOCIETY’S GRAND AFFAIR',
+      client: 'Computer Students’ Society 26–27',
+      year: '2026',
+      palette: ['#92400e', '#f59e0b', '#3f1d0b', '#181412'],
+      motif: 'proofs',
+      summary: 'Atmospheric mahogany-and-amber heirloom mirror photo frame variant bathed in warm sunlit glare for CCS 2026 Acquaintance Party.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/ccs-akwe-mirror-frame.jpg',
+      body: [
+        'Companion grand-hall mirror edition for the CCS 2026 Acquaintance Party frame collection — framing attendee portraits inside a carved Victorian mirror lit by warm directional amber sunbeams.'
+      ],
+      deliverables: '1080×1920 Mirror Frame Variant · Atmospheric Lighting Composite'
+    },
     {
       id: 'art-silentium-ui',
       title: 'Silentium V2 · Pixel Art & RPG Presentation',
@@ -307,51 +412,6 @@ export const DEFAULT_CREATIVE_DATA = {
         'Contributed to the visual presentation and dark-fantasy musical identity of Silentium V2, blending moonlit pixel environments with clear turn-based combat UI.'
       ],
       deliverables: 'Title Art Framing · UI Presentation · Visual Theme'
-    },
-    {
-      id: 'art-print-studies',
-      title: 'Tactile Paper & Color Proof Studies',
-      kicker: 'VISUAL EXPERIMENTS · 2025–2026',
-      client: 'Personal Creative Archive',
-      year: '2025–2026',
-      palette: ['#d9532f', '#2563eb', '#1f8a5b', '#f4efe8'],
-      motif: 'proofs',
-      summary: 'Curated studies in deckle-edge layering, color contrast, Risograph halftone texture, and analog-meets-digital composition.',
-      coverImage: '',
-      body: [
-        'Ongoing collection of print-inspired visual studies exploring how physical warmth, tape, paper grain, and primary pigments elevate digital interfaces.'
-      ],
-      deliverables: 'Color Proofs · Texture Studies · Print Experiments'
-    },
-    {
-      id: 'art-gdgoc-badges',
-      title: 'Community Merch, Lanyards & Stickers',
-      kicker: 'PHYSICAL COLLATERAL · 2026',
-      client: 'GDGoC CIT-U & Campus Events',
-      year: '2026',
-      palette: ['#2563eb', '#1f8a5b', '#e5a928', '#d9532f'],
-      motif: 'gdgoc',
-      summary: 'Die-cut sticker sheets, event ID lanyards, and speaker appreciation tokens crafted for real-world developer meetups.',
-      coverImage: '',
-      body: [
-        'Translated digital community branding into tangible physical collectibles handed out at workshops, hackathons, and university tech assemblies.'
-      ],
-      deliverables: 'Sticker Packs · Lanyards · Print Certificates'
-    },
-    {
-      id: 'art-type-posters',
-      title: 'Swiss Grid & Kinetic Type Posters',
-      kicker: 'TYPOGRAPHIC STUDIES · 2025',
-      client: 'Personal Exploration',
-      year: '2025',
-      palette: ['#14161c', '#d9532f', '#2563eb', '#f4efe8'],
-      motif: 'bauhaus',
-      summary: 'High-contrast typographic explorations pairing editorial serif headlines with rigid monospace metadata.',
-      coverImage: '',
-      body: [
-        'A personal studio sketchbook of typographic grids, spacing proportions, and print-first optical balance.'
-      ],
-      deliverables: 'Type Specimens · Grid Systems · Layout Rules'
     }
   ],
 
