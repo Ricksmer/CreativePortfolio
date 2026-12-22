@@ -175,6 +175,21 @@ export const DEFAULT_CREATIVE_DATA = {
         'Designed the multi-page editorial monograph system that bridges architectural minimalism with tactile book proportions.'
       ],
       deliverables: 'Book Spread System · Editorial Grid · Print Tokens'
+    },
+    {
+      id: 'ed-neochrome-posters',
+      title: 'Neo-Chrome Poster Series',
+      kicker: 'ACID GRAPHIC & 3D · PRINT SERIES',
+      client: 'Personal Creative Archive',
+      year: '2026',
+      palette: ['#14161c', '#818cf8', '#e2e8f0', '#c4b5fd'],
+      motif: 'bauhaus',
+      summary: 'Experimental typography posters exploring chromatic aberration, procedural glass distortions, and high-contrast Swiss brutalism.',
+      coverImage: '',
+      body: [
+        'An experimental poster series exploring liquid-chrome refraction, modular typography, and high-contrast layout tension.'
+      ],
+      deliverables: 'Experimental Posters · Typography · Chrome Glass Studies'
     }
   ],
 
@@ -258,6 +273,21 @@ export const DEFAULT_CREATIVE_DATA = {
         'Choreographed physically grounded browser motion using Three.js and GSAP — turning rigid web navigation into tactile spatial storytelling.'
       ],
       deliverables: '3D Camera Choreography · Paper Physics · UI Motion'
+    },
+    {
+      id: 'mo-3d-shaders',
+      title: 'Interactive 3D Shaders & Creative Code',
+      kicker: 'WEBGL · THREE.JS · SHADER LAB',
+      client: 'Ricksmer Interactive Lab',
+      year: '2026',
+      palette: ['#6366f1', '#38bdf8', '#c084fc', '#0f172a'],
+      motif: 'webgl',
+      summary: 'Real-time raymarching experiments, iridescent crystal physics, and generative audio-reactive 3D surfaces.',
+      coverImage: '',
+      body: [
+        'Interactive WebGL shader studies exploring light dispersion, procedural motion, and real-time audio reactivity.'
+      ],
+      deliverables: 'GLSL Shaders · Three.js Experiments · Audio-Reactive Motion'
     }
   ],
 
