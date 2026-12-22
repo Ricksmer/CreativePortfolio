@@ -67,6 +67,54 @@ export const DEFAULT_CREATIVE_DATA = {
   // 1. BROWN CORKBOARD MOODBOARD -> Pubmats & Visual Campaigns
   pubmats: [
     {
+      id: 'pub-gdgoc-apps-close',
+      title: 'GDGoC CIT-U · Applications Closed Pubmat',
+      kicker: 'CHIEF CREATIVES OFFICER · GDGoC · 2026',
+      client: 'Google Developer Groups on Campus CIT-U',
+      year: '2026',
+      palette: ['#2563eb', '#1f8a5b', '#e5a928', '#ea580c'],
+      motif: 'gdgoc',
+      visible: true,
+      summary: 'Refractive glass-orb announcement poster closing GDGoC CIT-U core applications with bold condensed display typography and luminous chromatic diffusion.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/gdg-apps-close.jpg',
+      body: [
+        'Designed for Google Developer Groups on Campus CIT-U — pairing floating optical-refraction spheres over Google-spectrum atmospheric gradients with crisp towering condensed display lettering.'
+      ],
+      deliverables: 'Campaign Announcement Pubmat · Refractive Visual System'
+    },
+    {
+      id: 'pub-gdgoc-membership-closed',
+      title: 'GDGoC CIT-U · Membership Registration Closed',
+      kicker: 'CHIEF CREATIVES OFFICER · GDGoC · 2026',
+      client: 'Google Developer Groups on Campus CIT-U',
+      year: '2026',
+      palette: ['#6366f1', '#2563eb', '#ea580c', '#1f8a5b'],
+      motif: 'gdgoc',
+      visible: true,
+      summary: 'Chromatic lens-refraction announcement poster over a fine architectural compass grid marking the close of GDGoC CIT-U membership registration.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/gdg-membership-closed.jpg',
+      body: [
+        'Crafted for GDGoC CIT-U’s 2026 membership drive finale — balancing clean white technical linework and frosted 3D typography badges against vibrant iridescent prism lenses.'
+      ],
+      deliverables: 'Social Campaign Poster · Optical Lens Composition'
+    },
+    {
+      id: 'pub-gdgoc-check-teams',
+      title: 'GDGoC CIT-U · "Check Your Teams!" Pubmat',
+      kicker: 'CHIEF CREATIVES OFFICER · GDGoC · 2026',
+      client: 'Google Developer Groups on Campus CIT-U',
+      year: '2026',
+      palette: ['#4f46e5', '#eab308', '#14161c', '#f8fafc'],
+      motif: 'gdgoc',
+      visible: true,
+      summary: 'Kinetic motion-blur visual reminder directing newly onboarded GDGoC CIT-U applicants and officers to check Microsoft Teams.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/gdg-check-teams.jpg',
+      body: [
+        'Energetic community onboarding pubmat pairing tactile tilted glass framing, dynamic violet kinetic blur trails, and clean GDGoC footer branding.'
+      ],
+      deliverables: 'Onboarding Social Card · Community Reminder Graphic'
+    },
+    {
       id: 'pub-css-membership',
       title: 'CSS 25–26 · Membership Drive Pubmat',
       kicker: 'CMAP · COMPUTER STUDENTS’ SOCIETY · 2025',
@@ -74,6 +122,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2025',
       palette: ['#d9a520', '#1c180f', '#f5f0e6', '#8a6814'],
       motif: 'cmap',
+      visible: true,
       summary: 'High-contrast gold-and-obsidian perspective-grid campaign poster announcing the CSS Membership Drive extension with scannable QR registration.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/css-membership-pubmat.jpg',
       body: [
@@ -89,6 +138,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2025–2026',
       palette: ['#d9a520', '#18140d', '#f8fafc', '#8a6814'],
       motif: 'cmap',
+      visible: true,
       summary: 'Reusable session documentation and attendance pubmat system created for official Computer Students’ Society general assemblies and virtual sessions.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/css-session-doc-pubmat.jpg',
       body: [
@@ -104,28 +154,13 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#1f8a5b', '#84cc16', '#14532d', '#f7fee7'],
       motif: 'butilense',
+      visible: true,
       summary: 'Startup pitch deck visual architecture, grain-viewfinder icon system, and product showcase boards for Butilense.',
       coverImage: 'https://dccpthjjdrlzfyazjgvt.supabase.co/storage/v1/object/public/portfolio-assets/awards/psc-xi-butilense-winner.jpg',
       body: [
         'Designed the visual identity and pitch deck for Butilense — an offline smartphone optical rice grain analyzer that won 1st Runner-Up out of 243 entries at the Philippine Startup Challenge XI Region VII Finals.'
       ],
       deliverables: 'Startup Logo · Pitch Deck · Product UI Mockups'
-    },
-    {
-      id: 'pub-gdgoc-season',
-      title: 'GDGoC CIT-U · Visual Campaign System',
-      kicker: 'CHIEF CREATIVES OFFICER · 2026',
-      client: 'Google Developer Groups on Campus CIT-U',
-      year: '2026',
-      palette: ['#2563eb', '#e5a928', '#1f8a5b', '#d9532f'],
-      motif: 'gdgoc',
-      summary: 'Modular poster & social announcement architecture directing flagship developer workshops, Info Sessions, and hackathons.',
-      coverImage: '',
-      body: [
-        'Directed the complete visual system for Google Developer Groups on Campus CIT-U — unifying event pubmats, speaker cards, countdown reels, and stage backdrops under a crisp Swiss-grid layout language.',
-        'Engineered reusable Figma component templates so creative officers ship consistent, accessible publication materials rapidly without sacrificing visual craft.'
-      ],
-      deliverables: 'Event Pubmats · Speaker Cards · Stage Graphics · Brand Templates'
     },
     {
       id: 'pub-dost-siete',
@@ -135,6 +170,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2025',
       palette: ['#1e3a8a', '#0284c7', '#f59e0b', '#f8fafc'],
       motif: 'dost',
+      visible: true,
       summary: 'Regional STEM scholar event collateral, orientation visuals, and digital spotlight posters across Central Visayas.',
       coverImage: '',
       body: [
@@ -147,6 +183,70 @@ export const DEFAULT_CREATIVE_DATA = {
   // 2. FLIPPABLE CANVAS EASEL STAND (Left of Desk) -> Editorial Posters & Print Proofs
   editorial: [
     {
+      id: 'ed-laufey-poster',
+      title: 'Laufey · Tribute Editorial Poster',
+      kicker: 'EDITORIAL GRAPHIC POSTER · FIGMA · 2025',
+      client: 'Personal Graphic Design Archive',
+      year: '2025',
+      palette: ['#e11d48', '#2563eb', '#eab308', '#14161c'],
+      motif: 'bauhaus',
+      visible: true,
+      summary: 'Chromatic retro-editorial music poster pairing custom gradient display type, halftone CRT portrait treatment, kinetic op-art linework, and Swiss tracklist typography.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/poster-laufey.jpg',
+      body: [
+        'Designed in Figma as a typographic and print-texture tribute to Laufey — blending iridescent display lettering, CRT color halftone portraiture, geometric star matrices, and editorial pull-quotes over weathered charcoal grain.'
+      ],
+      deliverables: 'A2 Graphic Poster · Halftone Composition · Type Layout'
+    },
+    {
+      id: 'ed-straight-forward',
+      title: '"Straight Forward" · Kinetic Type Poster',
+      kicker: 'GRAPHIC POSTER SERIES · 2026',
+      client: 'Personal Poster Series',
+      year: '2026',
+      palette: ['#a3e635', '#1a1f10', '#d9f99d', '#eab308'],
+      motif: 'bauhaus',
+      visible: true,
+      summary: 'Atmospheric brutalist tunnel composition layered with bold hand-cut display lettering, editorial micro-copy, and barcode rhythm ("Intent · Resolve · Direction · Persistence · Will").',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/poster-straight-forward.jpg',
+      body: [
+        'Part of an original 2026 square graphic poster series exploring visual momentum, gritty duotone photography, and high-impact editorial typography.'
+      ],
+      deliverables: '1080×1080 Editorial Poster · Custom Display Composition'
+    },
+    {
+      id: 'ed-choose-uncomfortable',
+      title: '"Choose to be Uncomfortable" · Editorial Poster',
+      kicker: 'GRAPHIC POSTER SERIES · 2026',
+      client: 'Personal Poster Series',
+      year: '2026',
+      palette: ['#facc15', '#0f4c4c', '#18181b', '#f97316'],
+      motif: 'bauhaus',
+      visible: true,
+      summary: 'Teal-and-electric-yellow photographic poster contrasting flowing script against massive condensed type and structured margin annotations.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/poster-design-2.jpg',
+      body: [
+        'Visual meditation on creative growth ("Exposure · Resistance · Expansion · Courage · Potential") balancing cinema-graded teal depth with razor-sharp yellow Swiss typography and barcode cadence.'
+      ],
+      deliverables: '1080×1080 Editorial Poster · Photographic Type Overlay'
+    },
+    {
+      id: 'ed-to-be-seen',
+      title: '"To Be Seen" · Risograph Halftone Poster',
+      kicker: 'GRAPHIC POSTER SERIES · 2026',
+      client: 'Personal Poster Series',
+      year: '2026',
+      palette: ['#2c6b5e', '#eab308', '#1f100c', '#f59e0b'],
+      motif: 'bauhaus',
+      visible: true,
+      summary: 'Two-tone emerald-and-amber crosshatch halftone portrait poster pairing intimate editorial prose with sweeping calligraphic display script.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/poster-design-7.jpg',
+      body: [
+        'Print-inspired duotone halftone study ("Presence · Honesty · Connection") layering fine engraving textures, warm spotlight masking, and expressive gold display script.'
+      ],
+      deliverables: '1080×1080 Risograph Poster · Halftone Print Study'
+    },
+    {
       id: 'ed-yellowstone-esci',
       title: 'Yellowstone National Park · Ecosystem Poster',
       kicker: 'EDITORIAL PRINT · A4 MAGAZINE SPREAD',
@@ -154,6 +254,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2025',
       palette: ['#0f98a6', '#facc15', '#1e3a2f', '#f4f7f5'],
       motif: 'bauhaus',
+      visible: true,
       summary: 'A4 editorial wildlife spread pairing organic wave masks, layered kinetic display type ("It Takes a Pack to Make an Ecosystem"), and structured three-column conservation copy.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/yellowstone-editorial-poster.jpg',
       body: [
@@ -169,6 +270,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2025',
       palette: ['#7f1d1d', '#d6c7a9', '#141212', '#991b1b'],
       motif: 'bauhaus',
+      visible: true,
       summary: 'Three-panel grunge-meets-Swiss streetwear brochure combining custom hand-styled display lettering, crimson photography overlays, perspective wireframes, and splatter texture.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/rawgrid-brochure.jpg',
       body: [
@@ -184,6 +286,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2025',
       palette: ['#6b1616', '#d6c7a9', '#181414', '#b91c1c'],
       motif: 'bauhaus',
+      visible: true,
       summary: 'Streetwear launch flyer highlighting graphic tee drops, pop-up community showcases, barcode accents, and QR-linked store details.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/rawgrid-flyer.jpg',
       body: [
@@ -199,32 +302,34 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#f97316', '#38bdf8', '#22c55e', '#facc15'],
       motif: 'pinoy',
+      visible: true,
       summary: 'Exhibition portrait poster, pixel-art title emblem, and character lineup showcasing Filipino folk games.',
       coverImage: 'https://dccpthjjdrlzfyazjgvt.supabase.co/storage/v1/object/public/portfolio-assets/awards/pinoy-party-portrait.png',
       body: [
         'Created the exhibition poster and visual presentation materials for Pinoy Party at the DOST ICon Game Development Showcase.'
       ],
       deliverables: 'Exhibition Portrait Poster · Title Crest · Character UI'
-    },
-    {
-      id: 'ed-neochrome-posters',
-      title: 'Neo-Chrome Poster Series',
-      kicker: 'ACID GRAPHIC & 3D · PRINT SERIES',
-      client: 'Personal Creative Archive',
-      year: '2026',
-      palette: ['#14161c', '#818cf8', '#e2e8f0', '#c4b5fd'],
-      motif: 'bauhaus',
-      summary: 'Experimental typography posters exploring chromatic aberration, procedural glass distortions, and high-contrast Swiss brutalism.',
-      coverImage: '',
-      body: [
-        'An experimental poster series exploring liquid-chrome refraction, modular typography, and high-contrast layout tension.'
-      ],
-      deliverables: 'Experimental Posters · Typography · Chrome Glass Studies'
     }
   ],
 
   // 3. PANTONE COLOR SWATCH FAN -> Brand Systems & Visual Identity
   branding: [
+    {
+      id: 'br-gdgoc-dept-logos',
+      title: 'GDGoC CIT-U · 2026–2027 Department Logos',
+      kicker: 'CHIEF CREATIVES OFFICER · LOGO SYSTEM · 2026',
+      client: 'Google Developer Groups on Campus CIT-U',
+      year: '2026',
+      palette: ['#ea4335', '#4285f4', '#34a853', '#fbbc05'],
+      motif: 'gdgoc',
+      visible: true,
+      summary: 'Complete 7-department visual identity family crafted around the GDGoC angle-bracket mark — spanning Technical, Operation, Community Dev, Creatives, Finance, HR, and Network & Linkages.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/gdg-dept-logos.jpg',
+      body: [
+        'Authored the unified 2026–2027 department emblem architecture for Google Developer Groups on Campus CIT-U as Chief Creatives Officer — preserving the iconic Google primary color quartet and bracket geometry across seven distinct department symbols.'
+      ],
+      deliverables: '7 Custom Department Marks · Square Avatars · Lockup System'
+    },
     {
       id: 'br-renttabai',
       title: 'RentTaBai · Brand Identity & Mobile System',
@@ -233,12 +338,45 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#BF4B40', '#78350F', '#EAB308', '#1F1F1F', '#FFFBEB'],
       motif: 'sarismart',
+      visible: true,
       summary: 'Warm Cebuano housing & rental brand identity featuring a modular roof-monogram logo mark, terracotta-espresso-gold palette, Anton + Montserrat typography, and full mobile app prototype.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/renttabai-brand-guide.jpg',
       body: [
         'Built the complete brand architecture for RentTaBai from logo ideation through a cohesive branding guide and interactive mobile prototype — pairing approachable local warmth (terracotta, espresso brown, golden yellow, cream) with crisp geometric roof iconography.'
       ],
       deliverables: 'Primary & Secondary Logos · Color & Type Guide · Custom Icons · Mobile UI'
+    },
+    {
+      id: 'br-nagaalaga',
+      title: 'NagaAlaga · Maternal Health Brand System',
+      kicker: 'NAGA CITY MAYORAL HACKATHON · BRAND & UI · 2026',
+      client: 'Team Techalang · 1st Naga City Mayoral Hackathon',
+      year: '2026',
+      palette: ['#5A6CFF', '#3F2870', '#FFD23F', '#1B1530'],
+      motif: 'klaro',
+      visible: true,
+      summary: 'Full civic healthcare brand system created for NagaAlaga — uniting an expressive heart-and-cradling-hands emblem, royal violet/indigo/gold palette, Anton + Poppins type scale, and 25+ mobile screens.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/nagaalaga-branding.jpg',
+      body: [
+        'Designed the complete brand identity, custom maternal-care iconography, wave pattern system, and interactive Figma mobile prototype for NagaAlaga — Semifinalist in the Hospital/Health Track of the 1st Naga City Mayoral Hackathon.'
+      ],
+      deliverables: 'Primary & Secondary Logos · Color & Type Guide · Custom Icons · Mobile UI'
+    },
+    {
+      id: 'br-butilense-logo',
+      title: 'Butilense · Optical Rice Analyzer Identity',
+      kicker: 'PSC XI 1ST RUNNER-UP · STARTUP MARK · 2026',
+      client: 'Team OctoCats · DICT Region VII',
+      year: '2026',
+      palette: ['#84cc16', '#22c55e', '#14532d', '#f7fee7'],
+      motif: 'butilense',
+      visible: true,
+      summary: 'Agri-tech brand mark combining a clean camera-scanner viewfinder frame with a stylized rice stalk silhouette representing offline smartphone grain analysis.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/butilense-logo.jpg',
+      body: [
+        'Crafted the minimalist agri-tech logo mark and wordmark for Butilense — visually marrying smartphone optical scanning brackets with organic palay grains for instant recognition on pitch decks and mobile interfaces.'
+      ],
+      deliverables: 'Primary Logo Mark · Wordmark · Vector Identity'
     },
     {
       id: 'br-sarismart',
@@ -248,6 +386,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#059669', '#a7f3d0', '#7f1d1d', '#0f172a'],
       motif: 'sarismart',
+      visible: true,
       summary: 'Complete interlocking-S monogram logo, emerald-and-slate token system, reusable UI cards, and end-to-end Android inventory app screens designed in Figma.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/sarismart-brand-ui.jpg',
       body: [
@@ -258,17 +397,18 @@ export const DEFAULT_CREATIVE_DATA = {
     {
       id: 'br-hci-health',
       title: 'Maternal Care HCI · Design System & Prototype',
-      kicker: 'HCI PRODUCT IDENTITY · UI/UX · 2026',
-      client: 'Human-Computer Interaction Studio',
+      kicker: 'HCI DESIGN SYSTEM · FIGMA · 2026',
+      client: 'Human-Computer Interaction · CIT-U',
       year: '2026',
-      palette: ['#3F2870', '#5A6CFF', '#FFD23F', '#1B1530'],
+      palette: ['#6366f1', '#ec4899', '#f8fafc', '#1e1b4b'],
       motif: 'klaro',
-      summary: 'Human-centered mobile healthcare branding guide, Anton + DM Sans typographic scale, accessible color tokens, and multi-screen interactive Figma prototype.',
+      visible: true,
+      summary: 'Accessible healthcare design system featuring color accessibility scales, semantic UI tokens, modular component variants, and interactive maternal-care flows.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/hci-design-system.jpg',
       body: [
-        'Developed a full HCI brand & interface system combining deep violet, vivid indigo, and warm gold accents with clear typographic hierarchy (Anton + DM Sans), custom healthcare iconography, and over 25 interactive mobile prototype screens.'
+        'Engineered a structured Figma design system and interactive mobile prototype focused on maternal health workflows — combining warm accessible color tokens, crisp typography scales, and reusable form/card primitives.'
       ],
-      deliverables: 'Typography & Color System · Moodboard · 25+ Mobile Prototype Screens'
+      deliverables: 'Design System · Component Variants · Interactive Mobile Prototype'
     },
     {
       id: 'br-klaro',
@@ -278,27 +418,13 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#1e3a8a', '#3b82f6', '#f8fafc', '#0f172a'],
       motif: 'klaro',
+      visible: true,
       summary: 'Authoritative deep-navy civic design language engineered for neutrality, source-cited clarity, and effortless public reading.',
       coverImage: '',
       body: [
         'Developed a calm, high-contrast civic editorial system pairing authoritative navy surfaces with structured comparison cards and plain-language typography.'
       ],
       deliverables: 'Brand Palette · Editorial Components · Directory UI'
-    },
-    {
-      id: 'br-obsidian-creative',
-      title: 'Dual Atelier · Architectural Identity',
-      kicker: 'PERSONAL BRAND SYSTEM · 2026',
-      client: 'Ricksmer Dual Portfolio',
-      year: '2026',
-      palette: ['#0a0b10', '#f4efe8', '#2563eb', '#d9532f'],
-      motif: 'dual',
-      summary: 'Connected dual-room spatial identity pairing midnight liquid-chrome engineering with sunlit torn-paper creative direction.',
-      coverImage: '',
-      body: [
-        'Conceived a unified spatial brand system across two standalone websites linked by an architectural studio door — obsidian chrome for engineering, sunlit cotton paper and primary pigments for creative work.'
-      ],
-      deliverables: 'Spatial Art Direction · Dual Token Architecture · 3D Props'
     }
   ],
 
@@ -312,6 +438,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#6366f1', '#2563eb', '#f43f5e', '#facc15'],
       motif: 'kinetic',
+      visible: true,
       summary: 'Fast-cut kinetic typography trailers, speaker reveal reels, and stage loop visuals engineered for live developer events.',
       coverImage: '',
       body: [
@@ -327,6 +454,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#818cf8', '#0ea5e9', '#14161c', '#f8fafc'],
       motif: 'webgl',
+      visible: true,
       summary: 'Real-time 3D paper-curl flips, spring-physics pull switches, holographic carousels, and architectural door transitions.',
       coverImage: '',
       body: [
@@ -342,6 +470,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#6366f1', '#38bdf8', '#c084fc', '#0f172a'],
       motif: 'webgl',
+      visible: true,
       summary: 'Real-time raymarching experiments, iridescent crystal physics, and generative audio-reactive 3D surfaces.',
       coverImage: '',
       body: [
@@ -351,7 +480,7 @@ export const DEFAULT_CREATIVE_DATA = {
     }
   ],
 
-  // 5. SWAPPABLE 3D ARTIFACT CARDS (Left of Desk) -> Apparel, Event Frames & Visual Artifacts
+  // 5. SWAPPABLE 3D ARTIFACT CARDS (Left of Desk) -> Apparel, Pixel Game Art & Event Collateral
   artifacts: [
     {
       id: 'art-ccs-jersey',
@@ -361,12 +490,45 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#1e3a8a', '#e8d8b9', '#991b1b', '#eab308'],
       motif: 'gdgoc',
+      visible: true,
       summary: 'Custom sublimated Chinese-collar college jersey blending cream sunburst shoulders, royal blue damask patterning, crimson-and-gold trim, and embossed CCS crest.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/ccs-intrams-jersey-spread.jpg',
       body: [
         'Designed the official revised Chinese-collar intramurals jersey for CIT-U’s College of Computer Studies — combining regal sunburst linework across cream shoulders, ornate royal-blue baroque filigree, crimson-gold accents, and custom front/back sublimation templates.'
       ],
       deliverables: 'Front & Back Sublimation Layouts · Collar Variants · CCS Crest Detailing'
+    },
+    {
+      id: 'art-pinoyparty-emblem',
+      title: 'Pinoy Party · Pixel-Art Game Emblem',
+      kicker: 'ASEPRITE · GAME ART & BRANDING · 2026',
+      client: 'Team Clutch Five · DOST ICon Showcase',
+      year: '2026',
+      palette: ['#f97316', '#38bdf8', '#22c55e', '#facc15'],
+      motif: 'pinoy',
+      visible: true,
+      summary: 'Hand-crafted pixel-art title emblem and festival star crest created in Aseprite for the 4-player Filipino folk party game Pinoy Party.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/pinoyparty-logo.jpg',
+      body: [
+        'Designed the vibrant hand-pixelated title emblem for Pinoy Party in Aseprite — pairing chunky fiesta-colored lettering, bold drop contours, and golden star accents for the DOST ICon exhibition.'
+      ],
+      deliverables: 'Pixel-Art Title Logo · In-Game Splash Emblem · Merch Crest'
+    },
+    {
+      id: 'art-bitrot-tileset',
+      title: 'BitRot · Pixel-Art Game Tileset & Assets',
+      kicker: 'ASEPRITE · GAME ENVIRONMENT ART · 2026',
+      client: 'BitRot Game Jam Build',
+      year: '2026',
+      palette: ['#22c55e', '#18181b', '#e2e8f0', '#16a34a'],
+      motif: 'silentium',
+      visible: true,
+      summary: 'Modular cyber-industrial 2D pixel tilesets, glowing emerald firewall nodes, hazards, and UI buttons crafted in Aseprite for BitRot.',
+      coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/bitrot-tileset.jpg',
+      body: [
+        'Illustrated modular platformer tilesets, multi-state interactive UI buttons, neon firewall barriers, and hazard sprites in Aseprite for BitRot.'
+      ],
+      deliverables: 'Modular Level Tilesets · Interactive UI Sprites · Hazard Art'
     },
     {
       id: 'art-akwe-emerald',
@@ -376,6 +538,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#114b3c', '#eab308', '#d4af37', '#1a1a1a'],
       motif: 'proofs',
+      visible: true,
       summary: 'Portrait social photo frame crafted for CCS 2026 Acquaintance Party featuring gilded baroque acanthus moldings over a rich emerald botanical damask backdrop.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/ccs-akwe-emerald-frame.jpg',
       body: [
@@ -391,6 +554,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#92400e', '#f59e0b', '#3f1d0b', '#181412'],
       motif: 'proofs',
+      visible: true,
       summary: 'Atmospheric mahogany-and-amber heirloom mirror photo frame variant bathed in warm sunlit glare for CCS 2026 Acquaintance Party.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/ccs-akwe-mirror-frame.jpg',
       body: [
@@ -406,6 +570,7 @@ export const DEFAULT_CREATIVE_DATA = {
       year: '2026',
       palette: ['#312e81', '#eab308', '#c084fc', '#0f172a'],
       motif: 'silentium',
+      visible: true,
       summary: 'Atmospheric dark-fantasy pixel art presentation, musical staff motifs, and character portrait framing.',
       coverImage: 'https://dccpthjjdrlzfyazjgvt.supabase.co/storage/v1/object/public/portfolio-assets/projects/silentium.png',
       body: [
@@ -498,13 +663,16 @@ export async function loadCreativeWorkspace() {
 
     // Pull live Dev Projects from Supabase for the 3D Wristwatch Hologram Teaser Carousel!
     if (Array.isArray(remote.projects) && remote.projects.length) {
-      merged.devProjects = remote.projects.slice(0, 6).map((p) => ({
-        id: p.id,
-        title: p.title || p.name || 'Project',
-        kicker: p.kicker || 'DEV PROJECT',
-        summary: p.summary || p.lead || '',
-        coverImage: p.coverImage || ''
-      }));
+      merged.devProjects = remote.projects
+        .filter((p) => p && p.visible !== false)
+        .slice(0, 6)
+        .map((p) => ({
+          id: p.id,
+          title: p.title || p.name || 'Project',
+          kicker: p.kicker || 'DEV PROJECT',
+          summary: p.summary || p.lead || '',
+          coverImage: p.coverImage || ''
+        }));
     } else {
       merged.devProjects = [
         { id: 'sarismart', title: 'SariSmart', kicker: 'OFFLINE-FIRST RETAIL OS', summary: 'Android inventory & Next.js web telemetry for neighborhood sari-sari stores.', coverImage: '' },
@@ -515,13 +683,15 @@ export async function loadCreativeWorkspace() {
     }
 
     // Merge live Art Atelier edits saved from the unified Studio Editor (`content.creativeStudio`)
+    // Respect per-item `visible !== false` display toggles!
+    const onlyVisible = (arr) => (Array.isArray(arr) ? arr.filter((x) => x && x.visible !== false) : []);
     const cs = remote.creativeStudio;
     if (cs && typeof cs === 'object') {
-      if (Array.isArray(cs.pubmats) && cs.pubmats.length) merged.pubmats = cs.pubmats;
-      if (Array.isArray(cs.editorial) && cs.editorial.length) merged.editorial = cs.editorial;
-      if (Array.isArray(cs.branding) && cs.branding.length) merged.branding = cs.branding;
-      if (Array.isArray(cs.motion) && cs.motion.length) merged.motion = cs.motion;
-      if (Array.isArray(cs.artifacts) && cs.artifacts.length) merged.artifacts = cs.artifacts;
+      if (Array.isArray(cs.pubmats)) merged.pubmats = onlyVisible(cs.pubmats);
+      if (Array.isArray(cs.editorial)) merged.editorial = onlyVisible(cs.editorial);
+      if (Array.isArray(cs.branding)) merged.branding = onlyVisible(cs.branding);
+      if (Array.isArray(cs.motion)) merged.motion = onlyVisible(cs.motion);
+      if (Array.isArray(cs.artifacts)) merged.artifacts = onlyVisible(cs.artifacts);
       if (cs.windowSection) merged.windowSection = { ...merged.windowSection, ...cs.windowSection };
     }
   } catch {

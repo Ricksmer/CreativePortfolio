@@ -13,7 +13,7 @@ import {
   resolveUnifiedStudioUrl,
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
-} from './creative-data.js?v=21';
+} from './creative-data.js?v=22';
 import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=22';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
