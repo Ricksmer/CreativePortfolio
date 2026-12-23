@@ -26,9 +26,9 @@ export const CREATIVE_ROOMS = [
     label: 'Peer Reviews',
     objectName: 'Corkboard Sticky Notes',
     accent: '#d97706',
-    // Tucked lower into bottom-right corkboard corner (1.32, 1.17, -1.72); 50/50 split -> centered in LEFT 50%!
-    cameraPos: [1.62, 1.17, -0.58],
-    cameraTarget: [1.60, 1.17, -1.72],
+    // Tucked lower into bottom-right corkboard corner (1.32, 1.17, -1.72); Left 50% panel -> shift -X so notes sit centered in RIGHT 50%!
+    cameraPos: [1.02, 1.17, -0.58],
+    cameraTarget: [1.04, 1.17, -1.72],
     pinOffset: [1.32, 1.44, -1.66]
   },
   {

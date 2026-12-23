@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=24';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=26';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=27';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -438,7 +438,18 @@ async function bootstrap() {
     `;
   };
 
+  const syncTourNavAlign = () => {
+    const leftOpen = !!leftPanelEl?.classList.contains('is-open');
+    const rightOpen = !!rightPanelEl?.classList.contains('is-open');
+    if (leftOpen) leftPanelEl.setAttribute('aria-hidden', 'false');
+    if (rightOpen) rightPanelEl.setAttribute('aria-hidden', 'false');
+    // Slide bottom navigation horizontally into the item's free viewport half when a single side panel is open!
+    document.body.classList.toggle('nav-align-left', rightOpen && !leftOpen);
+    document.body.classList.toggle('nav-align-right', leftOpen && !rightOpen);
+  };
+
   const openFocusPanels = (roomId) => {
+    try {
     activeRoom = roomId;
     document.body.classList.toggle('is-gaeo-open', roomId === 'gaeo');
     document.body.classList.toggle('is-watch-carousel-open', roomId === 'watch');
@@ -446,7 +457,7 @@ async function bootstrap() {
     topbarEl?.classList.add('is-receded');
     tornRailEl?.classList.add('is-hidden');
     globalBackBtn?.classList.add('is-visible');
-    leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack');
+    leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack', 'is-reviews-panel');
     rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack', 'is-gaeo-chat', 'is-reviews-panel');
     leftPanelEl?.setAttribute('aria-hidden', 'true');
     rightPanelEl?.setAttribute('aria-hidden', 'true');
@@ -573,8 +584,8 @@ async function bootstrap() {
       artReviewFormOpen = false;
       const getInit = (n = '') => String(n || 'PR').split(/\s+/).map((w) => w[0] || '').join('').slice(0, 2).toUpperCase() || 'PR';
       const mountArtReviewsPanel = () => {
-        if (!rightContentEl) return;
-        rightContentEl.innerHTML = '';
+        if (!leftContentEl) return;
+        leftContentEl.innerHTML = '';
         const shell = document.createElement('div');
         shell.className = 'reviews-panel-shell';
 
@@ -692,12 +703,12 @@ async function bootstrap() {
           });
           shell.appendChild(list);
         }
-        rightContentEl.appendChild(shell);
+        leftContentEl.appendChild(shell);
       };
       mountArtReviewsPanel();
       studio?.setPeerReviewNote?.(artPeerReviews[artReviewIdx] || null, artReviewIdx, artPeerReviews.length, true);
-      rightPanelEl?.classList.add('is-open', 'is-wide-single', 'is-reviews-panel');
-      rightPanelEl?.setAttribute('aria-hidden', 'false');
+      leftPanelEl?.classList.add('is-open', 'is-half-screen', 'is-reviews-panel');
+      leftPanelEl?.setAttribute('aria-hidden', 'false');
       return;
     }
 
@@ -834,6 +845,9 @@ async function bootstrap() {
       <div class="focus-card-stack">${cfg.list.map((it) => renderCardHtml(it, roomId)).join('')}</div>
     `;
     rightPanelEl?.classList.add('is-open', 'is-wide-single');
+    } finally {
+      syncTourNavAlign();
+    }
   };
 
   const closeFocusPanels = () => {
@@ -841,12 +855,12 @@ async function bootstrap() {
     if (artGaeoTimer) { clearTimeout(artGaeoTimer); artGaeoTimer = null; }
     if (activeRoom === 'gaeo') studio?.setArtGaeoMood?.('idle');
     activeRoom = null;
-    document.body.classList.remove('is-gaeo-open', 'is-watch-carousel-open');
+    document.body.classList.remove('is-gaeo-open', 'is-watch-carousel-open', 'nav-align-left', 'nav-align-right');
     stopCreativeTour({ closePanel: true, resetIdx: true });
     topbarEl?.classList.remove('is-receded');
     tornRailEl?.classList.remove('is-hidden');
     globalBackBtn?.classList.remove('is-visible');
-    leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack');
+    leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack', 'is-reviews-panel');
     rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack', 'is-gaeo-chat', 'is-reviews-panel');
     leftPanelEl?.setAttribute('aria-hidden', 'true');
     rightPanelEl?.setAttribute('aria-hidden', 'true');
