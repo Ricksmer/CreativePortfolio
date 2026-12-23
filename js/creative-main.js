@@ -1136,7 +1136,6 @@ async function bootstrap() {
     { id: 'artifacts', label: 'Assets & Cards', caption: 'Game Art & UI Systems', accent: '#be4b6d', hint: 'Switch ring-bound asset series tabs, then click the card stack or swap button.' },
     { id: 'stack', label: 'Creative Suite', caption: 'Design & Motion Tools', accent: '#0ea5e9', hint: 'Hover any tool chip or 3D card inside the oak drawer to levitate and inspect.' },
     { id: 'reviews', label: 'Peer Reviews', caption: 'Corkboard Sticky Notes', accent: '#d97706', hint: 'Click any note to preview on the corkboard, or tap + Add Review to pin yours.' },
-    { id: 'watch', label: 'Dev Portfolio', caption: 'Watch Hologram Doorway', accent: '#6366f1', hint: 'Drag the watch hologram to spin · click "View Dev Portfolio" to walk through the door.' },
     { id: 'contact', label: 'Contact', caption: 'Floating Rubik’s Cube', accent: '#7c3aed', hint: 'Click the floating Rubik’s Cube on the right to compose an email directly.' },
     { id: 'coffee', label: 'Buy Me a Coffee', caption: 'Studio Espresso', accent: '#b45309', hint: 'Click the studio espresso button on the right to support creative builds.' }
   ];
