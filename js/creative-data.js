@@ -749,7 +749,7 @@ export async function loadCreativeWorkspace() {
 export async function loadCreativePeerReviews() {
   try {
     const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/peer_reviews?portfolio=eq.art&status=eq.approved&order=featured_order.asc,created_at.desc&select=*`,
+      `${SUPABASE_URL}/rest/v1/peer_reviews?portfolio=eq.art&status=eq.approved&is_displayed=eq.true&order=featured_order.asc,created_at.desc&select=*`,
       { headers: { apikey: SUPABASE_PUBLISHABLE_KEY } }
     );
     if (!res.ok) return [];
