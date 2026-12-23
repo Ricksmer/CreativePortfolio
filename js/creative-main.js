@@ -1150,16 +1150,16 @@ async function bootstrap() {
   };
 
   const CREATIVE_TOUR_ORDER = [
-    { id: 'monograph', label: 'Portfolio Book', caption: 'Creative Overview', accent: '#14161c', hint: 'Use the left & right arrows to flip through spreads and studio notes.' },
-    { id: 'pubmats', label: 'Pubmat Series', caption: 'Pinned Corkboard Stacks', accent: '#2563eb', hint: 'Hover any series or thumbnail to peel its cover on the corkboard · click for full gallery.' },
-    { id: 'editorial', label: 'Posters & Prints', caption: 'Ring-Bound Easel Series', accent: '#d9532f', hint: 'Switch poster series tabs and flip sheets right on the ring-bound studio easel.' },
-    { id: 'branding', label: 'Brand Systems', caption: 'Color, Type & Logos', accent: '#1f8a5b', hint: 'Hover a brand system to update the 3D fan strips with its palette, fonts, and logo mark.' },
-    { id: 'motion', label: 'Motion & Reels', caption: 'Kinetic & WebGL Works', accent: '#e5a928', hint: 'Hover any motion piece to preview its live rhythm on the desk pad.' },
-    { id: 'artifacts', label: 'Assets & Cards', caption: 'Game Art & UI Systems', accent: '#be4b6d', hint: 'Switch ring-bound asset series tabs, then click the card stack or swap button.' },
-    { id: 'stack', label: 'Creative Suite', caption: 'Design & Motion Tools', accent: '#0ea5e9', hint: 'Hover any tool chip or 3D card inside the oak drawer to levitate and inspect.' },
-    { id: 'reviews', label: 'Peer Reviews', caption: 'Corkboard Sticky Notes', accent: '#d97706', hint: 'Click any note to preview on the corkboard, or tap + Add Review to pin yours.' },
-    { id: 'contact', label: 'Contact', caption: 'Floating Rubik’s Cube', accent: '#7c3aed', hint: 'Click the floating Rubik’s Cube on the right to compose an email directly.' },
-    { id: 'coffee', label: 'Buy Me a Coffee', caption: 'Studio Espresso', accent: '#b45309', hint: 'Click the studio espresso button on the right to support creative builds.' }
+    { id: 'monograph', label: 'Portfolio Book', caption: 'Creative Overview', accent: '#14161c', hint: 'Use left & right arrows to flip spreads.' },
+    { id: 'pubmats', label: 'Pubmat Series', caption: 'Pinned Corkboard Stacks', accent: '#2563eb', hint: 'Hover a series to zoom & peel · click to view.' },
+    { id: 'editorial', label: 'Posters & Prints', caption: 'Ring-Bound Easel Series', accent: '#d9532f', hint: 'Pick a poster series & flip sheets on the easel.' },
+    { id: 'branding', label: 'Brand Systems', caption: 'Color, Type & Logos', accent: '#1f8a5b', hint: 'Hover a brand to fan its logo, fonts & palette.' },
+    { id: 'motion', label: 'Motion & Reels', caption: 'Kinetic & WebGL Works', accent: '#e5a928', hint: 'Hover any motion work to preview on the pad.' },
+    { id: 'artifacts', label: 'Assets & Cards', caption: 'Game Art & UI Systems', accent: '#be4b6d', hint: 'Pick a card series, then click or swap cards.' },
+    { id: 'stack', label: 'Creative Suite', caption: 'Design & Motion Tools', accent: '#0ea5e9', hint: 'Hover any tool chip or card to levitate it.' },
+    { id: 'reviews', label: 'Peer Reviews', caption: 'Corkboard Sticky Notes', accent: '#d97706', hint: 'Click notes to preview, or tap + Add Review.' },
+    { id: 'contact', label: 'Contact', caption: 'Floating Rubik’s Cube', accent: '#7c3aed', hint: 'Click the floating Rubik’s Cube to email.' },
+    { id: 'coffee', label: 'Buy Me a Coffee', caption: 'Studio Espresso', accent: '#b45309', hint: 'Click the espresso button to support the studio.' }
   ];
 
   const PLAY_ICON_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>';

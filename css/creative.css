@@ -2530,16 +2530,24 @@ body.is-night .corner-icon-btn.is-playing {
   }
 }
 
-/* Bottom-Centered Upward-Expanding Fluid Navigator (Consistent Width + Separate Circle Buttons + Heat-Map Water Stretch!) */
+/* Bottom-Centered Unified Fixed-Width Fluid Navigator Frame (Hint + Exit + Arrows + Nav Tab Combined!) */
 .tour-nav {
   position: fixed;
   bottom: max(18px, env(safe-area-inset-bottom));
   left: 50%;
+  width: min(464px, calc(100vw - 24px));
+  padding: 7px 8px 8px;
+  border-radius: 22px;
+  background: linear-gradient(165deg, rgba(252, 249, 244, 0.90) 0%, rgba(242, 235, 224, 0.94) 100%);
+  backdrop-filter: blur(22px) saturate(135%);
+  -webkit-backdrop-filter: blur(22px) saturate(135%);
+  border: 1.5px solid rgba(20, 22, 28, 0.14);
+  box-shadow: 0 18px 46px rgba(20, 22, 28, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.92);
   z-index: 46;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 8px;
+  align-items: stretch;
+  gap: 7px;
   opacity: 0;
   pointer-events: none;
   transform: translate3d(-50%, 16px, 0);
@@ -2555,7 +2563,14 @@ body.is-night .corner-icon-btn.is-playing {
 body.is-watch-carousel-open .tour-nav {
   top: max(18px, env(safe-area-inset-top));
   bottom: auto;
+  padding: 8px 8px 7px;
   flex-direction: column-reverse;
+}
+
+body.is-watch-carousel-open .tour-hint-pill {
+  border-bottom: none;
+  border-top: 1px solid rgba(20, 22, 28, 0.1);
+  padding: 7px 10px 2px;
 }
 
 body.is-watch-carousel-open .tour-dropdown {
@@ -2589,9 +2604,10 @@ body.is-watch-carousel-open .tour-nav.is-expanded .tour-pill-chevron {
 }
 
 .tour-dock-row {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 10px;
+  width: 100%;
+  gap: 8px;
 }
 
 /* Detached Left/Right Water-Droplet Circular Navigation Buttons */
@@ -2627,7 +2643,8 @@ body.is-watch-carousel-open .tour-nav.is-expanded .tour-pill-chevron {
 
 .tour-tab-shell {
   position: relative;
-  width: 288px;
+  flex: 1;
+  min-width: 0;
 }
 
 .tour-pill-trigger {
@@ -2940,26 +2957,38 @@ body.is-watch-carousel-open .tour-nav.is-expanded .tour-pill-chevron {
   font-weight: 700;
 }
 
-/* Slim Per-Section Interactive Navigation Hint (Sits cleanly above bottom dock) */
+/* Unified Fixed-Width Hint Strip (Flush Left-to-Right inside the Fluid Navigator Frame!) */
 .tour-hint-pill {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 7px;
-  max-width: min(440px, 86vw);
-  padding: 5px 13px;
-  border-radius: 999px;
-  background: rgba(252, 249, 244, 0.9);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(20, 22, 28, 0.12);
-  color: rgba(20, 22, 28, 0.84);
+  width: 100%;
+  max-width: none;
+  padding: 2px 10px 7px;
+  border-radius: 0;
+  background: transparent;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  border: none;
+  border-bottom: 1px solid rgba(20, 22, 28, 0.1);
+  color: rgba(20, 22, 28, 0.82);
   font-family: var(--font-sans, 'Plus Jakarta Sans', sans-serif);
-  font-size: 0.67rem;
-  line-height: 1.3;
+  font-size: 0.68rem;
+  font-weight: 500;
+  line-height: 1.25;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
   pointer-events: none;
-  box-shadow: 0 8px 22px rgba(20, 22, 28, 0.08);
+  box-shadow: none;
   transition: opacity 0.22s ease;
+}
+
+.tour-hint-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .tour-nav.is-expanded .tour-hint-pill {
@@ -2972,13 +3001,19 @@ body.is-watch-carousel-open .tour-nav.is-expanded .tour-pill-chevron {
   flex-shrink: 0;
 }
 
-/* Night Mode Overrides for Bottom Fluid Navigator */
+/* Night Mode Overrides for Unified Bottom Fluid Navigator */
+body.is-night .tour-nav {
+  background: linear-gradient(165deg, rgba(16, 20, 31, 0.90) 0%, rgba(10, 13, 21, 0.95) 100%);
+  border-color: rgba(226, 234, 248, 0.16);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+}
+
 body.is-night .tour-circle-btn,
 body.is-night .tour-pill-trigger,
 body.is-night .tour-dropdown {
-  background: linear-gradient(165deg, rgba(18, 22, 34, 0.93) 0%, rgba(12, 15, 24, 0.97) 100%);
+  background: linear-gradient(165deg, rgba(22, 27, 42, 0.93) 0%, rgba(14, 18, 29, 0.97) 100%);
   border-color: rgba(226, 234, 248, 0.16);
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   color: #f8fafc;
 }
 
@@ -3016,9 +3051,10 @@ body.is-night .tour-item-btn.is-active {
 }
 
 body.is-night .tour-hint-pill {
-  background: rgba(14, 18, 28, 0.86);
-  border-color: rgba(226, 234, 248, 0.14);
-  color: rgba(226, 234, 248, 0.88);
+  background: transparent;
+  border-bottom-color: rgba(226, 234, 248, 0.12);
+  border-top-color: rgba(226, 234, 248, 0.12);
+  color: rgba(226, 234, 248, 0.86);
 }
 
 /* Creative Series Switcher Pills (Thumbnail + Crisp Title + Piece Count Badge!) */
@@ -3369,16 +3405,20 @@ body.is-night .brand-spec-bar {
 
   .tour-nav {
     bottom: max(10px, env(safe-area-inset-bottom));
+    width: min(368px, calc(100vw - 20px));
+    padding: 5px 6px 6px;
+    border-radius: 17px;
     gap: 5px;
   }
 
   body.is-watch-carousel-open .tour-nav {
     top: max(10px, env(safe-area-inset-top));
     bottom: auto;
+    padding: 6px 6px 5px;
   }
 
   .tour-dock-row {
-    gap: 7px;
+    gap: 6px;
   }
 
   .tour-circle-btn {
@@ -3387,7 +3427,9 @@ body.is-night .brand-spec-bar {
   }
 
   .tour-tab-shell {
-    width: 224px;
+    flex: 1;
+    min-width: 0;
+    width: auto;
   }
 
   .tour-pill-trigger {
@@ -3434,8 +3476,7 @@ body.is-night .brand-spec-bar {
   }
 
   .tour-hint-pill {
-    font-size: 0.6rem;
-    padding: 4px 10px;
-    max-width: 78vw;
+    font-size: 0.59rem;
+    padding: 1px 6px 5px;
   }
 }
