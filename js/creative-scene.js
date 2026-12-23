@@ -3596,14 +3596,110 @@ export function initCreativeScene({
     camera.lookAt(lookTarget);
   };
 
-  const updateSelectionHelper = () => {
+  const updateSelectionHelper = (isColliding = false) => {
     if (!modelMode) return;
     if (selectionBoxHelper) { scene.remove(selectionBoxHelper); selectionBoxHelper = null; }
     if (!modelSelectedId || !interactiveMap.has(modelSelectedId)) return;
     const grp = interactiveMap.get(modelSelectedId).group;
     const box = new THREE.Box3().setFromObject(grp);
-    selectionBoxHelper = new THREE.Box3Helper(box, 0x7dd3fc);
+    selectionBoxHelper = new THREE.Box3Helper(box, isColliding ? 0xf59e0b : 0x7dd3fc);
     scene.add(selectionBoxHelper);
+  };
+
+  // Non-Clipping Solid Collision Solver for Art Model Mode (Stops Cleanly — Zero Physics Pushing!)
+  const computeArtCollisionBox = (group, outBox) => {
+    outBox.makeEmpty();
+    group.updateWorldMatrix(true, true);
+    group.traverse((child) => {
+      if (!child.isMesh || !child.visible) return;
+      if (child.userData?.roomId || child.userData?.isOutline) return;
+      if (child.material && child.material.visible === false) return;
+      if (!child.geometry) return;
+      if (!child.geometry.boundingBox) child.geometry.computeBoundingBox();
+      if (child.geometry.boundingBox) {
+        const b = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+        outBox.union(b);
+      }
+    });
+    return outBox;
+  };
+
+  const _artDragBox = new THREE.Box3();
+  const _artObstacles = new Map();
+  const cacheArtObstacles = (dragId) => {
+    _artObstacles.clear();
+    const PAD = 0.02;
+    interactiveMap.forEach((entry, rid) => {
+      if (rid === dragId || !entry.group?.visible) return;
+      const b = computeArtCollisionBox(entry.group, new THREE.Box3());
+      if (!b.isEmpty()) {
+        b.expandByScalar(PAD);
+        _artObstacles.set(rid, b);
+      }
+    });
+  };
+
+  const artCollidesAt = (grp, tx, ty, tz) => {
+    const ox = grp.position.x, oy = grp.position.y, oz = grp.position.z;
+    grp.position.set(tx, ty, tz);
+    computeArtCollisionBox(grp, _artDragBox);
+    grp.position.set(ox, oy, oz);
+    if (_artDragBox.isEmpty()) return false;
+    for (const [, otherBox] of _artObstacles) {
+      if (_artDragBox.intersectsBox(otherBox)) return true;
+    }
+    return false;
+  };
+
+  const moveArtObjectWithCollision = (rid, desiredX, desiredY, desiredZ) => {
+    const grp = interactiveMap.get(rid)?.group;
+    if (!grp) return false;
+    const isWall = rid === 'pubmats';
+    const cx = isWall ? Math.max(-1.8, Math.min(1.8, desiredX)) : Math.max(-1.55, Math.min(1.55, desiredX));
+    const cy = isWall ? Math.max(1.0, Math.min(2.6, desiredY)) : grp.position.y;
+    const cz = isWall ? grp.position.z : Math.max(-1.25, Math.min(0.05, desiredZ));
+    const px = grp.position.x, py = grp.position.y, pz = grp.position.z;
+    if (!_artObstacles.size) cacheArtObstacles(rid);
+
+    let fx = cx, fy = cy, fz = cz, hit = false;
+    if (artCollidesAt(grp, cx, cy, cz)) {
+      hit = true;
+      const aClear = !artCollidesAt(grp, cx, py, pz);
+      const bClear = !artCollidesAt(grp, px, cy, cz);
+      if (aClear && !bClear) {
+        fx = cx;
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 6; i++) {
+          const m = (lo + hi) * 0.5;
+          if (!artCollidesAt(grp, fx, py + (cy - py) * m, pz + (cz - pz) * m)) lo = m;
+          else hi = m;
+        }
+        fy = py + (cy - py) * lo;
+        fz = pz + (cz - pz) * lo;
+      } else if (bClear && !aClear) {
+        fy = cy; fz = cz;
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 6; i++) {
+          const m = (lo + hi) * 0.5;
+          if (!artCollidesAt(grp, px + (cx - px) * m, fy, fz)) lo = m;
+          else hi = m;
+        }
+        fx = px + (cx - px) * lo;
+      } else {
+        let lo = 0, hi = 1;
+        for (let i = 0; i < 7; i++) {
+          const m = (lo + hi) * 0.5;
+          if (!artCollidesAt(grp, px + (cx - px) * m, py + (cy - py) * m, pz + (cz - pz) * m)) lo = m;
+          else hi = m;
+        }
+        fx = px + (cx - px) * lo;
+        fy = py + (cy - py) * lo;
+        fz = pz + (cz - pz) * lo;
+      }
+    }
+    grp.position.set(fx, fy, fz);
+    updateSelectionHelper(hit);
+    return hit;
   };
 
   const selectArtObject = (id) => {
@@ -3715,6 +3811,7 @@ export function initCreativeScene({
         const grp = interactiveMap.get(hitId)?.group;
         const plane = hitId === 'pubmats' ? dragWallPlane : dragPlane;
         if (grp && raycaster.ray.intersectPlane(plane, dragHitPt)) {
+          cacheArtObstacles(hitId);
           dragOffset.copy(grp.position).sub(dragHitPt);
           orbitState.dragObj = true;
           renderer.domElement.style.cursor = 'grabbing';
@@ -3736,6 +3833,20 @@ export function initCreativeScene({
 
   const onPointerUp = () => {
     if (modelMode) {
+      if (orbitState.dragObj && modelSelectedId) {
+        updateSelectionHelper(false);
+        const grp = interactiveMap.get(modelSelectedId)?.group;
+        if (grp) {
+          onModelTransform?.({
+            id: modelSelectedId,
+            dragEnd: true,
+            pos: [Number(grp.position.x.toFixed(3)), Number(grp.position.y.toFixed(3)), Number(grp.position.z.toFixed(3))],
+            rotY: Number(grp.rotation.y.toFixed(3)),
+            scale: Number(grp.scale.x.toFixed(3))
+          });
+        }
+      }
+      _artObstacles.clear();
       orbitState.dragging = false; orbitState.panning = false; orbitState.dragObj = false;
       renderer.domElement.style.cursor = 'default';
       return;
@@ -3762,13 +3873,10 @@ export function initCreativeScene({
         raycaster.setFromCamera(pointerNDC, camera);
         if (raycaster.ray.intersectPlane(plane, dragHitPt)) {
           if (modelSelectedId === 'pubmats') {
-            grp.position.x = Math.max(-1.8, Math.min(1.8, dragHitPt.x + dragOffset.x));
-            grp.position.y = Math.max(1.0, Math.min(2.6, dragHitPt.y + dragOffset.y));
+            moveArtObjectWithCollision(modelSelectedId, dragHitPt.x + dragOffset.x, dragHitPt.y + dragOffset.y, grp.position.z);
           } else {
-            grp.position.x = Math.max(-1.55, Math.min(1.55, dragHitPt.x + dragOffset.x));
-            grp.position.z = Math.max(-1.25, Math.min(0.05, dragHitPt.z + dragOffset.z));
+            moveArtObjectWithCollision(modelSelectedId, dragHitPt.x + dragOffset.x, grp.position.y, dragHitPt.z + dragOffset.z);
           }
-          updateSelectionHelper();
           onModelTransform?.({
             id: modelSelectedId,
             pos: [Number(grp.position.x.toFixed(3)), Number(grp.position.y.toFixed(3)), Number(grp.position.z.toFixed(3))],
@@ -4501,6 +4609,22 @@ export function initCreativeScene({
     focusRoom, resetCamera, openDevDoorPortal, playDoorArrival,
     toggleDayNight, setNightMode,
     applyArtLayout, selectArtObject, getCameraSnapshot, setCameraSnapshot,
+    nudgeArtObject: (dx = 0, dy = 0, dz = 0) => {
+      if (!modelMode || !modelSelectedId) return false;
+      const grp = interactiveMap.get(modelSelectedId)?.group;
+      if (!grp) return false;
+      cacheArtObstacles(modelSelectedId);
+      const hit = moveArtObjectWithCollision(modelSelectedId, grp.position.x + dx, grp.position.y + dy, grp.position.z + dz);
+      _artObstacles.clear();
+      onModelTransform?.({
+        id: modelSelectedId,
+        dragEnd: true,
+        pos: [Number(grp.position.x.toFixed(3)), Number(grp.position.y.toFixed(3)), Number(grp.position.z.toFixed(3))],
+        rotY: Number(grp.rotation.y.toFixed(3)),
+        scale: Number(grp.scale.x.toFixed(3))
+      });
+      return hit;
+    },
     setNotebookSpread,
     flipCanvasSheet,
     swapArtifactCard,

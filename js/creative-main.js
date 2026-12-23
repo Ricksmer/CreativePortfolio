@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=24';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=24';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=25';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -1107,8 +1107,30 @@ async function bootstrap() {
       window.parent?.postMessage({ type: 'ART_MODEL_CAM_SNAP', purpose: msg.purpose, camera: studio?.getCameraSnapshot?.() }, '*');
     } else if (msg.type === 'ART_MODEL_SET_CAM') {
       studio?.setCameraSnapshot?.(msg.camera);
+    } else if (msg.type === 'ART_MODEL_NUDGE') {
+      studio?.nudgeArtObject?.(msg.dx || 0, msg.dy || 0, msg.dz || 0);
     }
   });
+
+  // Forward keyboard shortcuts (Ctrl+Z, Ctrl+Y, Ctrl+S, Arrows, 1/2/3, R, 0, Escape) to parent Unified Studio Editor!
+  if (isStudioModelMode && window.parent && window.parent !== window) {
+    window.addEventListener('keydown', (e) => {
+      const mod = e.ctrlKey || e.metaKey;
+      const k = e.key.toLowerCase();
+      const forward =
+        (mod && (k === 'z' || k === 'y' || k === 's')) ||
+        (!mod && ['arrowup', 'arrowdown', 'arrowleft', 'arrowright', '1', '2', '3', 'r', '0', 'escape'].includes(k));
+      if (!forward) return;
+      e.preventDefault();
+      window.parent.postMessage({
+        type: 'STUDIO_KEY_SHORTCUT',
+        key: e.key,
+        ctrlKey: e.ctrlKey,
+        metaKey: e.metaKey,
+        shiftKey: e.shiftKey
+      }, '*');
+    });
+  }
 
   // =========================================================================
   // Guided Studio Navigator (Bottom Fluid Dock · Upward Expand · Icons + Captions · Heat-Map Ripple!)
