@@ -13,8 +13,8 @@ import {
   resolveUnifiedStudioUrl,
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
-} from './creative-data.js?v=23';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=23';
+} from './creative-data.js?v=24';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=24';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -952,7 +952,10 @@ async function bootstrap() {
         const [sid, wIdxStr] = thumb.dataset.seriesWork.split(':');
         const series = (data.pubmats || []).find((x) => x.id === sid);
         const work = series?.works?.[parseInt(wIdxStr, 10)];
-        if (series) studio?.previewPubmat(series.id, work || null);
+        if (series) {
+          studio?.previewPubmat(series.id, work || null);
+          studio?.focusCorkSeries?.(series.id);
+        }
         return;
       }
       const btn = e.target.closest('[data-hover-item]');
@@ -960,13 +963,20 @@ async function bootstrap() {
       const [sec, id] = btn.dataset.hoverItem.split(':');
       const item = (data[sec] || []).find((x) => x.id === id);
       if (!item) return;
-      if (sec === 'pubmats') studio?.previewPubmat(item.id, item.works?.[0] || null);
+      if (sec === 'pubmats') {
+        studio?.previewPubmat(item.id, item.works?.[0] || null);
+        studio?.focusCorkSeries?.(item.id);
+      }
       if (sec === 'branding') studio?.previewBrandPalette(item);
       if (sec === 'motion') studio?.previewMotion(item);
     });
     el.addEventListener('pointerout', (e) => {
       if (e.target.closest('[data-hover-tool]') && !e.relatedTarget?.closest?.('[data-hover-tool]')) {
         studio?.hoverDrawerTool?.(null);
+      }
+      const leftPubCard = e.target.closest('[data-hover-item^="pubmats:"]');
+      if (leftPubCard && !e.relatedTarget?.closest?.('[data-hover-item^="pubmats:"]')) {
+        studio?.focusCorkSeries?.(null);
       }
     });
   };
@@ -1036,6 +1046,8 @@ async function bootstrap() {
     }
     if (arrivedViaDoor) {
       studio?.playDoorArrival?.();
+      const autoStartArtMusic = () => { studio?.ensureAudioPlaying?.(); };
+      window.addEventListener('pointerdown', autoStartArtMusic, { once: true });
       requestAnimationFrame(() => {
         setTimeout(() => {
           portalVeil?.classList.remove('is-active');
@@ -1158,10 +1170,10 @@ async function bootstrap() {
   const syncTourUI = () => {
     const item = CREATIVE_TOUR_ORDER[tourIdx] || CREATIVE_TOUR_ORDER[0];
     if (tourPlayBtn) {
-      tourPlayBtn.innerHTML = tourOpen ? STOP_ICON_SVG : PLAY_ICON_SVG;
+      tourPlayBtn.innerHTML = `${tourOpen ? STOP_ICON_SVG : PLAY_ICON_SVG}<span class="corner-pill-label">Explore</span>`;
       tourPlayBtn.classList.toggle('is-playing', tourOpen);
-      tourPlayBtn.setAttribute('aria-label', tourOpen ? 'Close Guided Navigator' : 'Open Guided Navigator');
-      tourPlayBtn.setAttribute('title', tourOpen ? 'Close Guided Navigator' : 'Open Guided Navigator');
+      tourPlayBtn.setAttribute('aria-label', tourOpen ? 'Close Guided Navigator' : 'Explore Creative Studio');
+      tourPlayBtn.setAttribute('title', tourOpen ? 'Close Guided Navigator' : 'Explore Creative Studio');
     }
     if (tourCounterEl) {
       tourCounterEl.textContent = `${String(tourIdx + 1).padStart(2, '0')}/${String(CREATIVE_TOUR_ORDER.length).padStart(2, '0')}`;
@@ -1274,6 +1286,7 @@ async function bootstrap() {
 
   const runArtFluidMorph = () => {
     if (isArtLandingMorphing) return;
+    studio?.ensureAudioPlaying?.();
     if (isMobilePortrait() || !window.gsap || !landingEl) {
       inStudio = true;
       landingEl?.classList.add('is-hidden');
@@ -1290,6 +1303,7 @@ async function bootstrap() {
     const canvas = document.getElementById('art-fluid-canvas');
     const morphBtn = document.getElementById('art-morph-btn');
     const morphSvg = morphBtn?.querySelector('svg');
+    const morphLabel = morphBtn?.querySelector('.landing-morph-label');
     const rip1 = morphBtn?.querySelector('.landing-morph-ripple');
     const rip2 = morphBtn?.querySelector('.landing-morph-ripple--2');
 
@@ -1408,24 +1422,27 @@ async function bootstrap() {
       .to(fluid, { progress: 1, duration: 1.15, ease: 'power2.inOut' }, 2.90)
       .to(morphBtn, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 3.84)
       .to(fluid, { alpha: 0, duration: 0.24, ease: 'power2.out' }, 3.92)
-      // 5. Pop Play icon inside centered droplet button + twin watercolor ripple rings
-      .to(morphSvg, { opacity: 1, scale: 1, duration: 0.36, ease: 'back.out(2.4)' }, 4.02)
+      // 5. Pop Play icon inside centered droplet button + twin watercolor ripple rings, then expand into "Explore" pill!
+      .to(morphSvg, { opacity: 1, scale: 1, duration: 0.34, ease: 'back.out(2.4)' }, 4.02)
       .fromTo(rip1, { opacity: 0.85, scale: 0.72 }, { opacity: 0, scale: 2.35, duration: 0.68, ease: 'power2.out' }, 4.06)
       .fromTo(rip2, { opacity: 0.65, scale: 0.72 }, { opacity: 0, scale: 2.85, duration: 0.82, ease: 'power2.out' }, 4.18)
+      .to(morphBtn, { paddingLeft: 14, paddingRight: 18, duration: 0.34, ease: 'power3.out' }, 4.28)
+      .to(morphLabel, { maxWidth: 96, opacity: 1, marginLeft: 8, duration: 0.34, ease: 'power3.out' }, 4.28)
       // 6. Glide smoothly into its corner slot!
       .to(morphBtn, {
         x: targetDx,
         y: targetDy,
         duration: 0.74,
         ease: 'power3.inOut'
-      }, 4.52)
-      .to(morphBtn, { opacity: 0, duration: 0.14, ease: 'power1.out' }, 5.20);
+      }, 4.64)
+      .to(morphBtn, { opacity: 0, duration: 0.14, ease: 'power1.out' }, 5.32);
   };
 
   yesBtn?.addEventListener('click', runArtFluidMorph);
   summaryBtn?.addEventListener('click', () => { summaryOverlay?.classList.add('is-open'); summaryOverlay?.setAttribute('aria-hidden', 'false'); studio?.pause(); });
   summaryBackBtn?.addEventListener('click', () => { summaryOverlay?.classList.remove('is-open'); summaryOverlay?.setAttribute('aria-hidden', 'true'); if (inStudio && !isMobilePortrait()) studio?.resume(); });
   summaryEnterBtn?.addEventListener('click', () => {
+    studio?.ensureAudioPlaying?.();
     summaryOverlay?.classList.remove('is-open');
     summaryOverlay?.setAttribute('aria-hidden', 'true');
     const wasInStudio = inStudio;

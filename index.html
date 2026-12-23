@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/creative.css?v=24" />
+  <link rel="stylesheet" href="css/creative.css?v=25" />
 
   <!-- Pinned Supabase, GSAP & Three.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
@@ -46,7 +46,8 @@
     <div class="landing-morph-btn" id="art-morph-btn" aria-hidden="true">
       <span class="landing-morph-ripple"></span>
       <span class="landing-morph-ripple landing-morph-ripple--2"></span>
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>
+      <span class="landing-morph-label">Explore</span>
     </div>
     <p class="landing-quote" id="art-landing-quote" aria-hidden="true">Where tactile craft meets living color.</p>
     <div class="landing-torn-top" id="art-landing-torn" aria-hidden="true"></div>
@@ -166,10 +167,11 @@
     </div>
   </nav>
 
-  <!-- Right-Corner Icon-Only Controls: Play/Stop Tour + Summary (Strictly 1 SVG Icon Per State!) -->
+  <!-- Right-Corner Controls: High-Contrast Colored Pill Explore Button + Summary -->
   <div class="corner-fab-bar" id="creative-corner-fab" aria-label="Studio Quick Actions">
-    <button type="button" class="corner-icon-btn" id="creative-tour-play-btn" aria-label="Play Guided Tour" title="Play Guided Tour">
-      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>
+    <button type="button" class="corner-icon-btn corner-pill-btn" id="creative-tour-play-btn" aria-label="Explore Creative Studio" title="Explore Creative Studio">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>
+      <span class="corner-pill-label">Explore</span>
     </button>
     <button type="button" class="corner-icon-btn" id="creative-corner-summary-btn" aria-label="Open Summary" title="Open Summary">
       <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -258,6 +260,6 @@
   </section>
 
   <!-- Bootstrap -->
-  <script type="module" src="js/creative-main.js?v=28"></script>
+  <script type="module" src="js/creative-main.js?v=29"></script>
 </body>
 </html>

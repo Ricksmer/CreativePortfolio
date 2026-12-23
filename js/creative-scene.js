@@ -66,8 +66,8 @@ export const CREATIVE_ROOMS = [
     label: 'Brand Systems',
     objectName: 'Pantone Swatch Deck',
     accent: '#1f8a5b',
-    // 50/50 split -> shift +X so Pantone fan at (-0.76, -0.22) sits centered in LEFT 50%!
-    cameraPos: [-0.46, 1.48, 0.60],
+    // 50/50 split -> shift +X so 8-blade Brand Fan at (-0.76, -0.22) sits centered in LEFT 50%!
+    cameraPos: [-0.46, 1.44, 0.56],
     cameraTarget: [-0.48, 0.78, -0.22],
     pinOffset: [-0.76, 0.96, -0.22]
   },
@@ -116,9 +116,9 @@ export const CREATIVE_ROOMS = [
     label: 'Dev Projects',
     objectName: 'Hologram Wristwatch',
     accent: '#6366f1',
-    // Bottom-only HUD -> watch at (1.32, -0.44) with slightly larger holographic projection directly above watch face!
-    cameraPos: [1.32, 1.56, 1.32],
-    cameraTarget: [1.32, 1.22, -0.44],
+    // Bottom-only HUD -> watch dead-centered with enlarged hologram matching Dev Pen scale!
+    cameraPos: [1.32, 1.50, 1.62],
+    cameraTarget: [1.32, 1.38, -0.44],
     pinOffset: [1.32, 0.98, -0.44]
   }
 ];
@@ -373,122 +373,268 @@ function createWovenFabricTexture(THREE, maxAniso, baseHex, weaveDark, weaveLigh
   return { map, bumpMap };
 }
 
-// Cohesive Editorial Top Cover Sheet for Corkboard Series Stacks (Displayed when outside Pubmats!)
-function drawCorkSeriesCover(ctx, w, h, series, idx) {
-  const pal = Array.isArray(series?.palette) && series.palette.length ? series.palette : ['#2563eb', '#d9532f', '#1f8a5b', '#e5a928'];
-  const count = Array.isArray(series?.works) ? series.works.length : 1;
+function hexLuminance(hex = '#2563eb') {
+  const clean = String(hex).replace('#', '').trim();
+  const full = clean.length === 3 ? clean.split('').map((c) => c + c).join('') : clean;
+  if (full.length !== 6) return 0.35;
+  const r = parseInt(full.slice(0, 2), 16) / 255;
+  const g = parseInt(full.slice(2, 4), 16) / 255;
+  const b = parseInt(full.slice(4, 6), 16) / 255;
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
 
-  // Warm tactile cotton cover card
-  ctx.fillStyle = '#fbf7ef';
+// Vibrant Colorful Editorial Top Cover Sheet for Corkboard Series Stacks (ONLY Big Bold Title + Subtitle!)
+function drawCorkSeriesCover(ctx, w, h, series, idx) {
+  const fallbackColors = ['#2563eb', '#d97706', '#0f5c49', '#059669'];
+  const pal = Array.isArray(series?.palette) && series.palette.length ? series.palette : [fallbackColors[idx % 4], '#e5a928'];
+  const baseColor = pal[0] || fallbackColors[idx % 4];
+  const accentColor = pal[1] || '#f59e0b';
+  const accentThird = pal[2] || '#ffffff';
+  const isLightBg = hexLuminance(baseColor) > 0.58;
+  const primaryInk = isLightBg ? '#111318' : '#ffffff';
+  const subInk = isLightBg ? 'rgba(17, 19, 24, 0.78)' : 'rgba(255, 255, 255, 0.86)';
+
+  // Rich colorful themed card background with soft studio lighting gradient
+  const grad = ctx.createLinearGradient(0, 0, w, h);
+  grad.addColorStop(0, baseColor);
+  grad.addColorStop(1, baseColor);
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, w, h);
 
-  // Fine paper fibers
-  for (let i = 0; i < 650; i++) {
-    ctx.fillStyle = i % 2 === 0 ? 'rgba(92,78,60,0.035)' : 'rgba(255,255,255,0.22)';
+  // Subtle tonal depth vignette & warm paper grain
+  const shade = ctx.createLinearGradient(0, 0, 0, h);
+  shade.addColorStop(0, 'rgba(255, 255, 255, 0.14)');
+  shade.addColorStop(0.55, 'rgba(0, 0, 0, 0.02)');
+  shade.addColorStop(1, 'rgba(0, 0, 0, 0.22)');
+  ctx.fillStyle = shade;
+  ctx.fillRect(0, 0, w, h);
+
+  for (let i = 0; i < 420; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(255,255,255,0.055)' : 'rgba(0,0,0,0.045)';
     ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
   }
 
-  // Outer editorial hairline frame
-  ctx.strokeStyle = 'rgba(20, 22, 28, 0.16)';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(22, 22, w - 44, h - 44);
-
-  // Top color series ribbon
-  const swW = (w - 48) / Math.min(pal.length, 4);
-  pal.slice(0, 4).forEach((hex, ci) => {
-    ctx.fillStyle = hex;
-    ctx.fillRect(24 + ci * swW, 24, swW + 0.5, 16);
-  });
-
-  // Series code + work count pill
-  ctx.fillStyle = '#6c7280';
-  ctx.font = '700 18px "Space Mono", monospace';
-  ctx.fillText(series?.seriesCode || `SERIES 0${idx + 1}`, 40, 82);
-
-  ctx.fillStyle = pal[0] || '#2563eb';
-  ctx.font = '700 16px "Space Mono", monospace';
-  ctx.fillText(`${count} ${count === 1 ? 'PIECE' : 'PIECES'} · STACK`, 40, 110);
-
-  // Subtle geometric editorial emblem
+  // Crisp graphic color block accent in bottom-right corner
   ctx.save();
-  ctx.globalAlpha = 0.12;
-  ctx.fillStyle = pal[0];
+  ctx.globalAlpha = 0.24;
+  ctx.fillStyle = accentColor;
   ctx.beginPath();
-  ctx.arc(w - 92, h * 0.42, 62, 0, Math.PI * 2);
+  ctx.arc(w - 58, h - 54, 108, 0, Math.PI * 2);
   ctx.fill();
-  ctx.fillStyle = pal[1] || pal[0];
-  ctx.fillRect(w - 134, h * 0.44, 84, 52);
+  ctx.fillStyle = accentThird;
+  ctx.fillRect(28, 28, w - 56, 12);
   ctx.restore();
 
-  // Large bold series title (auto-wrapped cleanly!)
-  ctx.fillStyle = '#14161c';
-  ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
-  const words = String(series?.title || 'Campaign Series').split(/\s+/);
+  // Subtle editorial border
+  ctx.strokeStyle = isLightBg ? 'rgba(17, 19, 24, 0.22)' : 'rgba(255, 255, 255, 0.28)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(20, 20, w - 40, h - 40);
+
+  // BIG BOLD SERIES TITLE (Cleanly auto-wrapped, high legibility!)
+  const rawTitle = String(series?.title || 'Campaign Series')
+    .replace(/\s*Series\s*$/i, '')
+    .trim();
+  ctx.fillStyle = primaryInk;
+  ctx.font = '800 48px "Plus Jakarta Sans", sans-serif';
+  const words = rawTitle.split(/\s+/);
+  const titleLines = [];
   let line = '';
-  let y = Math.round(h * 0.42);
-  const maxW = w - 82;
+  const maxW = w - 84;
   for (let i = 0; i < words.length; i++) {
     const test = line ? `${line} ${words[i]}` : words[i];
     if (ctx.measureText(test).width > maxW && line) {
-      ctx.fillText(line, 40, y);
+      titleLines.push(line);
       line = words[i];
-      y += 42;
     } else {
       line = test;
     }
   }
-  if (line) ctx.fillText(line, 40, y);
+  if (line) titleLines.push(line);
 
-  // Client / Organization caption
-  ctx.fillStyle = '#4a505e';
-  ctx.font = '600 17px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(String(series?.client || 'Ricksmer Studio').slice(0, 34), 40, h - 88);
+  const lineH = 56;
+  const startY = Math.round(h * 0.44 - ((titleLines.length - 1) * lineH) * 0.42);
+  titleLines.slice(0, 4).forEach((ln, li) => {
+    ctx.fillText(ln, 42, startY + li * lineH);
+  });
 
-  // Bottom index bar
-  ctx.strokeStyle = 'rgba(20, 22, 28, 0.14)';
-  ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.moveTo(40, h - 62); ctx.lineTo(w - 40, h - 62); ctx.stroke();
+  // Crisp divider line between Title and Subtitle
+  const divY = startY + Math.min(titleLines.length, 4) * lineH + 14;
+  ctx.fillStyle = accentColor;
+  ctx.fillRect(42, divY, 72, 6);
 
-  ctx.fillStyle = '#7c8291';
-  ctx.font = '700 14px "Space Mono", monospace';
-  ctx.fillText(`ARCHIVE FOLDER · ${series?.year || '2026'}`, 40, h - 38);
+  // Clean Bold SUBTITLE ONLY (no extra clutter!)
+  const subtitle = String(series?.subtitle || series?.client || 'Visual Series').trim();
+  ctx.fillStyle = subInk;
+  ctx.font = '700 24px "Plus Jakarta Sans", sans-serif';
+  const subWords = subtitle.split(/\s+/);
+  let subLine = '';
+  let subY = divY + 42;
+  for (let i = 0; i < subWords.length; i++) {
+    const test = subLine ? `${subLine} ${subWords[i]}` : subWords[i];
+    if (ctx.measureText(test).width > maxW && subLine) {
+      ctx.fillText(subLine, 42, subY);
+      subLine = subWords[i];
+      subY += 30;
+    } else {
+      subLine = test;
+    }
+  }
+  if (subLine) ctx.fillText(subLine, 42, subY);
 }
 
-// Brand Spec Strip Texture (Color Block + Hex + Typography Aa Specimen + Logo Mark!)
-function drawBrandStripCanvas(ctx, w, h, hex, brand, bladeIdx) {
-  ctx.fillStyle = '#faf6ef';
-  ctx.fillRect(0, 0, w, h);
+// 8 Distinct Brand Systems Swatch Fan Strips (NO Repeating Fonts!)
+// idx 7 (TOP): Brand Logo | idx 6: 2 Fonts Used | idx 5: Logo Pattern | idx 4: Moodboard Photo | idx 3..0: Color Palette
+function drawBrandStripCanvas(ctx, w, h, hex, brand, bladeIdx, onReady) {
+  const pal = Array.isArray(brand?.palette) && brand.palette.length
+    ? brand.palette
+    : ['#2563eb', '#d9532f', '#1f8a5b', '#e5a928'];
+  const c0 = pal[0] || '#2563eb';
+  const c1 = pal[1] || c0;
+  const mark = String(brand?.logoMark || String(brand?.title || 'RC').slice(0, 3).toUpperCase()).trim();
 
-  // Left solid Pantone color swatch block (52% of strip)
-  ctx.fillStyle = hex || '#2563eb';
-  ctx.fillRect(0, 0, Math.round(w * 0.52), h);
+  ctx.clearRect(0, 0, w, h);
 
-  // Subtle hex label inside color edge
-  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-  ctx.font = '700 20px "Space Mono", monospace';
-  ctx.fillText(String(hex || '#2563EB').toUpperCase(), 18, h - 18);
+  // STRIP 1 (TOP, idx === 7): BRAND LOGO STRIP
+  if (bladeIdx === 7) {
+    ctx.fillStyle = '#fbf8f2';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = c0;
+    ctx.fillRect(0, 0, 14, h);
 
-  // Right editorial brand spec area: Typography Aa + Font Name + Logo Mark Badge!
-  const rx = Math.round(w * 0.55);
-  const fonts = brand?.fonts || { display: 'Plus Jakarta Sans', body: 'Inter', specimen: 'Aa' };
-  const mark = brand?.logoMark || String(brand?.title || 'RC').slice(0, 3).toUpperCase();
+    // Draw actual brand logo image cleanly on the right/center area (or bold typographic emblem)
+    const hasLogo = brand?.coverImage
+      ? drawContainImage(ctx, brand.coverImage, 26, 10, w * 0.44, h - 20, onReady)
+      : false;
+    if (!hasLogo) {
+      ctx.fillStyle = c0;
+      ctx.fillRect(28, 16, 128, h - 32);
+      ctx.fillStyle = hexLuminance(c0) > 0.58 ? '#111318' : '#ffffff';
+      ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(mark.slice(0, 6), 92, h / 2 + 1);
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+    }
+    ctx.fillStyle = '#6c7280';
+    ctx.font = '700 12px "Space Mono", monospace';
+    ctx.fillText('01 · BRAND LOGO', Math.round(w * 0.51), 32);
+    ctx.fillStyle = '#14161c';
+    ctx.font = '800 22px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(String(brand?.title || 'Brand Identity').split('·')[0].trim().slice(0, 16), Math.round(w * 0.51), 62);
+    ctx.fillStyle = c0;
+    ctx.font = '700 13px "Space Mono", monospace';
+    ctx.fillText(mark.slice(0, 12), Math.round(w * 0.51), 86);
+  }
+  // STRIP 2 (idx === 6): 2 FONTS USED (Display + Body — Shown Once, Never Repeated!)
+  else if (bladeIdx === 6) {
+    ctx.fillStyle = '#f8f4ec';
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = c1;
+    ctx.fillRect(0, 0, 12, h);
 
-  ctx.fillStyle = '#14161c';
-  ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
-  ctx.fillText(bladeIdx % 2 === 0 ? 'Aa' : mark, rx, 44);
+    const fDisp = String(brand?.fonts?.display || 'Instrument Serif').slice(0, 18);
+    const fBody = String(brand?.fonts?.body || 'Plus Jakarta Sans').slice(0, 18);
 
-  ctx.fillStyle = '#4a505e';
-  ctx.font = '700 15px "Space Mono", monospace';
-  const subLabel = bladeIdx % 2 === 0
-    ? String(fonts.display || 'Display').slice(0, 14)
-    : String(fonts.body || 'Body').slice(0, 14);
-  ctx.fillText(subLabel, rx, 70);
+    // Left Half: Font 1 (Display)
+    ctx.fillStyle = '#14161c';
+    ctx.font = '800 34px "Instrument Serif", Georgia, serif';
+    ctx.fillText('Aa', 24, 52);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.fillText('DISPLAY', 76, 30);
+    ctx.fillStyle = '#14161c';
+    ctx.font = '700 15px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(fDisp.slice(0, 13), 76, 52);
 
-  // Crisp accent dot + brand index mark on far right
-  ctx.fillStyle = hex || '#2563eb';
-  ctx.fillRect(w - 28, 16, 12, h - 32);
+    // Center Divider
+    ctx.fillStyle = 'rgba(20, 22, 28, 0.16)';
+    ctx.fillRect(Math.round(w * 0.52), 16, 2, h - 32);
 
-  ctx.strokeStyle = 'rgba(20, 22, 28, 0.14)';
+    // Right Half: Font 2 (Body)
+    const rx = Math.round(w * 0.56);
+    ctx.fillStyle = c0;
+    ctx.font = '700 30px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText('Aa', rx, 52);
+    ctx.fillStyle = '#64748b';
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.fillText('BODY', rx + 46, 30);
+    ctx.fillStyle = '#14161c';
+    ctx.font = '600 14px "Plus Jakarta Sans", sans-serif';
+    ctx.fillText(fBody.slice(0, 12), rx + 46, 52);
+
+    ctx.fillStyle = '#6c7280';
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.fillText('02 · TYPOGRAPHY PAIR (DISPLAY + BODY)', 24, 88);
+  }
+  // STRIP 3 (idx === 5): REPEATED LOGO MARK PATTERN STRIP
+  else if (bladeIdx === 5) {
+    ctx.fillStyle = c0;
+    ctx.fillRect(0, 0, w, h);
+    const ink = hexLuminance(c0) > 0.58 ? '#111318' : '#ffffff';
+    ctx.save();
+    ctx.translate(w * 0.5, h * 0.5);
+    ctx.rotate(-0.22);
+    ctx.fillStyle = ink;
+    ctx.font = '800 22px "Space Mono", monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    const token = mark.slice(0, 5) || 'RC';
+    for (let row = -3; row <= 3; row++) {
+      for (let col = -4; col <= 4; col++) {
+        ctx.globalAlpha = (row + col) % 2 === 0 ? 0.36 : 0.16;
+        ctx.fillText(token, col * 74 + (row % 2) * 34, row * 34);
+      }
+    }
+    ctx.restore();
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'alphabetic';
+    // Crisp small badge so user immediately recognizes the pattern strip
+    ctx.fillStyle = 'rgba(17, 19, 24, 0.72)';
+    ctx.fillRect(w - 122, h - 30, 112, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.fillText('03 · PATTERN', w - 112, h - 15);
+  }
+  // STRIP 4 (idx === 4): RELATED MOODBOARD PHOTO STRIP (Real Image, NOT Plain Color!)
+  else if (bladeIdx === 4) {
+    ctx.fillStyle = '#1b1f27';
+    ctx.fillRect(0, 0, w, h);
+    const moodUrl = brand?.moodImage || brand?.coverImage || '';
+    const drewMood = moodUrl ? drawCoverImage(ctx, moodUrl, 0, 0, w, h, onReady) : false;
+    if (!drewMood) {
+      // Soft atmospheric photographic gradient fallback while loading
+      const mg = ctx.createLinearGradient(0, 0, w, h);
+      mg.addColorStop(0, c0);
+      mg.addColorStop(0.55, c1);
+      mg.addColorStop(1, '#14161c');
+      ctx.fillStyle = mg;
+      ctx.fillRect(0, 0, w, h);
+    }
+    ctx.fillStyle = 'rgba(12, 14, 20, 0.72)';
+    ctx.fillRect(w - 134, h - 30, 124, 22);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.fillText('04 · MOODBOARD', w - 124, h - 15);
+  }
+  // STRIPS 5–8 (idx === 3, 2, 1, 0): PURE COLOR PALETTE SWATCH STRIPS
+  else {
+    const colorSlot = 3 - bladeIdx;
+    const swatchHex = pal[colorSlot % pal.length] || hex || '#2563eb';
+    const isLight = hexLuminance(swatchHex) > 0.62;
+    ctx.fillStyle = swatchHex;
+    ctx.fillRect(0, 0, w, h);
+
+    // Subtle matte finish sheen + clean color tag on the right edge (visible when fanned!)
+    ctx.fillStyle = isLight ? 'rgba(17, 19, 24, 0.86)' : 'rgba(255, 255, 255, 0.94)';
+    ctx.font = '800 22px "Space Mono", monospace';
+    ctx.fillText(String(swatchHex).toUpperCase(), w - 132, h * 0.56);
+    ctx.fillStyle = isLight ? 'rgba(17, 19, 24, 0.56)' : 'rgba(255, 255, 255, 0.68)';
+    ctx.font = '700 11px "Space Mono", monospace';
+    ctx.fillText(`COLOR 0${colorSlot + 1}`, w - 132, h * 0.56 + 22);
+  }
+
+  ctx.strokeStyle = 'rgba(20, 22, 28, 0.16)';
   ctx.lineWidth = 2;
   ctx.strokeRect(1, 1, w - 2, h - 2);
 }
@@ -1417,32 +1563,37 @@ export function initCreativeScene({
 
     const armBridge = new THREE.Group();
     rigRoot.add(armBridge);
-    const sleeveGeo = new THREE.CylinderGeometry(0.040 * S, 0.052 * S, 1.0, 18);
+    // Unified single-axis forearm + cuff + wrist so hand & sleeve NEVER kink, detach, or overlap!
+    const sleeveGeo = new THREE.CylinderGeometry(0.039 * S, 0.052 * S, 1.0, 18);
     sleeveGeo.rotateX(Math.PI / 2);
     sleeveGeo.translate(0, 0, 0.5);
     const sleeveMesh = new THREE.Mesh(sleeveGeo, matSleeve);
-    sleeveMesh.position.z = 0.072 * S;
+    sleeveMesh.position.z = 0.068 * S;
     armBridge.add(sleeveMesh);
-    const cuffGeo = new THREE.CylinderGeometry(0.036 * S, 0.041 * S, 0.036 * S, 18);
+    const cuffGeo = new THREE.CylinderGeometry(0.035 * S, 0.040 * S, 0.034 * S, 18);
     cuffGeo.rotateX(Math.PI / 2);
     const cuffMesh = new THREE.Mesh(cuffGeo, matCuff);
     cuffMesh.position.z = 0.056 * S;
     armBridge.add(cuffMesh);
+    const wristGeo = new THREE.CylinderGeometry(0.027 * S, 0.033 * S, 0.052 * S, 16);
+    wristGeo.rotateX(Math.PI / 2);
+    const wrist = new THREE.Mesh(wristGeo, matSkin);
+    wrist.position.z = 0.026 * S;
+    armBridge.add(wrist);
+    const wristBall = new THREE.Mesh(new THREE.SphereGeometry(0.028 * S, 14, 12), matSkin);
+    wristBall.scale.set(1.06, 0.72, 1.0);
+    armBridge.add(wristBall);
 
     const handGroup = new THREE.Group();
     rigRoot.add(handGroup);
-    const wristGeo = new THREE.CylinderGeometry(0.028 * S, 0.033 * S, 0.044 * S, 16);
-    wristGeo.rotateX(Math.PI / 2);
-    const wrist = new THREE.Mesh(wristGeo, matSkin);
-    wrist.position.z = 0.034 * S; handGroup.add(wrist);
 
     const handPivot = new THREE.Group();
     handGroup.add(handPivot);
     const palm = new THREE.Mesh(new THREE.BoxGeometry(0.072 * S, 0.022 * S, 0.076 * S), matSkin);
-    palm.position.set(0, 0, -0.012 * S); handPivot.add(palm);
+    palm.position.set(0, 0, -0.026 * S); handPivot.add(palm);
     const palmBack = new THREE.Mesh(new THREE.SphereGeometry(0.036 * S, 14, 10), matSkin);
     palmBack.scale.set(1.04, 0.34, 1.06);
-    palmBack.position.set(0, 0.004 * S, -0.010 * S); handPivot.add(palmBack);
+    palmBack.position.set(0, 0.004 * S, -0.024 * S); handPivot.add(palmBack);
 
     const fingerSpecs = [
       { x: -0.026 * S, len: 0.056 * S, r: 0.0082 * S },
@@ -1452,7 +1603,7 @@ export function initCreativeScene({
     ];
     const fingerPivots = fingerSpecs.map((f) => {
       const base = new THREE.Group();
-      base.position.set(f.x, 0, -0.048 * S); handPivot.add(base);
+      base.position.set(f.x, 0, -0.062 * S); handPivot.add(base);
       const seg1 = new THREE.Mesh(new THREE.CylinderGeometry(f.r * 0.88, f.r, f.len * 0.56, 10), matSkin);
       seg1.rotation.x = Math.PI / 2; seg1.position.z = -f.len * 0.28; base.add(seg1);
       const tipPivot = new THREE.Group(); tipPivot.position.z = -f.len * 0.55; base.add(tipPivot);
@@ -1462,7 +1613,7 @@ export function initCreativeScene({
     });
 
     const thumbBase = new THREE.Group();
-    thumbBase.position.set(-0.040 * S, -0.004 * S, -0.01 * S);
+    thumbBase.position.set(-0.040 * S, -0.004 * S, -0.024 * S);
     thumbBase.rotation.set(0.18, 0.52, -0.15);
     handPivot.add(thumbBase);
     const thumbMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.0076 * S, 0.0094 * S, 0.050 * S, 10), matSkin);
@@ -1510,15 +1661,17 @@ export function initCreativeScene({
 
     const placeHand = (localPos, rx, ry, rz, curl) => {
       const clampedZ = Math.min(-0.34 * S, localPos.z);
-      handGroup.position.set(localPos.x, localPos.y, clampedZ);
-      handPivot.rotation.set(rx, ry, rz);
-      setCurl(curl);
       armBridge.position.set(localPos.x, localPos.y, clampedZ);
       tmpDir.copy(shoulderLocal).sub(armBridge.position);
       const len = Math.max(0.28 * S, tmpDir.length());
       tmpDir.normalize();
       armBridge.quaternion.setFromUnitVectors(zAxis, tmpDir);
       sleeveMesh.scale.set(1, 1, len);
+      // Align hand seamlessly along the exact forearm axis so wrist & sleeve stay anatomically continuous!
+      handGroup.position.set(localPos.x, localPos.y, clampedZ);
+      handGroup.quaternion.copy(armBridge.quaternion);
+      handPivot.rotation.set(rx * 0.45, ry * 0.35, rz * 0.55);
+      setCurl(curl);
     };
 
     const placeHandWithHandle = (idleLocalPos, handleObj, gripWeight, rx, ry, rz, curl) => {
@@ -1848,6 +2001,10 @@ export function initCreativeScene({
     } else {
       artSpeakerSwitchPivot.rotation.z = on ? -0.44 : 0.44;
     }
+  };
+  const ensureAudioPlaying = () => {
+    if (!creativeAudio || creativeAudio.isPlaying()) return;
+    toggleSpeakerMusic();
   };
 
   // Sculptural potted studio plant on shelf
@@ -2202,7 +2359,7 @@ export function initCreativeScene({
 
     const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 12), idx % 2 === 0 ? matBrass : matSteel);
     pinHead.position.set(slot.w * 0.34, slot.h * 0.40, 0.016); pinHead.userData.skipOutline = true; pHolder.add(pinHead);
-    if (series?.id) corkPosters.set(series.id, { group: pHolder, baseZ: 0.024, drawCover, drawWork, showingWork: false });
+    if (series?.id) corkPosters.set(series.id, { group: pHolder, baseZ: 0.024, slotX: slot.x, slotY: slot.y, drawCover, drawWork, showingWork: false });
   });
 
   const resetCorkSeriesCovers = () => {
@@ -2420,16 +2577,49 @@ export function initCreativeScene({
   );
   easelBackBoard.position.set(0, 0.39, 0.008); easelBackBoard.rotation.x = -0.18; easelBackBoard.castShadow = true; easelGroup.add(easelBackBoard);
 
-  // Subtle multi-sheet stack edges + Upper-Right Metallic Ring Binder holding the poster series together!
+  // Reusable Precision Corner Book-Ring (Flush Punched Hole + Thin Metallic Eyelet + Clean Perpendicular Steel Ring + Clasp!)
+  const matHoleDark = new THREE.MeshBasicMaterial({ color: 0x181512 });
+  const matRingSteel = new THREE.MeshStandardMaterial({ color: 0xd4dbe4, roughness: 0.24, metalness: 0.88 });
+  const matRingEyelet = new THREE.MeshStandardMaterial({ color: 0xc59a45, roughness: 0.32, metalness: 0.82 });
+  const createCornerBinderRing = (holeX, holeY, frontZ, ringRadius = 0.025, centerZ = frontZ - 0.006) => {
+    const g = new THREE.Group();
+    // 1. Dark punched hole flush on front sheet
+    const hole = new THREE.Mesh(new THREE.CircleGeometry(0.0072, 20), matHoleDark);
+    hole.position.set(holeX, holeY, frontZ + 0.0007);
+    hole.userData.skipOutline = true;
+    g.add(hole);
+    // 2. Ultra-thin flush metallic eyelet surrounding the hole
+    const eyelet = new THREE.Mesh(new THREE.RingGeometry(0.0068, 0.0108, 24), matRingEyelet);
+    eyelet.position.set(holeX, holeY, frontZ + 0.0010);
+    eyelet.userData.skipOutline = true;
+    g.add(eyelet);
+    // 3. Sleek brushed-steel book-ring whose inner arc threads dead-center through (holeX, holeY) & outer arc loops cleanly outside the corner!
+    const ringPivot = new THREE.Group();
+    const diag = ringRadius * Math.SQRT1_2;
+    ringPivot.position.set(holeX + diag, holeY + diag, centerZ);
+    ringPivot.rotation.order = 'ZYX';
+    ringPivot.rotation.z = Math.PI * 0.25;
+    ringPivot.rotation.x = Math.PI * 0.5;
+    const ringMesh = new THREE.Mesh(new THREE.TorusGeometry(ringRadius, 0.0025, 12, 36), matRingSteel);
+    ringMesh.userData.skipOutline = true;
+    ringPivot.add(ringMesh);
+    // Tiny metallic clasp barrel on the outer arc of the book-ring
+    const clasp = new THREE.Mesh(new THREE.CylinderGeometry(0.0036, 0.0036, 0.0085, 10), matRingSteel);
+    clasp.position.set(ringRadius, 0, 0);
+    clasp.userData.skipOutline = true;
+    ringPivot.add(clasp);
+    g.add(ringPivot);
+    return g;
+  };
+
+  // Subtle multi-sheet stack edges + Precision Upper-Right Book-Ring on Easel Board!
   const easelUnderSheet = new THREE.Mesh(new THREE.BoxGeometry(0.424, 0.522, 0.008), matStackPaper);
   easelUnderSheet.position.set(0.004, 0.386, -0.002); easelUnderSheet.rotation.x = -0.18; easelUnderSheet.userData.skipOutline = true; easelGroup.add(easelUnderSheet);
-  const easelGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0035, 10, 20), matBrass);
-  easelGrommet.position.set(0.175, 0.606, -0.022); easelGrommet.rotation.x = -0.18; easelGrommet.userData.skipOutline = true; easelGroup.add(easelGrommet);
-  const easelBinderRing = new THREE.Mesh(new THREE.TorusGeometry(0.030, 0.0055, 12, 26), matSteel);
-  easelBinderRing.position.set(0.192, 0.622, -0.020);
-  easelBinderRing.rotation.set(0.35, 0.68, -0.25);
-  easelBinderRing.userData.skipOutline = true;
-  easelGroup.add(easelBinderRing);
+  const easelRingMount = new THREE.Group();
+  easelRingMount.position.set(0, 0.39, 0.008);
+  easelRingMount.rotation.x = -0.18;
+  easelRingMount.add(createCornerBinderRing(0.184, 0.234, 0.0085, 0.025, 0.0));
+  easelGroup.add(easelRingMount);
 
   // Hinged top-mounted flipping canvas leaf (curls up & over the easel top bar!)
   const canvasFlipPivot = new THREE.Group();
@@ -2516,18 +2706,9 @@ export function initCreativeScene({
     { x: -0.006, y: 0.003, rot: -0.01 }
   ];
 
-  // Upper-Right Metallic Ring Binder clipped through the tilted Artifact Card Series stack!
-  const cardRingGroup = new THREE.Group();
-  cardRingGroup.position.set(0.195, 0.132, 0.032);
+  // Precision Upper-Right Metallic Book-Ring clipped cleanly through the tilted Artifact Card Series stack!
+  const cardRingGroup = createCornerBinderRing(0.204, 0.134, 0.048, 0.028, 0.022);
   artLeanPivot.add(cardRingGroup);
-  const cardBinderRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.006, 12, 28), matSteel);
-  cardBinderRing.rotation.set(0.28, 0.88, -0.18);
-  cardBinderRing.userData.skipOutline = true;
-  cardRingGroup.add(cardBinderRing);
-  const cardGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.003, 8, 18), matBrass);
-  cardGrommet.position.set(-0.012, -0.012, 0.022);
-  cardGrommet.userData.skipOutline = true;
-  cardRingGroup.add(cardGrommet);
 
   const artCardSlots = Array.from({ length: 4 }, (_, idx) => {
     const item = artList[idx] || artList[0];
@@ -2735,22 +2916,28 @@ export function initCreativeScene({
   const defaultSwatches = ['#2563eb', '#3b82f6', '#1f8a5b', '#10b981', '#e5a928', '#d9532f', '#be4b6d', '#2b3038'];
   const fanBlades = defaultSwatches.map((hex, idx) => {
     const bp = new THREE.Group(); bp.position.set(-0.13, idx * 0.0044, 0); fanGroup.add(bp);
-    const c = document.createElement('canvas'); c.width = 384; c.height = 104;
+    const c = document.createElement('canvas'); c.width = 448; c.height = 112;
     const ctx = c.getContext('2d');
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
-    drawBrandStripCanvas(ctx, 384, 104, (defaultBrand.palette || defaultSwatches)[idx % (defaultBrand.palette?.length || 8)], defaultBrand, idx);
-    tex.needsUpdate = true;
     const sideMat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55 });
     const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.48 });
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.0038, 0.082), [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
-    blade.position.set(0.14, 0, 0); blade.castShadow = true; bp.add(blade);
-    return { pivot: bp, sideMat, ctx, tex, idx };
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.0038, 0.086), [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+    blade.position.set(0.15, 0, 0); blade.castShadow = true; bp.add(blade);
+    const repaint = (bObj, palList) => {
+      const hVal = palList[Math.max(0, 3 - idx) % palList.length] || hex;
+      sideMat.color.set(idx >= 4 ? (palList[0] || hex) : hVal);
+      drawBrandStripCanvas(ctx, 448, 112, hVal, bObj, idx, () => repaint(bObj, palList));
+      tex.needsUpdate = true;
+    };
+    repaint(defaultBrand, defaultBrand.palette || defaultSwatches);
+    return { pivot: bp, sideMat, ctx, tex, idx, repaint };
   });
   const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.046, 16), matBrass);
   rivet.position.set(-0.13, 0.018, 0); fanGroup.add(rivet);
 
-  registerInteractive('branding', fanGroup, [0.48, 0.14, 0.36], [0, 0.05, 0], (h, f) => {
-    const spread = 0.13 + h * 0.04 + f * 0.14;
+  registerInteractive('branding', fanGroup, [0.50, 0.14, 0.38], [0, 0.05, 0], (h, f) => {
+    // Wider clean spread when focused so all 8 distinct strips (Logo, 2 Fonts, Pattern, Moodboard, 4 Colors) are legible!
+    const spread = 0.13 + h * 0.04 + f * 0.21;
     fanBlades.forEach(({ pivot, idx }) => { pivot.rotation.y += ((idx - 3.5) * spread - pivot.rotation.y) * 0.14; });
   });
   const previewBrandPalette = (palOrBrand) => {
@@ -2759,12 +2946,7 @@ export function initCreativeScene({
     const list = isObj
       ? (Array.isArray(brand.palette) && brand.palette.length ? brand.palette : defaultSwatches)
       : (Array.isArray(palOrBrand) && palOrBrand.length ? palOrBrand : defaultSwatches);
-    fanBlades.forEach(({ sideMat, ctx, tex, idx }) => {
-      const hex = list[idx % list.length];
-      sideMat.color.set(hex);
-      drawBrandStripCanvas(ctx, 384, 104, hex, brand, idx);
-      tex.needsUpdate = true;
-    });
+    fanBlades.forEach(({ repaint }) => repaint(brand, list));
   };
 
   // =========================================================================
@@ -2994,8 +3176,8 @@ export function initCreativeScene({
   const holoBeamMat = new THREE.MeshBasicMaterial({
     map: beamTex, transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide
   });
-  const holoBeamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.39, 0.058, 0.39, 36, 1, true), holoBeamMat);
-  holoBeamMesh.position.y = 0.195;
+  const holoBeamMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.066, 0.54, 36, 1, true), holoBeamMat);
+  holoBeamMesh.position.y = 0.27;
   holoBeamMesh.userData.skipOutline = true;
   watchHoloGroup.add(holoBeamMesh);
 
@@ -3009,21 +3191,21 @@ export function initCreativeScene({
     return { mesh: pMesh, mat: pMat, phase };
   });
 
-  // 4. Enlarged Orbiting Dev Project Hologram Cards cleanly ABOVE the beam & watch face!
+  // 4. Enlarged Commanding Orbiting Dev Project Hologram Cards cleanly ABOVE the beam & watch face (Matches Dev Pen Scale!)
   const holoRing = new THREE.Group();
-  holoRing.position.set(0, 0.42, 0);
+  holoRing.position.set(0, 0.55, 0);
   watchHoloGroup.add(holoRing);
 
   const devProjectsList = data?.devProjects || [];
   const holoCount = Math.max(devProjectsList.length, 1);
-  const holoRadius = 0.39;
+  const holoRadius = 0.56;
   const holoCardMats = [];
   devProjectsList.forEach((proj, idx) => {
     const angle = (idx / holoCount) * Math.PI * 2;
     const cardTex = createDevHoloCardTexture(THREE, maxAniso, proj);
-    const cMat = new THREE.MeshBasicMaterial({ map: cardTex, transparent: true, opacity: 0.90, side: THREE.DoubleSide });
+    const cMat = new THREE.MeshBasicMaterial({ map: cardTex, transparent: true, opacity: 0.92, side: THREE.DoubleSide });
     holoCardMats.push(cMat);
-    const cardMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.43, 0.27), cMat);
+    const cardMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.38), cMat);
     cardMesh.position.set(Math.sin(angle) * holoRadius, 0, Math.cos(angle) * holoRadius);
     cardMesh.rotation.y = angle;
     cardMesh.userData.skipOutline = true;
@@ -3051,22 +3233,22 @@ export function initCreativeScene({
     watchHoloGroup.visible = p > 0.01;
     // Beam & cards rise smoothly out of the watch crystal (scale Y from watch face upward!)
     holoBeamMesh.scale.set(0.4 + p * 0.6, Math.max(0.01, p), 0.4 + p * 0.6);
-    holoBeamMesh.position.y = 0.195 * p;
+    holoBeamMesh.position.y = 0.27 * p;
     holoBeamMat.opacity = p * 0.56;
     dialEmitterMat.opacity = p * (0.72 + Math.sin(t * 5.0) * 0.16);
     dialCoreGlow.material.opacity = p * 0.72;
 
     pulseRings.forEach((pr) => {
       const cycle = (t * 0.65 + pr.phase) % 1;
-      const r = 0.062 + cycle * 0.30;
+      const r = 0.07 + cycle * 0.44;
       pr.mesh.scale.set(r, r, 1);
-      pr.mesh.position.y = (0.015 + cycle * 0.33) * p;
+      pr.mesh.position.y = (0.02 + cycle * 0.46) * p;
       pr.mat.opacity = p * Math.sin(cycle * Math.PI) * 0.45;
     });
 
-    holoRing.position.y = 0.04 + p * 0.38;
+    holoRing.position.y = 0.05 + p * 0.50;
     holoRing.scale.setScalar(Math.max(0.01, p));
-    holoCardMats.forEach((m) => { m.opacity = p * 0.92; });
+    holoCardMats.forEach((m) => { m.opacity = p * 0.94; });
   });
 
   // =========================================================================
@@ -3717,10 +3899,34 @@ export function initCreativeScene({
     return CREATIVE_ROOMS.find((r) => r.id === roomId) || null;
   };
 
+  let hoveredCorkCamTarget = null;
+  const focusCorkSeries = (seriesId) => {
+    if (modelMode || focusedRoomId !== 'pubmats' || isPortalRunning) return;
+    const baseRoom = getCreativeRoomCamera('pubmats');
+    if (!baseRoom) return;
+    if (!seriesId || !corkPosters.has(seriesId)) {
+      hoveredCorkCamTarget = null;
+      if (window.gsap) {
+        window.gsap.to(camera.position, { x: baseRoom.cameraPos[0], y: baseRoom.cameraPos[1], z: baseRoom.cameraPos[2], duration: 0.52, ease: 'power3.out', overwrite: 'auto' });
+        window.gsap.to(lookTarget, { x: baseRoom.cameraTarget[0], y: baseRoom.cameraTarget[1], z: baseRoom.cameraTarget[2], duration: 0.52, ease: 'power3.out', overwrite: 'auto' });
+      }
+      return;
+    }
+    const p = corkPosters.get(seriesId);
+    const tx = corkGroup.position.x + (p.slotX || 0);
+    const ty = corkGroup.position.y + (p.slotY || 0);
+    hoveredCorkCamTarget = { cameraPos: [tx, ty, -0.22], cameraTarget: [tx, ty, -1.72] };
+    if (window.gsap) {
+      window.gsap.to(camera.position, { x: tx, y: ty, z: -0.22, duration: 0.52, ease: 'power3.out', overwrite: 'auto' });
+      window.gsap.to(lookTarget, { x: tx, y: ty, z: -1.72, duration: 0.52, ease: 'power3.out', overwrite: 'auto' });
+    }
+  };
+
   function focusRoom(roomId, instant = false) {
     if (modelMode) return;
     const room = getCreativeRoomCamera(roomId);
     if (!room) return;
+    hoveredCorkCamTarget = null;
     focusedRoomId = roomId;
     isTransitioning = !instant;
     updateHover(null, false, false);
@@ -3756,6 +3962,7 @@ export function initCreativeScene({
   function resetCamera() {
     if (modelMode) return;
     const prev = focusedRoomId;
+    hoveredCorkCamTarget = null;
     focusedRoomId = null; hoveredDrawerCard = null; externalDrawerCard = null;
     resetCorkSeriesCovers();
     isTransitioning = true;
@@ -4130,8 +4337,8 @@ export function initCreativeScene({
         camera.position.y += (OVERVIEW_CAM_POS.y + pointerNorm.y * 0.14 * ps - camera.position.y) * 0.06;
         lookTarget.x += (OVERVIEW_CAM_TARGET.x + pointerNorm.x * 0.08 * ps - lookTarget.x) * 0.06;
       } else {
-        const room = getCreativeRoomCamera(focusedRoomId);
-        if (room && focusedRoomId !== 'monograph' && focusedRoomId !== 'artifacts') {
+        const room = hoveredCorkCamTarget || getCreativeRoomCamera(focusedRoomId);
+        if (room && focusedRoomId !== 'monograph' && focusedRoomId !== 'artifacts' && focusedRoomId !== 'watch' && !hoveredCorkCamTarget) {
           const ps = isTouch ? 0 : 1;
           camera.position.x += (room.cameraPos[0] + pointerNorm.x * 0.04 * ps - camera.position.x) * 0.08;
           camera.position.y += (room.cameraPos[1] + pointerNorm.y * 0.025 * ps - camera.position.y) * 0.08;
@@ -4302,6 +4509,8 @@ export function initCreativeScene({
     setPeerReviewNote,
     setArtGaeoMood,
     toggleSpeakerMusic,
+    ensureAudioPlaying,
+    focusCorkSeries,
     hoverDrawerTool: (toolName) => {
       if (!toolName) { externalDrawerCard = null; return; }
       const q = String(toolName).toLowerCase().replace(/[^a-z0-9]/g, '');

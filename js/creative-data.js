@@ -70,6 +70,7 @@ export const DEFAULT_CREATIVE_DATA = {
       id: 'series-gdgoc-pubmats',
       seriesCode: 'SERIES 01',
       title: 'GDGoC CIT-U · 2026 Campaign Series',
+      subtitle: '2026 Social Campaigns',
       kicker: 'CHIEF CREATIVES OFFICER · 3 PUBMATS · 2026',
       client: 'Google Developer Groups on Campus CIT-U',
       year: '2026',
@@ -110,6 +111,7 @@ export const DEFAULT_CREATIVE_DATA = {
       id: 'series-css-pubmats',
       seriesCode: 'SERIES 02',
       title: 'CSS 25–26 · CMAP Publication Series',
+      subtitle: 'CMAP Event & Membership',
       kicker: 'CREATIVES OFFICER · 2 PUBMATS · 2025–2026',
       client: 'CIT-U Computer Students’ Society (CMAP)',
       year: '2025–2026',
@@ -143,6 +145,7 @@ export const DEFAULT_CREATIVE_DATA = {
       id: 'series-ccs-akwe',
       seriesCode: 'SERIES 03',
       title: 'CCS 2026 · Grand Affair Event Series',
+      subtitle: 'Acquaintance Party Frames',
       kicker: 'EVENT PHOTO FRAMES · 2 EDITIONS · 2026',
       client: 'Computer Students’ Society 26–27',
       year: '2026',
@@ -176,6 +179,7 @@ export const DEFAULT_CREATIVE_DATA = {
       id: 'series-startup-regional',
       seriesCode: 'SERIES 04',
       title: 'Startup & Regional Campaigns Series',
+      subtitle: 'PSC XI & DOST Region VII',
       kicker: 'PITCH & SCHOLAR VISUALS · 2 CAMPAIGNS',
       client: 'Team OctoCats · DOST SA SIETE Region VII',
       year: '2025–2026',
@@ -359,6 +363,7 @@ export const DEFAULT_CREATIVE_DATA = {
       visible: true,
       summary: 'Complete 7-department emblem suite built around the GDGoC angle-bracket geometry — spanning Technical, Operation, Community Dev, Creatives, Finance, HR, and Network & Linkages.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/gdg-dept-logos.jpg',
+      moodImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/gdg-apps-close.jpg',
       body: [
         'Authored the unified 2026–2027 department logo family for GDGoC CIT-U as Chief Creatives Officer — preserving the iconic Google color quartet, geometric bracket structure, and crisp sans-serif lockups across all seven departments.'
       ],
@@ -378,6 +383,7 @@ export const DEFAULT_CREATIVE_DATA = {
       visible: true,
       summary: 'Warm Cebuano housing & rental brand identity featuring a modular roof-monogram logo mark, terracotta-espresso-gold palette, and Anton + Montserrat typography.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/renttabai-brand-guide.jpg',
+      moodImage: 'https://cabatingan-creative.vercel.app/assets/figma/rawgrid-brochure.jpg',
       body: [
         'Built the complete brand architecture for RentTaBai from roof-monogram ideation through color specifications, Anton + Montserrat typographic hierarchy, custom housing icons, and mobile app screens.'
       ],
@@ -397,6 +403,7 @@ export const DEFAULT_CREATIVE_DATA = {
       visible: true,
       summary: 'Full civic maternal-care identity uniting an expressive heart-and-cradling-hands logo emblem, royal violet/indigo/gold palette, and Anton + Poppins type scale.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/nagaalaga-branding.jpg',
+      moodImage: 'https://cabatingan-creative.vercel.app/assets/figma/hci-design-system.jpg',
       body: [
         'Designed the complete brand identity, cradling-heart emblem, wave pattern system, and Anton + Poppins typography guide for NagaAlaga — Semifinalist in the Hospital/Health Track of the 1st Naga City Mayoral Hackathon.'
       ],
@@ -416,6 +423,7 @@ export const DEFAULT_CREATIVE_DATA = {
       visible: true,
       summary: 'Minimalist agri-tech brand mark merging smartphone camera-scanner brackets with a stylized palay grain stalk and clean geometric wordmark.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/butilense-logo.jpg',
+      moodImage: 'https://dccpthjjdrlzfyazjgvt.supabase.co/storage/v1/object/public/portfolio-assets/awards/psc-xi-butilense-winner.jpg',
       body: [
         'Crafted the optical-scanner rice stalk logo mark, Plus Jakarta Sans wordmark, and fresh lime-forest color system for Butilense.'
       ],
@@ -435,6 +443,7 @@ export const DEFAULT_CREATIVE_DATA = {
       visible: true,
       summary: 'Interlocking-S geometric monogram, emerald-and-slate semantic token palette, and approachable retail typography engineered for Filipino neighborhood store owners.',
       coverImage: 'https://cabatingan-creative.vercel.app/assets/figma/sarismart-brand-ui.jpg',
+      moodImage: 'https://cabatingan-creative.vercel.app/assets/gdrive/poster-design-7.jpg',
       body: [
         'Established SariSmart’s interlocking-S monogram logo, accessible emerald/mint/slate contrast system, and Plus Jakarta Sans + Inter UI typographic scale.'
       ],
@@ -454,6 +463,7 @@ export const DEFAULT_CREATIVE_DATA = {
       visible: true,
       summary: 'Authoritative deep-navy civic design language pairing Instrument Serif editorial headlines with crisp Plus Jakarta Sans reading typography.',
       coverImage: '',
+      moodImage: 'https://cabatingan-creative.vercel.app/assets/figma/ccs-intrams-jersey-spread.jpg',
       body: [
         'Developed a neutral, high-contrast civic editorial identity pairing deep navy surfaces, source-citation badges, and refined serif/sans typographic contrast.'
       ],
