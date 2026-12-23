@@ -8,7 +8,7 @@
  *   Visual Artifact Cards (left), Clickable Window Outside Vista, Stealth 3D Safe Box, & Subtle Side Door
  */
 
-import { createCreativeAudio } from './creative-audio.js?v=1';
+import { createCreativeAudio } from './creative-audio.js?v=2';
 
 export const CREATIVE_ROOMS = [
   {

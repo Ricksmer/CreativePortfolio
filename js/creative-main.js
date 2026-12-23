@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=24';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=25';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=26';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -1394,6 +1394,7 @@ async function bootstrap() {
     const tornEl = document.getElementById('art-landing-torn');
     const swatchesEl = document.getElementById('art-landing-swatches');
     const quoteEl = document.getElementById('art-landing-quote');
+    const musicCreditEl = document.getElementById('art-music-credit');
     const backdropEl = document.getElementById('art-landing-backdrop');
     const canvas = document.getElementById('art-fluid-canvas');
     const morphBtn = document.getElementById('art-morph-btn');
@@ -1504,10 +1505,12 @@ async function bootstrap() {
 
     // 1. Fade out "Get to know Ricksmer?", torn strip, swatches & buttons
     tl.to([innerEl, tornEl, swatchesEl].filter(Boolean), { opacity: 0, y: -12, duration: 0.36, ease: 'power2.in' }, 0)
-      // 2. Reveal single-line Creative quote for a calm ~2.1s reading beat
+      // 2. Reveal single-line Creative quote + subtle bottom-left music credit ("Circe by Zak Azoury")
       .to(quoteEl, { opacity: 1, y: '-50%', duration: 0.52, ease: 'power3.out' }, 0.34)
-      // 3. Fade quote out, leaving plain warm paper background
+      .to(musicCreditEl, { opacity: 1, y: 0, duration: 0.48, ease: 'power2.out' }, 0.42)
+      // 3. Fade quote & credit out cleanly, leaving plain warm paper background
       .to(quoteEl, { opacity: 0, y: '-58%', duration: 0.42, ease: 'power2.in' }, 2.45)
+      .to(musicCreditEl, { opacity: 0, y: 6, duration: 0.38, ease: 'power2.in' }, 2.45)
       // 4. Hand off seamlessly to fluid water canvas & condense organically into a 42px liquid droplet
       .add(() => {
         fluid.alpha = 1;
