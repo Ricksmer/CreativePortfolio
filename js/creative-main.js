@@ -1412,10 +1412,8 @@ async function bootstrap() {
     const morphBtn = document.getElementById('art-morph-btn');
     const morphSvg = morphBtn?.querySelector('svg');
     const morphLabel = morphBtn?.querySelector('.landing-morph-label');
-    const rip1 = morphBtn?.querySelector('.landing-morph-ripple');
-    const rip2 = morphBtn?.querySelector('.landing-morph-ripple--2');
 
-    // Reveal live 3D Creative Studio right beneath the liquid canvas!
+    // Reveal live 3D Creative Studio right beneath the opaque landing backdrop!
     inStudio = true;
     evaluateOrientationGate();
     landingEl.classList.add('is-morphing');
@@ -1426,7 +1424,7 @@ async function bootstrap() {
     const H = window.innerHeight;
     const cx = W * 0.5;
     const cy = H * 0.5;
-    const maxR = Math.hypot(cx, cy) * 1.12;
+    const maxR = Math.hypot(cx, cy) * 1.18;
     const ctx = canvas?.getContext('2d');
     if (canvas && ctx) {
       canvas.width = Math.round(W * dpr);
@@ -1434,71 +1432,113 @@ async function bootstrap() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     }
 
-    const fluid = { progress: 0, alpha: 0, phase: 0 };
+    const targetRect = tourPlayBtn?.getBoundingClientRect();
+    const targetDx = targetRect ? (targetRect.left + targetRect.width * 0.5 - cx) : (W * 0.5 - 64);
+    const targetDy = targetRect ? (targetRect.top + targetRect.height * 0.5 - cy) : (H * 0.5 - 43);
+
+    // 6 organic satellite liquid droplets that merge via real SVG gooey metaballs into the pill!
+    const satDrops = [
+      { ang: 0.3, dist: 84, r: 16 },
+      { ang: 1.35, dist: 92, r: 13 },
+      { ang: 2.4, dist: 78, r: 15 },
+      { ang: 3.55, dist: 88, r: 14 },
+      { ang: 4.65, dist: 82, r: 12 },
+      { ang: 5.55, dist: 94, r: 15 }
+    ];
+
+    const fluid = { progress: 0, alpha: 0, phase: 0, gooMerge: 0, gooAlpha: 0, glideT: 0, trailAlpha: 0 };
     let fRaf = null;
 
-    const traceLiquidBlob = (c, baseR, amp, ph, phaseShift = 0) => {
-      const steps = 96;
+    const traceLiquidBlob = (c, ox, oy, baseR, amp, ph, phaseShift = 0) => {
+      const steps = 84;
       c.beginPath();
       for (let i = 0; i <= steps; i++) {
         const a = (i / steps) * Math.PI * 2;
         const wave =
-          Math.sin(a * 3 + ph * 2.1 + phaseShift) * 0.45 +
-          Math.cos(a * 5 - ph * 1.7 + phaseShift * 1.4) * 0.32 +
-          Math.sin(a * 7 + ph * 2.8) * 0.23;
-        const r = Math.max(18, baseR + wave * amp);
-        const x = cx + Math.cos(a) * r;
-        const y = cy + Math.sin(a) * r;
+          Math.sin(a * 3 + ph * 2.1 + phaseShift) * 0.46 +
+          Math.cos(a * 5 - ph * 1.7 + phaseShift * 1.3) * 0.32 +
+          Math.sin(a * 7 + ph * 2.6) * 0.22;
+        const r = Math.max(16, baseR + wave * amp);
+        const x = ox + Math.cos(a) * r;
+        const y = oy + Math.sin(a) * r;
         if (i === 0) c.moveTo(x, y);
         else c.lineTo(x, y);
       }
       c.closePath();
     };
 
-    const drawFluid = () => {
+    const renderFluidFrame = () => {
       if (!ctx || !canvas) return;
       ctx.clearRect(0, 0, W, H);
-      if (fluid.alpha <= 0.005) return;
       fluid.phase += 0.055;
-      const p = fluid.progress;
-      // Smoothly condense liquid sheet down to exact 21px droplet radius
-      const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
-      const baseR = maxR * (1 - eased) + 21 * eased;
-      // Organic water wobble peaks mid-contraction and calms into a crisp round droplet at the end!
-      const wobble = Math.sin(p * Math.PI) * Math.min(54, baseR * 0.24);
 
-      ctx.save();
-      ctx.globalAlpha = fluid.alpha;
+      // 1. Contracting full-screen cotton-paper liquid sheet (zero desk flash!)
+      if (fluid.alpha > 0.005) {
+        const p = fluid.progress;
+        const eased = p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2;
+        const baseR = maxR * (1 - eased) + 22 * eased;
+        const wobble = Math.sin(p * Math.PI) * Math.min(52, baseR * 0.24);
+        ctx.save();
+        ctx.globalAlpha = fluid.alpha;
+        traceLiquidBlob(ctx, cx, cy, baseR, wobble, fluid.phase, 0);
+        ctx.fillStyle = '#f4efe8';
+        ctx.fill();
+        ctx.restore();
+      }
 
-      // Translucent watercolor meniscus halos (cobalt + terracotta pigment bleed around contracting water edge)
-      traceLiquidBlob(ctx, baseR + wobble * 0.55 + 8, wobble * 1.12, fluid.phase, 0.8);
-      ctx.fillStyle = 'rgba(37, 99, 235, 0.16)';
-      ctx.fill();
+      // 2. Real Gooey Terracotta Metaball Droplets merging into the [ ▶ Explore ] pill!
+      if (fluid.gooAlpha > 0.005) {
+        const m = fluid.gooMerge;
+        const pull = 1 - Math.pow(1 - m, 3);
+        ctx.save();
+        ctx.globalAlpha = fluid.gooAlpha;
+        ctx.fillStyle = '#d9532f';
+        // Center liquid core
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18 + pull * 8, 0, Math.PI * 2);
+        ctx.fill();
+        // Satellite drops pulling in & fusing through the goo filter!
+        for (let i = 0; i < satDrops.length; i++) {
+          const sd = satDrops[i];
+          const curDist = sd.dist * (1 - pull) + Math.sin(fluid.phase + i) * 4 * (1 - pull);
+          const a = sd.ang + pull * 0.45;
+          const dx = cx + Math.cos(a) * curDist;
+          const dy = cy + Math.sin(a) * curDist;
+          const rad = Math.max(4, sd.r * (1 - pull * 0.45));
+          ctx.beginPath();
+          ctx.arc(dx, dy, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
 
-      traceLiquidBlob(ctx, baseR + wobble * 0.32 + 4, wobble * 0.95, fluid.phase, 2.3);
-      ctx.fillStyle = 'rgba(217, 83, 47, 0.14)';
-      ctx.fill();
-
-      // Main cotton-water liquid body with subtle wet highlight
-      traceLiquidBlob(ctx, baseR, wobble, fluid.phase, 0);
-      const grad = ctx.createRadialGradient(cx - baseR * 0.18, cy - baseR * 0.18, Math.max(4, baseR * 0.08), cx, cy, Math.max(24, baseR * 1.05));
-      grad.addColorStop(0, '#fcf9f4');
-      grad.addColorStop(0.74, '#f4efe8');
-      grad.addColorStop(1, '#e8dfd1');
-      ctx.fillStyle = grad;
-      ctx.fill();
-
-      ctx.lineWidth = 1.6;
-      ctx.strokeStyle = 'rgba(37, 99, 235, 0.22)';
-      ctx.stroke();
-      ctx.restore();
-
-      fRaf = requestAnimationFrame(drawFluid);
+      // 3. Sticky Gooey Liquid Trail stretching & re-absorbing as the pill glides into the corner!
+      if (fluid.trailAlpha > 0.005) {
+        const gt = fluid.glideT;
+        const bx = cx + targetDx * gt;
+        const by = cy + targetDy * gt;
+        ctx.save();
+        ctx.globalAlpha = fluid.trailAlpha;
+        ctx.fillStyle = '#d9532f';
+        // Leading pill core + 3 lagging gooey tail droplets that bridge via SVG metaball filter
+        const lags = [0, 0.045, 0.095, 0.145];
+        const radii = [20, 15, 11, 7];
+        for (let i = 0; i < lags.length; i++) {
+          const lt = Math.max(0, gt - lags[i]);
+          const lx = cx + targetDx * lt;
+          const ly = cy + targetDy * lt;
+          ctx.beginPath();
+          ctx.arc(lx, ly, radii[i], 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.restore();
+      }
     };
 
-    const targetRect = tourPlayBtn?.getBoundingClientRect();
-    const targetDx = targetRect ? (targetRect.left + targetRect.width * 0.5 - cx) : (W * 0.5 - 43);
-    const targetDy = targetRect ? (targetRect.top + targetRect.height * 0.5 - cy) : (H * 0.5 - 43);
+    const drawFluid = () => {
+      renderFluidFrame();
+      fRaf = requestAnimationFrame(drawFluid);
+    };
 
     const tl = gsap.timeline({
       onComplete: () => {
@@ -1507,7 +1547,7 @@ async function bootstrap() {
         if (tourPlayBtn) {
           tourPlayBtn.style.opacity = '';
           tourPlayBtn.classList.add('is-intro-arrived');
-          setTimeout(() => tourPlayBtn.classList.remove('is-intro-arrived'), 950);
+          setTimeout(() => tourPlayBtn.classList.remove('is-intro-arrived'), 620);
         }
         landingEl.classList.remove('is-morphing');
         landingEl.classList.add('is-hidden');
@@ -1517,35 +1557,51 @@ async function bootstrap() {
 
     // 1. Fade out "Get to know Ricksmer?", torn strip, swatches & buttons
     tl.to([innerEl, tornEl, swatchesEl].filter(Boolean), { opacity: 0, y: -12, duration: 0.36, ease: 'power2.in' }, 0)
-      // 2. Reveal single-line Creative quote + subtle bottom-left music credit ("Circe by Zak Azoury")
+      // 2. Reveal single-line Creative quote interstitial + subtle bottom-left music credit ("Circe by Zak Azoury")
       .to(quoteEl, { opacity: 1, y: '-50%', duration: 0.52, ease: 'power3.out' }, 0.34)
       .to(musicCreditEl, { opacity: 1, y: 0, duration: 0.48, ease: 'power2.out' }, 0.42)
-      // 3. Fade quote & credit out cleanly, leaving plain warm paper background
+      // 3. Fade quote & credit out cleanly, leaving solid warm cotton backdrop (ZERO desk flash!)
       .to(quoteEl, { opacity: 0, y: '-58%', duration: 0.42, ease: 'power2.in' }, 2.45)
       .to(musicCreditEl, { opacity: 0, y: 6, duration: 0.38, ease: 'power2.in' }, 2.45)
-      // 4. Hand off seamlessly to fluid water canvas & condense organically into a 42px liquid droplet
+      // 4. Paint full-coverage liquid canvas SYNCHRONOUSLY FIRST, then hide backdrop 2 frames later (mathematically zero flash!)
       .add(() => {
         fluid.alpha = 1;
-        if (backdropEl) backdropEl.style.opacity = '0';
+        fluid.progress = 0;
+        renderFluidFrame();
         fRaf = requestAnimationFrame(drawFluid);
-      }, 2.88)
-      .to(fluid, { progress: 1, duration: 1.15, ease: 'power2.inOut' }, 2.90)
-      .to(morphBtn, { opacity: 1, scale: 1, duration: 0.3, ease: 'back.out(1.8)' }, 3.84)
-      .to(fluid, { alpha: 0, duration: 0.24, ease: 'power2.out' }, 3.92)
-      // 5. Pop Play icon inside centered droplet button + twin watercolor ripple rings, then expand into "Explore" pill!
-      .to(morphSvg, { opacity: 1, scale: 1, duration: 0.34, ease: 'back.out(2.4)' }, 4.02)
-      .fromTo(rip1, { opacity: 0.85, scale: 0.72 }, { opacity: 0, scale: 2.35, duration: 0.68, ease: 'power2.out' }, 4.06)
-      .fromTo(rip2, { opacity: 0.65, scale: 0.72 }, { opacity: 0, scale: 2.85, duration: 0.82, ease: 'power2.out' }, 4.18)
-      .to(morphBtn, { paddingLeft: 14, paddingRight: 18, duration: 0.34, ease: 'power3.out' }, 4.28)
-      .to(morphLabel, { maxWidth: 96, opacity: 1, marginLeft: 8, duration: 0.34, ease: 'power3.out' }, 4.28)
-      // 6. Glide smoothly into its corner slot!
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+          if (backdropEl) backdropEl.style.opacity = '0';
+        }));
+      }, 2.86)
+      .to(fluid, { progress: 1, duration: 1.08, ease: 'power2.inOut' }, 2.90)
+      // 5. Pull 6 gooey terracotta liquid drops together to form the button with organic squash-and-stretch!
+      .to(fluid, { gooAlpha: 1, duration: 0.16, ease: 'power2.out' }, 3.66)
+      .to(fluid, { gooMerge: 1, duration: 0.44, ease: 'power3.inOut' }, 3.68)
+      .to(fluid, { alpha: 0, duration: 0.22, ease: 'power2.out' }, 3.84)
+      .fromTo(
+        morphBtn,
+        { opacity: 0, scaleX: 0.65, scaleY: 1.32 },
+        { opacity: 1, scaleX: 1.14, scaleY: 0.88, duration: 0.26, ease: 'power2.out' },
+        3.92
+      )
+      .to(morphBtn, { scaleX: 1, scaleY: 1, duration: 0.34, ease: 'elastic.out(1.1, 0.55)' }, 4.16)
+      .to(fluid, { gooAlpha: 0, duration: 0.18, ease: 'power2.out' }, 4.10)
+      .to(morphSvg, { opacity: 1, scale: 1, duration: 0.28, ease: 'back.out(2.0)' }, 4.04)
+      .to(morphBtn, { paddingLeft: 14, paddingRight: 18, duration: 0.34, ease: 'power3.out' }, 4.18)
+      .to(morphLabel, { maxWidth: 96, opacity: 1, marginLeft: 8, duration: 0.34, ease: 'power3.out' }, 4.18)
+      // 6. Glide to bottom-right corner with sticky gooey liquid tail + subtle directional stretch!
+      .to(fluid, { trailAlpha: 0.92, duration: 0.12, ease: 'power1.out' }, 4.54)
+      .to(fluid, { glideT: 1, duration: 0.72, ease: 'power3.inOut' }, 4.56)
       .to(morphBtn, {
         x: targetDx,
         y: targetDy,
-        duration: 0.74,
+        duration: 0.72,
         ease: 'power3.inOut'
-      }, 4.64)
-      .to(morphBtn, { opacity: 0, duration: 0.14, ease: 'power1.out' }, 5.32);
+      }, 4.56)
+      .to(morphBtn, { scaleX: 1.12, scaleY: 0.9, duration: 0.26, ease: 'power1.out' }, 4.62)
+      .to(morphBtn, { scaleX: 1, scaleY: 1, duration: 0.3, ease: 'power2.out' }, 4.96)
+      .to(fluid, { trailAlpha: 0, duration: 0.18, ease: 'power2.out' }, 5.14)
+      .to(morphBtn, { opacity: 0, duration: 0.12, ease: 'power1.out' }, 5.22);
   };
 
   yesBtn?.addEventListener('click', runArtFluidMorph);
