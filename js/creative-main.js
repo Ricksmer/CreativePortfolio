@@ -1386,7 +1386,8 @@ async function bootstrap() {
   // =========================================================================
   let isArtLandingMorphing = false;
 
-  const runArtFluidMorph = () => {
+  const runArtFluidMorph = (e) => {
+    e?.stopPropagation?.();
     if (isArtLandingMorphing) return;
     studio?.ensureAudioPlaying?.();
     if (isMobilePortrait() || !window.gsap || !landingEl) {

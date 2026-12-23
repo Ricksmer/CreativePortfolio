@@ -95,6 +95,10 @@ a {
 }
 
 .creative-landing.is-morphing {
+  pointer-events: auto;
+}
+
+.creative-landing.is-morphing .landing-inner {
   pointer-events: none;
 }
 
@@ -2449,10 +2453,21 @@ body.is-night .corner-icon-btn.is-playing {
 }
 
 @keyframes artCornerGooSettle {
-  0% { transform: scaleX(1.18) scaleY(0.84); }
-  45% { transform: scaleX(0.93) scaleY(1.08); }
-  75% { transform: scaleX(1.03) scaleY(0.98); }
-  100% { transform: scaleX(1) scaleY(1); }
+  0% {
+    transform: scaleX(1.18) scaleY(0.84);
+  }
+
+  45% {
+    transform: scaleX(0.93) scaleY(1.08);
+  }
+
+  75% {
+    transform: scaleX(1.03) scaleY(0.98);
+  }
+
+  100% {
+    transform: scaleX(1) scaleY(1);
+  }
 }
 
 /* Bottom-Centered Unified Fixed-Width Fluid Navigator Frame (Hint + Exit + Arrows + Nav Tab Combined!) */
