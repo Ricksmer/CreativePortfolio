@@ -315,6 +315,46 @@ async function bootstrap() {
     return { series, works: [series] };
   };
 
+  const formatSeriesShortTitle = (title = '') => {
+    const clean = String(title || 'Untitled')
+      .split('·')[0]
+      .replace(/^["“]|["”]$/g, '')
+      .replace(/\b(poster|publication|campaign|apparel|merch|design)\s+series\b/gi, '')
+      .replace(/\bseries\b/gi, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    return clean || String(title || 'Series').trim();
+  };
+
+  const renderSeriesTabsHtml = (seriesList, activeIdx, dataAttr) => `
+    <div class="series-switcher" role="tablist" aria-label="Switch Series">
+      <div class="series-switcher-label">
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Select Series</span>
+      </div>
+      <div class="series-tabs-row">
+        ${seriesList.map((s, si) => {
+          const isActive = si === activeIdx;
+          const accent = (Array.isArray(s.palette) && s.palette[0]) ? s.palette[0] : '#d9532f';
+          const count = Array.isArray(s.works) && s.works.length ? s.works.length : 1;
+          const thumb = s.coverImage || s.works?.[0]?.image || '';
+          const shortName = formatSeriesShortTitle(s.title);
+          return `
+            <button type="button" role="tab" aria-selected="${isActive ? 'true' : 'false'}" class="series-tab-chip ${isActive ? 'is-active' : ''}" style="--chip-accent:${esc(accent)}" ${dataAttr}="${si}" title="${esc(s.title)}">
+              <span class="series-chip-thumb" aria-hidden="true">
+                ${thumb ? `<img src="${esc(thumb)}" alt="" loading="lazy" />` : `<span class="series-chip-dot"></span>`}
+              </span>
+              <span class="series-chip-meta">
+                <span class="series-chip-name">${esc(shortName)}</span>
+              </span>
+              <span class="series-chip-count" title="${count} ${count === 1 ? 'piece' : 'pieces'}">${count}</span>
+            </button>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+
   const renderCanvasEaselPanel = () => {
     const seriesList = data.editorial || [];
     const { series, works } = getEditorialWorks(canvasSeriesIdx);
@@ -323,13 +363,9 @@ async function bootstrap() {
       <div class="focus-header">
         <div class="focus-kicker">${esc(series?.seriesCode || 'POSTER SERIES')} &middot; SHEET ${(canvasIdx % Math.max(works.length, 1)) + 1} / ${Math.max(works.length, 1)}</div>
         <h2 class="focus-title">Posters &amp; Prints</h2>
-        <p class="focus-hint">Switch ring-bound poster series below, then flip through every sheet on the easel.</p>
+        <p class="focus-hint">Choose a poster series below, then flip through every sheet on the easel.</p>
       </div>
-      <div class="series-tabs-row">
-        ${seriesList.map((s, si) => `
-          <button type="button" class="series-tab-chip ${si === canvasSeriesIdx ? 'is-active' : ''}" data-canvas-series="${si}">${esc(s.seriesCode || `0${si + 1}`)} · ${esc(s.title.split('·')[0].trim())}</button>
-        `).join('')}
-      </div>
+      ${renderSeriesTabsHtml(seriesList, canvasSeriesIdx, 'data-canvas-series')}
       <div class="focus-icon-pager">
         <button type="button" class="icon-circle-btn" data-canvas-flip="-1" aria-label="Previous Canvas Sheet">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
@@ -379,13 +415,9 @@ async function bootstrap() {
       <div class="focus-header">
         <div class="focus-kicker">RING-BOUND CARD SERIES &middot; ${(artifactIdx % Math.max(works.length, 1)) + 1} / ${Math.max(works.length, 1)}</div>
         <h2 class="focus-title">Assets &amp; Components</h2>
-        <p class="focus-hint">Switch series tabs to load another ring-bound deck, then click the stack or swap button.</p>
+        <p class="focus-hint">Choose a card series below, then click the stack or swap button.</p>
       </div>
-      <div class="series-tabs-row">
-        ${seriesList.map((s, si) => `
-          <button type="button" class="series-tab-chip ${si === artifactSeriesIdx ? 'is-active' : ''}" data-artifact-series="${si}">${esc(s.seriesCode || `0${si + 1}`)} · ${esc(s.title.split('·')[0].trim())}</button>
-        `).join('')}
-      </div>
+      ${renderSeriesTabsHtml(seriesList, artifactSeriesIdx, 'data-artifact-series')}
       <div class="focus-icon-pager">
         <button type="button" class="icon-circle-btn" data-swap-artifact="1" aria-label="Swap Top Card to Back">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
