@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=25';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=28';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=29';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -153,7 +153,6 @@ async function bootstrap() {
   const summaryDevBtn = document.getElementById('summary-dev-btn');
 
   const topbarEl = document.getElementById('studio-topbar');
-  const tornRailEl = document.getElementById('torn-rail');
   const globalBackBtn = document.getElementById('studio-global-back');
   const leftPanelEl = document.getElementById('studio-focus-left');
   const rightPanelEl = document.getElementById('studio-focus-right');
@@ -259,7 +258,6 @@ async function bootstrap() {
     }
     if (isStudioModelMode) {
       if (topbarEl) topbarEl.style.display = 'none';
-      if (tornRailEl) tornRailEl.style.display = 'none';
       if (globalBackBtn) globalBackBtn.style.display = 'none';
       document.getElementById('creative-corner-fab')?.setAttribute('style', 'display:none');
       document.getElementById('creative-tour-panel')?.setAttribute('style', 'display:none');
@@ -455,7 +453,6 @@ async function bootstrap() {
     document.body.classList.toggle('is-watch-carousel-open', roomId === 'watch');
     setAccent(roomId);
     topbarEl?.classList.add('is-receded');
-    tornRailEl?.classList.add('is-hidden');
     globalBackBtn?.classList.add('is-visible');
     leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack', 'is-reviews-panel');
     rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack', 'is-gaeo-chat', 'is-reviews-panel');
@@ -858,7 +855,6 @@ async function bootstrap() {
     document.body.classList.remove('is-gaeo-open', 'is-watch-carousel-open', 'nav-align-left', 'nav-align-right');
     stopCreativeTour({ closePanel: true, resetIdx: true });
     topbarEl?.classList.remove('is-receded');
-    tornRailEl?.classList.remove('is-hidden');
     globalBackBtn?.classList.remove('is-visible');
     leftPanelEl?.classList.remove('is-open', 'is-half-screen', 'is-compact-stack', 'is-reviews-panel');
     rightPanelEl?.classList.remove('is-open', 'is-wide-single', 'is-compact-stack', 'is-gaeo-chat', 'is-reviews-panel');
@@ -1090,8 +1086,7 @@ async function bootstrap() {
     }
     if (arrivedViaDoor) {
       studio?.playDoorArrival?.();
-      const autoStartArtMusic = () => { studio?.ensureAudioPlaying?.(); };
-      window.addEventListener('pointerdown', autoStartArtMusic, { once: true });
+      studio?.ensureAudioPlaying?.();
       requestAnimationFrame(() => {
         setTimeout(() => {
           portalVeil?.classList.remove('is-active');
@@ -1623,7 +1618,6 @@ async function bootstrap() {
   landscapeBackBtn?.addEventListener('click', () => { inStudio = false; landscapeGateEl?.classList.remove('is-visible'); landingEl?.classList.remove('is-hidden'); });
 
   document.getElementById('studio-home-link')?.addEventListener('click', (e) => { e.preventDefault(); closeFocusPanels(); });
-  document.getElementById('topbar-archive-btn')?.addEventListener('click', () => { summaryOverlay?.classList.add('is-open'); summaryOverlay?.setAttribute('aria-hidden', 'false'); studio?.pause(); });
 
   watchPrevBtn?.addEventListener('click', () => {
     const len = (data.devProjects || []).length;
@@ -1644,10 +1638,6 @@ async function bootstrap() {
     watchPanelEl?.classList.remove('is-open');
     globalBackBtn?.classList.remove('is-visible');
     studio?.openDevDoorPortal();
-  });
-
-  tornRailEl?.querySelectorAll('[data-room-nav]').forEach((btn) => {
-    btn.addEventListener('click', () => studio?.focusRoom(btn.dataset.roomNav));
   });
 
   globalBackBtn?.addEventListener('click', closeFocusPanels);

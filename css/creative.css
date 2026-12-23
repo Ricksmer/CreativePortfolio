@@ -411,7 +411,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: 20px 30px 20px 58px;
+  padding: 20px 30px;
   pointer-events: none;
   transition: opacity 0.35s ease, transform 0.35s ease;
 }
@@ -471,62 +471,6 @@ a {
   border-color: var(--ink-primary);
   background: #14161c;
   color: #fbf8f3;
-}
-
-/* --------------------------------------------------------------------------
-   Torn Deckle-Edge Paper Left Vertical Index Rail
-   -------------------------------------------------------------------------- */
-.torn-rail {
-  position: fixed;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 44px;
-  z-index: 26;
-  background: #fbf8f3;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 26px;
-  padding: 84px 0 24px;
-  filter: drop-shadow(3px 0 10px rgba(20, 22, 28, 0.12));
-  clip-path: polygon(0% 0%, 84% 0%, 96% 4%, 82% 9%, 98% 15%, 86% 21%, 95% 28%, 82% 35%,
-      98% 43%, 84% 51%, 96% 59%, 82% 67%, 96% 74%, 85% 82%, 98% 90%, 84% 96%, 92% 100%, 0% 100%);
-  transition: transform 0.4s var(--ease-expo), opacity 0.3s ease;
-}
-
-.torn-rail.is-hidden {
-  transform: translateX(-52px);
-  opacity: 0;
-  pointer-events: none;
-}
-
-.torn-rail-item {
-  writing-mode: vertical-rl;
-  transform: rotate(180deg);
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-family: var(--font-mono);
-  font-size: 0.62rem;
-  font-weight: 700;
-  letter-spacing: 0.14em;
-  color: var(--ink-secondary);
-  padding: 6px 2px;
-  transition: color 0.2s ease, transform 0.2s ease;
-}
-
-.torn-rail-item:hover {
-  color: var(--ink-primary);
-  transform: rotate(180deg) translateX(-2px);
-}
-
-.rail-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
 }
 
 /* --------------------------------------------------------------------------
@@ -1336,8 +1280,6 @@ body,
 .studio-sub-index,
 .studio-time-text,
 .studio-text-link,
-.torn-rail,
-.torn-rail-item,
 .studio-global-back,
 .icon-circle-btn,
 .studio-pin,
@@ -1371,11 +1313,6 @@ body.is-night .studio-text-link:hover {
   background: #eef2fa;
   color: #121622;
   border-color: #eef2fa;
-}
-
-body.is-night .torn-rail {
-  background: #171c2a;
-  filter: drop-shadow(3px 0 14px rgba(0, 0, 0, 0.48));
 }
 
 body.is-night .studio-global-back,
@@ -1473,7 +1410,7 @@ a {
 @media (max-height: 540px) and (orientation: landscape),
 (max-width: 920px) and (orientation: landscape) {
   .studio-topbar {
-    padding: 10px max(16px, env(safe-area-inset-right)) 10px max(50px, calc(env(safe-area-inset-left) + 42px));
+    padding: 10px max(16px, env(safe-area-inset-right)) 10px max(16px, env(safe-area-inset-left));
   }
 
   .studio-wordmark {
@@ -1489,18 +1426,6 @@ a {
   .studio-text-link {
     padding: 5px 10px;
     font-size: 0.62rem;
-  }
-
-  .torn-rail {
-    width: calc(34px + env(safe-area-inset-left));
-    padding: 46px 0 14px env(safe-area-inset-left);
-    gap: 14px;
-  }
-
-  .torn-rail-item {
-    font-size: 0.54rem;
-    letter-spacing: 0.1em;
-    gap: 5px;
   }
 
   .studio-global-back {

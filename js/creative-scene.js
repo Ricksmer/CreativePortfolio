@@ -8,7 +8,7 @@
  *   Visual Artifact Cards (left), Clickable Window Outside Vista, Stealth 3D Safe Box, & Subtle Side Door
  */
 
-import { createCreativeAudio } from './creative-audio.js?v=2';
+import { createCreativeAudio } from './creative-audio.js?v=3';
 
 export const CREATIVE_ROOMS = [
   {
@@ -3353,18 +3353,12 @@ export function initCreativeScene({
   const nightState = { phase: 0, spot: 0, timeBoost: 0, isNight: false, animActive: false };
   const cBgDay = new THREE.Color(0xd8cfc2), cBgSunset = new THREE.Color(0x9b705f), cBgNight = new THREE.Color(0x070910);
   const cSunDay = new THREE.Color(0xfff1d6), cSunSunset = new THREE.Color(0xff8442), cSunNight = new THREE.Color(0x28385c);
-  const cHemiSkyDay = new THREE.Color(0xf2f5fa), cHemiSkyNight = new THREE.Color(0x162038);
-  const cHemiGndDay = new THREE.Color(0xb09f8a), cHemiGndNight = new THREE.Color(0x070910);
-  const cWallDay = new THREE.Color(0xffffff), cWallNight = new THREE.Color(0x222734);
-  const cWainDay = new THREE.Color(0xc8beae), cWainNight = new THREE.Color(0x161a24);
-  const cFloorDay = new THREE.Color(0xffffff), cFloorNight = new THREE.Color(0x242936);
-  const cOakDay = new THREE.Color(0xffffff), cOakNight = new THREE.Color(0x7b7f8c);
-  const cWalnutDay = new THREE.Color(0x7b5b3e), cWalnutNight = new THREE.Color(0x3a3d47);
-  const cCorkDay = new THREE.Color(0xffffff), cCorkNight = new THREE.Color(0x6e717c);
-  const cGapDay = new THREE.Color(0xcbc2b4), cGapNight = new THREE.Color(0x161a24);
+  const cHemiSkyDay = new THREE.Color(0xf2f5fa), cHemiSkyNight = new THREE.Color(0x121a30);
+  const cHemiGndDay = new THREE.Color(0xb09f8a), cHemiGndNight = new THREE.Color(0x05070d);
   const tmpColor = new THREE.Color();
 
   // Collect all standard materials once so IBL reflections dim out smoothly to near-zero in Night Mode!
+  // Material albedo colors (oak, walnut, cork, walls, furniture) are NEVER altered — only lighting changes!
   const sceneStdMats = [];
   const seenMats = new Set();
   scene.traverse((obj) => {
@@ -3397,33 +3391,25 @@ export function initCreativeScene({
 
     hemiLight.color.copy(cHemiSkyDay).lerp(cHemiSkyNight, cp);
     hemiLight.groundColor.copy(cHemiGndDay).lerp(cHemiGndNight, cp);
-    hemiLight.intensity = 0.11 + (0.62 - 0.11) * Math.pow(dayRemain, 1.5);
+    hemiLight.intensity = 0.06 + (0.62 - 0.06) * Math.pow(dayRemain, 1.55);
 
     fillLight.intensity = 0.24 * Math.pow(dayRemain, 1.6);
 
     // Narrow overhead spotlight + soft table bounce + subtle dim dual-tone gradient LED wash in Dark Mode!
-    nightSpotLight.intensity = sp * (11.2 + dynWave * 0.35);
-    deskBounceLight.intensity = sp * (2.55 + dynWave * 0.08);
-    nightLedLeft.intensity = sp * (1.22 + dynWave * 0.06);
-    nightLedRight.intensity = sp * (0.86 - dynWave * 0.04);
+    nightSpotLight.intensity = sp * (8.2 + dynWave * 0.30);
+    deskBounceLight.intensity = sp * (1.75 + dynWave * 0.06);
+    nightLedLeft.intensity = sp * (1.05 + dynWave * 0.05);
+    nightLedRight.intensity = sp * (0.72 - dynWave * 0.04);
     spotHazeMesh.visible = sp > 0.01;
     spotHazeMat.opacity = sp * (0.11 + dynWave * 0.006);
 
-    // Smoothly dim environment IBL reflections while keeping faint readable detail
-    const envScale = 0.09 + 0.91 * Math.pow(dayRemain, 1.45);
+    // Smoothly dim environment IBL reflections while keeping wood, desk & furniture materials true-to-life
+    const envScale = 0.05 + 0.95 * Math.pow(dayRemain, 1.55);
     for (let i = 0; i < sceneStdMats.length; i++) {
       sceneStdMats[i].mat.envMapIntensity = sceneStdMats[i].baseEnv * envScale;
     }
 
-    // Cool nocturnal color grading (removes bright warm brown tint in Dark Mode!)
-    matWall.color.copy(cWallDay).lerp(cWallNight, cp);
-    matWainscot.color.copy(cWainDay).lerp(cWainNight, cp);
-    floor.material.color.copy(cFloorDay).lerp(cFloorNight, cp);
-    matOak.color.copy(cOakDay).lerp(cOakNight, cp);
-    matWalnut.color.copy(cWalnutDay).lerp(cWalnutNight, cp);
-    matCork.color.copy(cCorkDay).lerp(cCorkNight, cp);
-    doorGapFrame.material.color.copy(cGapDay).lerp(cGapNight, cp);
-    renderer.toneMappingExposure = 0.94 - cp * 0.10;
+    renderer.toneMappingExposure = 0.96 - cp * 0.16;
   };
 
   let themeNotified = false;

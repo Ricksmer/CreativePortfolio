@@ -18,6 +18,14 @@ export function createCreativeAudio() {
   let playing = false;
   let pulseLevel = 0;
   let fadeTimer = null;
+  let unlockCleanup = null;
+
+  const clearUnlockListeners = () => {
+    if (unlockCleanup) {
+      unlockCleanup();
+      unlockCleanup = null;
+    }
+  };
 
   const ensureAudioGraph = () => {
     if (!audioEl) {
@@ -79,19 +87,55 @@ export function createCreativeAudio() {
     } catch {}
   };
 
+  const attachUnlockFallback = () => {
+    if (unlockCleanup) return;
+    const events = ['pointerdown', 'keydown', 'touchstart', 'click'];
+    const unlock = () => {
+      clearUnlockListeners();
+      if (!playing || !audioEl) return;
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          if (!playing || !masterGain || !ctx) return;
+          const now = ctx.currentTime;
+          masterGain.gain.cancelScheduledValues(now);
+          masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+          masterGain.gain.linearRampToValueAtTime(0.56, now + 0.65);
+        }).catch(() => {});
+      }
+      if (audioEl.paused) {
+        audioEl.play().catch(() => {});
+      }
+    };
+    events.forEach((ev) => window.addEventListener(ev, unlock, { passive: true, capture: true }));
+    unlockCleanup = () => events.forEach((ev) => window.removeEventListener(ev, unlock, { capture: true }));
+  };
+
   const start = () => {
     const el = ensureAudioGraph();
     if (!el) return false;
     clearTimeout(fadeTimer);
+    clearUnlockListeners();
     playing = true;
 
     if (ctx && masterGain) {
-      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
-      playSwitchClick(true);
-      const now = ctx.currentTime;
-      masterGain.gain.cancelScheduledValues(now);
-      masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-      masterGain.gain.linearRampToValueAtTime(0.56, now + 0.85);
+      const rampIn = () => {
+        if (!playing || !ctx || !masterGain) return;
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
+        masterGain.gain.linearRampToValueAtTime(0.56, now + 0.85);
+      };
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => {
+          rampIn();
+        }).catch(() => {
+          attachUnlockFallback();
+        });
+        attachUnlockFallback();
+      } else {
+        playSwitchClick(true);
+        rampIn();
+      }
     } else {
       el.volume = 0.56;
     }
@@ -99,14 +143,10 @@ export function createCreativeAudio() {
     el.loop = true;
     const playPromise = el.play();
     if (playPromise && typeof playPromise.catch === 'function') {
-      playPromise.catch(() => {
-        // Browser autoplay policy fallback — retry cleanly on next user interaction
-        const retry = () => {
-          if (!playing || !audioEl) return;
-          if (ctx && ctx.state === 'suspended') ctx.resume().catch(() => {});
-          audioEl.play().catch(() => {});
-        };
-        window.addEventListener('pointerdown', retry, { once: true });
+      playPromise.then(() => {
+        if (!ctx || ctx.state === 'running') clearUnlockListeners();
+      }).catch(() => {
+        attachUnlockFallback();
       });
     }
     return true;
@@ -115,6 +155,7 @@ export function createCreativeAudio() {
   const stop = () => {
     playing = false;
     clearTimeout(fadeTimer);
+    clearUnlockListeners();
     playSwitchClick(false);
     if (ctx && masterGain) {
       const now = ctx.currentTime;
@@ -158,6 +199,7 @@ export function createCreativeAudio() {
   const destroy = () => {
     playing = false;
     clearTimeout(fadeTimer);
+    clearUnlockListeners();
     if (audioEl) {
       audioEl.pause();
       audioEl.src = '';
