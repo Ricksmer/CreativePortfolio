@@ -1155,7 +1155,41 @@ async function bootstrap() {
   const tourNextEl = document.getElementById('creative-tour-next');
   const tourHintTextEl = document.getElementById('creative-tour-hint-text');
   const tourPlayBtn = document.getElementById('creative-tour-play-btn');
+  const tourExitBtn = document.getElementById('creative-tour-exit-btn');
   const cornerSummaryBtn = document.getElementById('creative-corner-summary-btn');
+  const artInterstitialEl = document.getElementById('creative-tour-interstitial');
+  const artInterstitialKicker = document.getElementById('creative-tour-interstitial-kicker');
+  const artInterstitialPhrase = document.getElementById('creative-tour-interstitial-phrase');
+  let isArtInterstitialRunning = false;
+
+  const playArtTourInterstitial = (phrase, kicker, onMidpoint) => {
+    if (!artInterstitialEl || !window.gsap) {
+      onMidpoint?.();
+      return;
+    }
+    if (isArtInterstitialRunning) return;
+    isArtInterstitialRunning = true;
+    const inner = artInterstitialEl.querySelector('.tour-interstitial-inner');
+    if (artInterstitialKicker) artInterstitialKicker.textContent = kicker || '';
+    if (artInterstitialPhrase) artInterstitialPhrase.textContent = phrase || '';
+    artInterstitialEl.classList.add('is-visible');
+    artInterstitialEl.setAttribute('aria-hidden', 'false');
+
+    const gsap = window.gsap;
+    gsap.killTweensOf([artInterstitialEl, inner]);
+    const tl = gsap.timeline({
+      onComplete: () => {
+        artInterstitialEl.classList.remove('is-visible');
+        artInterstitialEl.setAttribute('aria-hidden', 'true');
+        isArtInterstitialRunning = false;
+      }
+    });
+    tl.fromTo(artInterstitialEl, { opacity: 0 }, { opacity: 1, duration: 0.32, ease: 'power2.out' }, 0)
+      .fromTo(inner, { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.36, ease: 'power3.out' }, 0.06)
+      .add(() => { onMidpoint?.(); }, 0.42)
+      .to(inner, { opacity: 0, y: -10, duration: 0.32, ease: 'power2.in' }, 1.04)
+      .to(artInterstitialEl, { opacity: 0, duration: 0.38, ease: 'power2.inOut' }, 1.12);
+  };
 
   let tourOpen = false;
   let tourIdx = 0;
@@ -1201,11 +1235,12 @@ async function bootstrap() {
 
   const syncTourUI = () => {
     const item = CREATIVE_TOUR_ORDER[tourIdx] || CREATIVE_TOUR_ORDER[0];
+    document.body.classList.toggle('is-tour-active', tourOpen);
     if (tourPlayBtn) {
-      tourPlayBtn.innerHTML = `${tourOpen ? STOP_ICON_SVG : PLAY_ICON_SVG}<span class="corner-pill-label">Explore</span>`;
+      tourPlayBtn.innerHTML = `${PLAY_ICON_SVG}<span class="corner-pill-label">Explore</span>`;
       tourPlayBtn.classList.toggle('is-playing', tourOpen);
-      tourPlayBtn.setAttribute('aria-label', tourOpen ? 'Close Guided Navigator' : 'Explore Creative Studio');
-      tourPlayBtn.setAttribute('title', tourOpen ? 'Close Guided Navigator' : 'Explore Creative Studio');
+      tourPlayBtn.setAttribute('aria-label', 'Explore Creative Studio');
+      tourPlayBtn.setAttribute('title', 'Explore Creative Studio');
     }
     if (tourCounterEl) {
       tourCounterEl.textContent = `${String(tourIdx + 1).padStart(2, '0')}/${String(CREATIVE_TOUR_ORDER.length).padStart(2, '0')}`;
@@ -1290,18 +1325,25 @@ async function bootstrap() {
   });
 
   tourPlayBtn?.addEventListener('click', () => {
-    if (tourOpen) {
+    if (tourOpen || isArtInterstitialRunning) return;
+    playArtTourInterstitial('Exploring the studio…', 'GUIDED STUDIO TOUR', () => {
+      if (!activeRoom) {
+        jumpCreativeTourSection(0);
+      } else {
+        const match = CREATIVE_TOUR_ORDER.findIndex((x) => x.id === activeRoom);
+        tourIdx = match >= 0 ? match : 0;
+        tourOpen = true;
+        syncTourUI();
+      }
+    });
+  });
+
+  tourExitBtn?.addEventListener('click', () => {
+    if (!tourOpen || isArtInterstitialRunning) return;
+    playArtTourInterstitial('Returning to the studio desk…', 'FREE EXPLORATION', () => {
       stopCreativeTour({ closePanel: true, resetIdx: false });
-      return;
-    }
-    if (!activeRoom) {
-      jumpCreativeTourSection(0);
-    } else {
-      const match = CREATIVE_TOUR_ORDER.findIndex((x) => x.id === activeRoom);
-      tourIdx = match >= 0 ? match : 0;
-      tourOpen = true;
-      syncTourUI();
-    }
+      closeFocusPanels();
+    });
   });
 
   cornerSummaryBtn?.addEventListener('click', () => {
