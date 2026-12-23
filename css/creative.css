@@ -1531,7 +1531,7 @@ a {
 
   .studio-focus-body,
   .studio-focus-panel--left.is-half-screen .studio-focus-body {
-    padding: 50px max(18px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+    padding: 62px max(18px, env(safe-area-inset-right)) max(30px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
     -webkit-overflow-scrolling: touch;
   }
 
@@ -1686,7 +1686,7 @@ a {
 }
 
 /* ==========================================================================
-   Art-Gaeo Chat Panel & Creative Corkboard Peer Reviews (Day + Night Mode)
+   Art-Gaeo Chat Panel (Right) & Creative Corkboard Peer Reviews (Left — Clears Top-Left Back Btn!)
    ========================================================================== */
 .studio-focus-panel.is-gaeo-chat .studio-focus-body,
 .studio-focus-panel.is-reviews-panel .studio-focus-body {
@@ -1696,6 +1696,10 @@ a {
   overflow: hidden;
   padding-top: 26px;
   padding-bottom: 22px;
+}
+
+.studio-focus-panel--left.is-reviews-panel .studio-focus-body {
+  padding-top: 88px;
 }
 
 .gaeo-chat-shell,
@@ -2173,15 +2177,15 @@ body.is-night .reviews-upload-btn {
   }
 
   .studio-focus-body,
-  .studio-focus-panel--left.is-half-screen .studio-focus-body,
-  .studio-focus-panel--right .studio-focus-body,
-  .studio-focus-panel--left .studio-focus-body {
-    padding: 46px 16px 26px 28px;
+  .studio-focus-panel--right .studio-focus-body {
+    padding: 28px 16px 26px 28px;
   }
 
   .studio-focus-panel--left .studio-focus-body,
-  .studio-focus-panel--left.is-half-screen .studio-focus-body {
-    padding: 46px 28px 26px max(16px, env(safe-area-inset-left));
+  .studio-focus-panel--left.is-half-screen .studio-focus-body,
+  .studio-focus-panel--left.is-compact-stack .studio-focus-body,
+  .studio-focus-panel--left.is-reviews-panel .studio-focus-body {
+    padding: 60px 28px 26px max(16px, env(safe-area-inset-left));
   }
 
   .focus-kicker {
@@ -2222,10 +2226,14 @@ body.is-night .reviews-upload-btn {
     font-size: 0.72rem;
   }
 
-  .studio-focus-panel.is-gaeo-chat .studio-focus-body,
-  .studio-focus-panel.is-reviews-panel .studio-focus-body {
-    padding-top: 12px;
+  .studio-focus-panel.is-gaeo-chat .studio-focus-body {
+    padding-top: 14px;
     padding-bottom: 12px;
+  }
+
+  .studio-focus-panel--left.is-reviews-panel .studio-focus-body {
+    padding-top: 60px;
+    padding-bottom: 14px;
   }
 
   .gaeo-security-badge {
