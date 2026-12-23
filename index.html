@@ -24,7 +24,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="css/creative.css?v=22" />
+  <link rel="stylesheet" href="css/creative.css?v=23" />
 
   <!-- Pinned Supabase, GSAP & Three.js -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
@@ -41,14 +41,22 @@
 
   <!-- Standalone Creative Portfolio Loading / Landing Screen -->
   <section class="creative-landing" id="creative-landing" aria-label="Welcome">
-    <div class="landing-torn-top" aria-hidden="true"></div>
-    <div class="landing-swatches" aria-hidden="true">
+    <div class="landing-backdrop" id="art-landing-backdrop" aria-hidden="true"></div>
+    <canvas class="landing-fluid-canvas" id="art-fluid-canvas" aria-hidden="true"></canvas>
+    <div class="landing-morph-btn" id="art-morph-btn" aria-hidden="true">
+      <span class="landing-morph-ripple"></span>
+      <span class="landing-morph-ripple landing-morph-ripple--2"></span>
+      <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>
+    </div>
+    <p class="landing-quote" id="art-landing-quote" aria-hidden="true">Where tactile craft meets living color.</p>
+    <div class="landing-torn-top" id="art-landing-torn" aria-hidden="true"></div>
+    <div class="landing-swatches" id="art-landing-swatches" aria-hidden="true">
       <span style="background:#2563eb"></span>
       <span style="background:#d9532f"></span>
       <span style="background:#1f8a5b"></span>
       <span style="background:#e5a928"></span>
     </div>
-    <div class="landing-inner">
+    <div class="landing-inner" id="art-landing-inner">
       <div class="landing-status" id="landing-status">PREPARING CREATIVE STUDIO&hellip;</div>
       <h1 class="landing-headline">Get to know Ricksmer?</h1>
       <div class="landing-sub">CREATIVE EDITION &middot; VISUAL DESIGN &amp; ART DIRECTION</div>
@@ -124,14 +132,30 @@
     <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
   </button>
 
-  <!-- Left Guided Tour Panel (Sleek Floating Cotton-Vellum Index — Appears in Play Mode) -->
-  <aside class="tour-panel" id="creative-tour-panel" aria-label="Guided Studio Tour" aria-hidden="true">
-    <div class="tour-panel-head">
-      <span class="tour-panel-kicker">STUDIO TOUR</span>
-      <span class="tour-panel-counter" id="creative-tour-counter">01 / 11</span>
+  <!-- Collapsible Top Guided Section Navigator + Per-Section Interactive Hint (Never Overlaps Side Panels!) -->
+  <nav class="tour-nav" id="creative-tour-panel" aria-label="Guided Section Navigator" aria-hidden="true">
+    <div class="tour-pill">
+      <button type="button" class="tour-step-btn" id="creative-tour-prev" aria-label="Previous Section" title="Previous Section">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+      </button>
+      <button type="button" class="tour-pill-trigger" id="creative-tour-trigger" aria-expanded="false" aria-controls="creative-tour-list">
+        <span class="tour-pill-swatch" id="creative-tour-swatch" aria-hidden="true"></span>
+        <span class="tour-pill-counter" id="creative-tour-counter">01/11</span>
+        <span class="tour-pill-title" id="creative-tour-title">Portfolio Book</span>
+        <svg class="tour-pill-chevron" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+      </button>
+      <button type="button" class="tour-step-btn" id="creative-tour-next" aria-label="Next Section" title="Next Section">
+        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18l6-6-6-6"/></svg>
+      </button>
     </div>
-    <div class="tour-panel-list" id="creative-tour-list"></div>
-  </aside>
+    <div class="tour-dropdown" id="creative-tour-dropdown">
+      <div class="tour-panel-list" id="creative-tour-list"></div>
+    </div>
+    <div class="tour-hint-pill" id="creative-tour-hint" role="status" aria-live="polite">
+      <span class="tour-hint-icon" aria-hidden="true">✦</span>
+      <span class="tour-hint-text" id="creative-tour-hint-text"></span>
+    </div>
+  </nav>
 
   <!-- Right-Corner Icon-Only Controls: Play/Stop Tour + Summary (Strictly 1 SVG Icon Per State!) -->
   <div class="corner-fab-bar" id="creative-corner-fab" aria-label="Studio Quick Actions">
@@ -225,6 +249,6 @@
   </section>
 
   <!-- Bootstrap -->
-  <script type="module" src="js/creative-main.js?v=26"></script>
+  <script type="module" src="js/creative-main.js?v=27"></script>
 </body>
 </html>
