@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=25';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=27';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=28';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -1078,9 +1078,7 @@ async function bootstrap() {
       landingActionsEl?.classList.add('is-ready');
     }
   });
-  if (artPeerReviews.length) {
-    studio?.setPeerReviewNote?.(artPeerReviews[0], 0, artPeerReviews.length, true);
-  }
+  // Keep corkboard sticky note on clean "Peer Notes & Reviews" cover until Peer Reviews section is opened!
 
   if (isStudioModelMode && window.parent && window.parent !== window) {
     portalVeil?.classList.add('is-cleared');

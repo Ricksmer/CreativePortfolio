@@ -4036,6 +4036,7 @@ export function initCreativeScene({
     if (!room) return;
     hoveredCorkCamTarget = null;
     focusedRoomId = roomId;
+    if (roomId !== 'reviews') setPeerReviewNote(null, 0, 0, true);
     isTransitioning = !instant;
     updateHover(null, false, false);
     if (roomId === 'gaeo') setArtGaeoMood('happy');
@@ -4073,6 +4074,7 @@ export function initCreativeScene({
     hoveredCorkCamTarget = null;
     focusedRoomId = null; hoveredDrawerCard = null; externalDrawerCard = null;
     resetCorkSeriesCovers();
+    setPeerReviewNote(null, 0, 0, true);
     isTransitioning = true;
     pinsLayerEl?.classList.remove('is-hidden');
     renderer.domElement.style.cursor = 'default';
