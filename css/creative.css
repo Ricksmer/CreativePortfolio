@@ -1723,7 +1723,38 @@ body.is-night .corner-icon-btn.is-playing {
 }
 
 body.is-watch-carousel-open .tour-nav {
-  bottom: max(168px, calc(158px + env(safe-area-inset-bottom)));
+  top: max(18px, env(safe-area-inset-top));
+  bottom: auto;
+  flex-direction: column-reverse;
+}
+
+body.is-watch-carousel-open .tour-dropdown {
+  top: calc(100% + 10px);
+  bottom: auto;
+  transform-origin: top center;
+  transform: translate3d(0, -14px, 0) scaleX(0.96) scaleY(0.84);
+  box-shadow: 0 20px 52px rgba(20, 22, 28, 0.2), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+}
+
+body.is-watch-carousel-open .tour-nav.is-expanded .tour-dropdown {
+  transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+}
+
+body.is-watch-carousel-open .tour-pill-chevron {
+  transform: rotate(180deg);
+}
+
+body.is-watch-carousel-open .tour-nav.is-expanded .tour-pill-chevron {
+  transform: rotate(0deg);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  body.is-watch-carousel-open .tour-tab-shell:hover .tour-dropdown {
+    transform: translate3d(0, 0, 0) scaleX(1) scaleY(1);
+  }
+  body.is-watch-carousel-open .tour-tab-shell:hover .tour-pill-chevron {
+    transform: rotate(0deg);
+  }
 }
 
 .tour-dock-row {
@@ -2488,7 +2519,8 @@ body.is-night .brand-spec-bar {
     gap: 5px;
   }
   body.is-watch-carousel-open .tour-nav {
-    bottom: max(136px, calc(128px + env(safe-area-inset-bottom)));
+    top: max(10px, env(safe-area-inset-top));
+    bottom: auto;
   }
   .tour-dock-row { gap: 7px; }
   .tour-circle-btn { width: 34px; height: 34px; }
