@@ -13,8 +13,8 @@ import {
   resolveUnifiedStudioUrl,
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
-} from './creative-data.js?v=22';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=22';
+} from './creative-data.js?v=23';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=23';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -49,17 +49,42 @@ function renderCardHtml(item, sectionKey, extraAttr = '') {
   const swatches = Array.isArray(item.palette) && item.palette.length
     ? `<div class="swatch-row">${item.palette.map((hex) => `<span class="swatch-chip" style="background:${esc(hex)}"></span>`).join('')}</div>`
     : '';
+  const brandSpec = sectionKey === 'branding' && (item.fonts || item.coverImage)
+    ? `
+      <div class="brand-spec-bar">
+        ${item.coverImage ? `<img class="brand-spec-logo" src="${esc(item.coverImage)}" alt="" loading="lazy" />` : ''}
+        <div class="brand-spec-type">
+          <span class="brand-spec-specimen">${esc(item.fonts?.specimen || `Aa · ${item.logoMark || 'ID'}`)}</span>
+          <span class="brand-spec-fonts">${esc([item.fonts?.display, item.fonts?.body].filter(Boolean).join(' + ') || 'Brand Typography')}</span>
+        </div>
+      </div>
+    `
+    : '';
+  const seriesWorks = sectionKey === 'pubmats' && Array.isArray(item.works) && item.works.length > 0
+    ? `
+      <div class="series-works-strip">
+        ${item.works.map((w, wi) => `
+          <div class="series-work-thumb" data-series-work="${esc(item.id)}:${wi}">
+            ${w.image ? `<img src="${esc(w.image)}" alt="${esc(w.title)}" loading="lazy" />` : ''}
+            <span>${esc(w.title)}</span>
+          </div>
+        `).join('')}
+      </div>
+    `
+    : '';
   return `
-    <button type="button" class="focus-work-card" data-open-plate="${sectionKey}:${esc(item.id)}" data-hover-item="${sectionKey}:${esc(item.id)}" ${extraAttr}>
-      <div class="work-card-kicker">${esc(item.kicker || item.year || '')}</div>
+    <div class="focus-work-card" role="button" tabindex="0" data-open-plate="${sectionKey}:${esc(item.id)}" data-hover-item="${sectionKey}:${esc(item.id)}" ${extraAttr}>
+      <div class="work-card-kicker">${esc(item.seriesCode ? `${item.seriesCode} · ` : '')}${esc(item.kicker || item.year || '')}</div>
       <div class="work-card-title">${esc(item.title)}</div>
+      ${brandSpec}
       ${swatches}
       <div class="work-card-sub">${esc(item.summary)}</div>
+      ${seriesWorks}
       <div class="work-card-foot">
-        <span>${esc(item.client || item.deliverables || 'View Plate')}</span>
+        <span>${esc(item.client || item.deliverables || 'View Series')}</span>
         <span>&#8599;</span>
       </div>
-    </button>
+    </div>
   `;
 }
 
@@ -193,7 +218,9 @@ async function bootstrap() {
   let activeRoom = null;
   let inStudio = false;
   let spreadIdx = 0;
+  let canvasSeriesIdx = 0;
   let canvasIdx = 0;
+  let artifactSeriesIdx = 0;
   let artifactIdx = 0;
   let watchIdx = 0;
   let watchFadeTimer = null;
@@ -268,14 +295,40 @@ async function bootstrap() {
     if (lbNextBtn) lbNextBtn.disabled = spreadIdx >= max;
   };
 
+  const getEditorialWorks = (sIdx = canvasSeriesIdx) => {
+    const seriesList = data.editorial || [];
+    const series = seriesList[sIdx] || seriesList[0];
+    if (!series) return { series: null, works: [] };
+    if (Array.isArray(series.works) && series.works.length) {
+      return {
+        series,
+        works: series.works.map((w) => ({
+          ...series,
+          id: w.id || series.id,
+          title: w.title || series.title,
+          summary: w.caption || series.summary,
+          coverImage: w.image ?? series.coverImage,
+          year: w.year || series.year
+        }))
+      };
+    }
+    return { series, works: [series] };
+  };
+
   const renderCanvasEaselPanel = () => {
-    const list = data.editorial || [];
-    const cur = list[canvasIdx % Math.max(list.length, 1)];
+    const seriesList = data.editorial || [];
+    const { series, works } = getEditorialWorks(canvasSeriesIdx);
+    const cur = works[canvasIdx % Math.max(works.length, 1)];
     return `
       <div class="focus-header">
-        <div class="focus-kicker">EDITORIAL &amp; PRINT PROOFS &middot; ${canvasIdx + 1} / ${list.length}</div>
-        <h2 class="focus-title">Editorial &amp; Prints</h2>
-        <p class="focus-hint">Flip through print proofs, event posters, and editorial layouts on the studio easel.</p>
+        <div class="focus-kicker">${esc(series?.seriesCode || 'POSTER SERIES')} &middot; SHEET ${(canvasIdx % Math.max(works.length, 1)) + 1} / ${Math.max(works.length, 1)}</div>
+        <h2 class="focus-title">Posters &amp; Prints</h2>
+        <p class="focus-hint">Switch ring-bound poster series below, then flip through every sheet on the easel.</p>
+      </div>
+      <div class="series-tabs-row">
+        ${seriesList.map((s, si) => `
+          <button type="button" class="series-tab-chip ${si === canvasSeriesIdx ? 'is-active' : ''}" data-canvas-series="${si}">${esc(s.seriesCode || `0${si + 1}`)} · ${esc(s.title.split('·')[0].trim())}</button>
+        `).join('')}
       </div>
       <div class="focus-icon-pager">
         <button type="button" class="icon-circle-btn" data-canvas-flip="-1" aria-label="Previous Canvas Sheet">
@@ -285,39 +338,78 @@ async function bootstrap() {
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
         </button>
       </div>
-      ${cur ? `<div class="focus-card-stack" style="margin-bottom:18px;">${renderCardHtml(cur, 'editorial')}</div>` : ''}
+      ${series ? `<div class="focus-card-stack" style="margin-bottom:14px;">${renderCardHtml(series, 'editorial')}</div>` : ''}
       <div class="focus-card-stack">
-        ${list.map((it, i) => `
-          <button type="button" class="focus-work-card ${i === canvasIdx ? 'is-active' : ''}" data-canvas-jump="${i}" style="padding:12px 14px;">
-            <div class="work-card-kicker">SHEET 0${i + 1} &middot; ${esc(it.year || '2026')}</div>
-            <div class="work-card-title" style="margin-bottom:0;font-size:0.9rem;">${esc(it.title)}</div>
+        ${works.map((w, i) => `
+          <button type="button" class="focus-work-card ${i === canvasIdx ? 'is-active' : ''}" data-canvas-jump="${i}" style="padding:11px 14px;">
+            <div class="work-card-kicker">SHEET 0${i + 1} &middot; ${esc(w.year || '2026')}</div>
+            <div class="work-card-title" style="margin-bottom:2px;font-size:0.88rem;">${esc(w.title)}</div>
+            <div class="work-card-sub" style="margin-bottom:0;font-size:0.74rem;">${esc(w.summary)}</div>
           </button>
         `).join('')}
       </div>
     `;
   };
 
+  const getArtifactWorks = (sIdx = artifactSeriesIdx) => {
+    const seriesList = data.artifacts || [];
+    const series = seriesList[sIdx] || seriesList[0];
+    if (!series) return { series: null, works: [] };
+    if (Array.isArray(series.works) && series.works.length) {
+      return {
+        series,
+        works: series.works.map((w) => ({
+          ...series,
+          id: w.id || series.id,
+          title: w.title || series.title,
+          summary: w.caption || series.summary,
+          coverImage: w.image ?? series.coverImage,
+          year: w.year || series.year
+        }))
+      };
+    }
+    return { series, works: [series] };
+  };
+
   const renderArtifactCardsPanel = () => {
-    const list = data.artifacts || [];
-    const cur = list[artifactIdx % Math.max(list.length, 1)];
+    const seriesList = data.artifacts || [];
+    const { series, works } = getArtifactWorks(artifactSeriesIdx);
+    const cur = works[artifactIdx % Math.max(works.length, 1)];
     return `
       <div class="focus-header">
-        <div class="focus-kicker">ARTIFACT CARD STACK &middot; ${(artifactIdx % Math.max(list.length, 1)) + 1} / ${list.length}</div>
-        <h2 class="focus-title">Visual Artifacts</h2>
-        <p class="focus-hint">Click the 3D card stack or press swap to cycle the front artifact card cleanly to the back.</p>
+        <div class="focus-kicker">RING-BOUND CARD SERIES &middot; ${(artifactIdx % Math.max(works.length, 1)) + 1} / ${Math.max(works.length, 1)}</div>
+        <h2 class="focus-title">Assets &amp; Components</h2>
+        <p class="focus-hint">Switch series tabs to load another ring-bound deck, then click the stack or swap button.</p>
+      </div>
+      <div class="series-tabs-row">
+        ${seriesList.map((s, si) => `
+          <button type="button" class="series-tab-chip ${si === artifactSeriesIdx ? 'is-active' : ''}" data-artifact-series="${si}">${esc(s.seriesCode || `0${si + 1}`)} · ${esc(s.title.split('·')[0].trim())}</button>
+        `).join('')}
       </div>
       <div class="focus-icon-pager">
         <button type="button" class="icon-circle-btn" data-swap-artifact="1" aria-label="Swap Top Card to Back">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
         </button>
       </div>
-      ${cur ? `<div class="focus-card-stack">${renderCardHtml(cur, 'artifacts')}</div>` : ''}
+      ${series ? `<div class="focus-card-stack" style="margin-bottom:14px;">${renderCardHtml(series, 'artifacts')}</div>` : ''}
+      ${cur ? `
+        <div class="focus-card-stack">
+          ${works.map((w, wi) => `
+            <div class="focus-work-card ${wi === (artifactIdx % Math.max(works.length, 1)) ? 'is-active' : ''}" style="padding:11px 14px;cursor:default;">
+              <div class="work-card-kicker">CARD 0${wi + 1} &middot; ${esc(w.year || '2026')}</div>
+              <div class="work-card-title" style="margin-bottom:2px;font-size:0.86rem;">${esc(w.title)}</div>
+              <div class="work-card-sub" style="margin-bottom:0;font-size:0.74rem;">${esc(w.summary)}</div>
+            </div>
+          `).join('')}
+        </div>
+      ` : ''}
     `;
   };
 
   const openFocusPanels = (roomId) => {
     activeRoom = roomId;
     document.body.classList.toggle('is-gaeo-open', roomId === 'gaeo');
+    document.body.classList.toggle('is-watch-carousel-open', roomId === 'watch');
     setAccent(roomId);
     topbarEl?.classList.add('is-receded');
     tornRailEl?.classList.add('is-hidden');
@@ -599,35 +691,35 @@ async function bootstrap() {
       const half = Math.ceil(list.length / 2);
       leftContentEl.innerHTML = `
         <div class="focus-header">
-          <div class="focus-kicker">CORKBOARD MOODBOARD</div>
-          <h2 class="focus-title">Pubmats</h2>
-          <p class="focus-hint">Hover a campaign to lift its pinned poster on the corkboard.</p>
+          <div class="focus-kicker">CORKBOARD SERIES STACKS</div>
+          <h2 class="focus-title">Pubmat Series</h2>
+          <p class="focus-hint">Hover a series or any thumbnail inside it to peel its cover on the corkboard.</p>
         </div>
         <div class="focus-card-stack">${list.slice(0, half).map((it) => renderCardHtml(it, 'pubmats')).join('')}</div>
       `;
       rightContentEl.innerHTML = `
         <div class="focus-header">
-          <div class="focus-kicker">VISUAL CAMPAIGNS</div>
-          <h2 class="focus-title">Publications</h2>
-          <p class="focus-hint">Community campaigns, institutional releases, and startup pitch visuals.</p>
+          <div class="focus-kicker">EVENTS &amp; CAMPAIGNS</div>
+          <h2 class="focus-title">Series Archive</h2>
+          <p class="focus-hint">Grouped campaign stacks — click any series to inspect every piece in full view.</p>
         </div>
         <div class="focus-card-stack">${list.slice(half).map((it) => renderCardHtml(it, 'pubmats')).join('')}</div>
       `;
       leftPanelEl?.classList.add('is-open');
       rightPanelEl?.classList.add('is-open');
-      if (list[0]) studio?.previewPubmat(list[0].id);
+      if (list[0]) studio?.previewPubmat(list[0].id, list[0].works?.[0] || null);
       return;
     }
 
     if (roomId === 'stack') {
       const designTools = CREATIVE_DRAWER_TOOLS.filter((t) => t.group === 'DESIGN');
       const motionTools = CREATIVE_DRAWER_TOOLS.filter((t) => t.group === 'MOTION');
-      const renderChips = (arr) => `<div class="tool-chip-grid">${arr.map((t) => `<div class="tool-chip"><img src="https://cdn.simpleicons.org/${t.slug}/14161c" alt="" onerror="this.style.display='none'" /><span>${esc(t.name)}</span></div>`).join('')}</div>`;
+      const renderChips = (arr) => `<div class="tool-chip-grid">${arr.map((t) => `<div class="tool-chip" data-hover-tool="${esc(t.name)}"><img src="https://cdn.simpleicons.org/${t.slug}/14161c" alt="" onerror="this.style.display='none'" /><span>${esc(t.name)}</span></div>`).join('')}</div>`;
       leftContentEl.innerHTML = `
         <div class="focus-header">
           <div class="focus-kicker">BACK ROW · DESIGN</div>
           <h2 class="focus-title">Visual Suite</h2>
-          <p class="focus-hint">Hover the 3D tool cards inside the open drawer to lift them.</p>
+          <p class="focus-hint">Hover any chip here or 3D card inside the drawer to levitate it.</p>
         </div>
         ${renderChips(designTools)}
       `;
@@ -665,11 +757,15 @@ async function bootstrap() {
       canvasIdx = 0;
       rightContentEl.innerHTML = renderCanvasEaselPanel();
       rightPanelEl?.classList.add('is-open', 'is-wide-single');
-      if (data.editorial?.[0]) studio?.flipCanvasSheet(data.editorial[0], true);
+      const { works } = getEditorialWorks(canvasSeriesIdx);
+      if (works[0]) studio?.flipCanvasSheet(works[0], true);
       return;
     }
 
     if (roomId === 'artifacts') {
+      const { series } = getArtifactWorks(artifactSeriesIdx);
+      if (series) studio?.setArtifactSeries?.(series);
+      artifactIdx = 0;
       rightContentEl.innerHTML = renderArtifactCardsPanel();
       rightPanelEl?.classList.add('is-open', 'is-wide-single');
       return;
@@ -692,7 +788,7 @@ async function bootstrap() {
     }
 
     const singleMap = {
-      branding: { kicker: 'PANTONE SWATCH DECK', title: 'Brand Systems', hint: 'Hover a brand system to shift the 3D Pantone fan blades to its palette.', list: data.branding || [] },
+      branding: { kicker: 'COLOR · TYPOGRAPHY · LOGO DECK', title: 'Brand Systems', hint: 'Hover a brand system to update the 3D fan strips with its colors, typography, and logo mark.', list: data.branding || [] },
       motion: { kicker: 'STYLUS & DRAWING PAD', title: 'Motion & Reels', hint: 'Hover a piece to preview its kinetic color rhythm on the desk pad.', list: data.motion || [] }
     };
     const cfg = singleMap[roomId];
@@ -713,7 +809,7 @@ async function bootstrap() {
     if (artGaeoTimer) { clearTimeout(artGaeoTimer); artGaeoTimer = null; }
     if (activeRoom === 'gaeo') studio?.setArtGaeoMood?.('idle');
     activeRoom = null;
-    document.body.classList.remove('is-gaeo-open');
+    document.body.classList.remove('is-gaeo-open', 'is-watch-carousel-open');
     stopCreativeTour({ closePanel: true, resetIdx: true });
     topbarEl?.classList.remove('is-receded');
     tornRailEl?.classList.remove('is-hidden');
@@ -734,19 +830,40 @@ async function bootstrap() {
     setAccent(sectionKey);
     if (plateBreadcrumb) plateBreadcrumb.textContent = `${sectionKey.toUpperCase()} // ${item.title.toUpperCase()}`;
 
+    const seriesGalleryHtml = Array.isArray(item.works) && item.works.length > 0
+      ? `
+        <div class="plate-series-gallery">
+          ${item.works.map((w) => `
+            <figure class="plate-series-card">
+              ${w.image ? `<img src="${esc(w.image)}" alt="${esc(w.title)}" loading="lazy" />` : ''}
+              <figcaption class="plate-series-card-meta">
+                <strong>${esc(w.title)}</strong>
+                <span>${esc(w.caption || '')}</span>
+              </figcaption>
+            </figure>
+          `).join('')}
+        </div>
+      `
+      : '';
+    const brandTypeHtml = item.fonts
+      ? `<div class="plate-meta-cell"><span>TYPOGRAPHY</span><strong>${esc([item.fonts.display, item.fonts.body].filter(Boolean).join(' · '))}</strong></div>`
+      : '';
+
     plateContent.innerHTML = `
       <header class="plate-masthead">
-        <div class="plate-kicker">${esc(item.kicker || item.year)}</div>
+        <div class="plate-kicker">${esc(item.seriesCode ? `${item.seriesCode} · ` : '')}${esc(item.kicker || item.year)}</div>
         <h1 class="plate-title">${esc(item.title)}</h1>
         <p class="plate-lead">${esc(item.summary)}</p>
       </header>
       <div class="plate-specimen">
         ${item.coverImage ? `<img src="${esc(item.coverImage)}" alt="${esc(item.title)}" />` : `<canvas id="plate-swiss-canvas" width="960" height="600"></canvas>`}
       </div>
+      ${seriesGalleryHtml}
       <div class="plate-body">${(item.body || []).map((p) => `<p>${esc(p)}</p>`).join('')}</div>
       <div class="plate-meta-grid">
         <div class="plate-meta-cell"><span>CLIENT / CONTEXT</span><strong>${esc(item.client || 'Ricksmer Studio')}</strong></div>
         <div class="plate-meta-cell"><span>YEAR</span><strong>${esc(item.year || '2026')}</strong></div>
+        ${brandTypeHtml}
         <div class="plate-meta-cell"><span>DELIVERABLES</span><strong>${esc(item.deliverables || 'Visual Direction')}</strong></div>
       </div>
     `;
@@ -766,28 +883,56 @@ async function bootstrap() {
   const wirePanelContainer = (el) => {
     if (!el) return;
     el.addEventListener('click', (e) => {
+      const seriesWorkThumb = e.target.closest('[data-series-work]');
+      if (seriesWorkThumb) {
+        e.stopPropagation();
+        const [sid, wIdxStr] = seriesWorkThumb.dataset.seriesWork.split(':');
+        const series = (data.pubmats || []).find((x) => x.id === sid);
+        const work = series?.works?.[parseInt(wIdxStr, 10)];
+        if (series) studio?.previewPubmat(series.id, work || null);
+        return;
+      }
+      const cSeriesBtn = e.target.closest('[data-canvas-series]');
+      if (cSeriesBtn) {
+        canvasSeriesIdx = parseInt(cSeriesBtn.dataset.canvasSeries, 10) || 0;
+        canvasIdx = 0;
+        const { works } = getEditorialWorks(canvasSeriesIdx);
+        rightContentEl.innerHTML = renderCanvasEaselPanel();
+        if (works[0]) studio?.flipCanvasSheet(works[0], false);
+        return;
+      }
       const flipBtn = e.target.closest('[data-canvas-flip]');
       if (flipBtn) {
-        const list = data.editorial || [];
-        if (!list.length) return;
+        const { works } = getEditorialWorks(canvasSeriesIdx);
+        if (!works.length) return;
         const delta = parseInt(flipBtn.dataset.canvasFlip, 10);
-        canvasIdx = (canvasIdx + delta + list.length) % list.length;
+        canvasIdx = (canvasIdx + delta + works.length) % works.length;
         rightContentEl.innerHTML = renderCanvasEaselPanel();
-        studio?.flipCanvasSheet(list[canvasIdx], false);
+        studio?.flipCanvasSheet(works[canvasIdx], false);
         return;
       }
       const jumpBtn = e.target.closest('[data-canvas-jump]');
       if (jumpBtn) {
-        const list = data.editorial || [];
+        const { works } = getEditorialWorks(canvasSeriesIdx);
         canvasIdx = parseInt(jumpBtn.dataset.canvasJump, 10) || 0;
         rightContentEl.innerHTML = renderCanvasEaselPanel();
-        if (list[canvasIdx]) studio?.flipCanvasSheet(list[canvasIdx], false);
+        if (works[canvasIdx]) studio?.flipCanvasSheet(works[canvasIdx], false);
+        return;
+      }
+      const aSeriesBtn = e.target.closest('[data-artifact-series]');
+      if (aSeriesBtn) {
+        artifactSeriesIdx = parseInt(aSeriesBtn.dataset.artifactSeries, 10) || 0;
+        artifactIdx = 0;
+        const { series } = getArtifactWorks(artifactSeriesIdx);
+        if (series) studio?.setArtifactSeries?.(series);
+        rightContentEl.innerHTML = renderArtifactCardsPanel();
         return;
       }
       const swapBtn = e.target.closest('[data-swap-artifact]');
       if (swapBtn) {
+        const { works } = getArtifactWorks(artifactSeriesIdx);
         const nextIdx = studio?.swapArtifactCard();
-        artifactIdx = typeof nextIdx === 'number' ? nextIdx : (artifactIdx + 1) % Math.max((data.artifacts || []).length, 1);
+        artifactIdx = typeof nextIdx === 'number' ? nextIdx : (artifactIdx + 1) % Math.max(works.length, 1);
         rightContentEl.innerHTML = renderArtifactCardsPanel();
         return;
       }
@@ -797,14 +942,32 @@ async function bootstrap() {
       openPlate(sec, id);
     });
     el.addEventListener('pointerover', (e) => {
+      const toolChip = e.target.closest('[data-hover-tool]');
+      if (toolChip) {
+        studio?.hoverDrawerTool?.(toolChip.dataset.hoverTool);
+        return;
+      }
+      const thumb = e.target.closest('[data-series-work]');
+      if (thumb) {
+        const [sid, wIdxStr] = thumb.dataset.seriesWork.split(':');
+        const series = (data.pubmats || []).find((x) => x.id === sid);
+        const work = series?.works?.[parseInt(wIdxStr, 10)];
+        if (series) studio?.previewPubmat(series.id, work || null);
+        return;
+      }
       const btn = e.target.closest('[data-hover-item]');
       if (!btn) return;
       const [sec, id] = btn.dataset.hoverItem.split(':');
       const item = (data[sec] || []).find((x) => x.id === id);
       if (!item) return;
-      if (sec === 'pubmats') studio?.previewPubmat(item.id);
-      if (sec === 'branding') studio?.previewBrandPalette(item.palette);
+      if (sec === 'pubmats') studio?.previewPubmat(item.id, item.works?.[0] || null);
+      if (sec === 'branding') studio?.previewBrandPalette(item);
       if (sec === 'motion') studio?.previewMotion(item);
+    });
+    el.addEventListener('pointerout', (e) => {
+      if (e.target.closest('[data-hover-tool]') && !e.relatedTarget?.closest?.('[data-hover-tool]')) {
+        studio?.hoverDrawerTool?.(null);
+      }
     });
   };
   wirePanelContainer(leftContentEl);
@@ -904,20 +1067,34 @@ async function bootstrap() {
   });
 
   // =========================================================================
-  // Guided Studio Navigator (Collapsible Top Pill + Per-Section Hints — Zero Auto-Flip!)
+  // Guided Studio Navigator (Bottom Fluid Dock · Upward Expand · Icons + Captions · Heat-Map Ripple!)
   // =========================================================================
+  const ART_NAV_ICONS = {
+    monograph: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>',
+    pubmats: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="4" height="5" rx="0.5"/><rect x="13" y="7" width="4" height="4" rx="0.5"/><rect x="7" y="14" width="10" height="3" rx="0.5"/></svg>',
+    editorial: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="14" rx="1.5"/><path d="M9 17l-2 4"/><path d="M15 17l2 4"/><path d="M12 17v4"/></svg>',
+    branding: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="13.5" cy="6.5" r="0.8" fill="currentColor"/><circle cx="17.5" cy="10.5" r="0.8" fill="currentColor"/><circle cx="8.5" cy="7.5" r="0.8" fill="currentColor"/><circle cx="6.5" cy="12.5" r="0.8" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.5-.75 1.5-1.5 0-.39-.15-.74-.39-1.01-.23-.26-.38-.61-.38-.99 0-.83.67-1.5 1.5-1.5H16c3.31 0 6-2.69 6-6 0-4.96-4.49-9-10-9z"/></svg>',
+    motion: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><polygon points="10 8.5 16 12 10 15.5 10 8.5"/></svg>',
+    artifacts: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="6" width="14" height="14" rx="2"/><path d="M8 6V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-2"/></svg>',
+    stack: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    reviews: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    watch: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="6"/><polyline points="12 9 12 12 14 13.5"/><path d="M9 2h6l1 4H8l1-4z"/><path d="M8 18h8l-1 4H9l-1-4z"/></svg>',
+    contact: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+    coffee: '<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>'
+  };
+
   const CREATIVE_TOUR_ORDER = [
-    { id: 'monograph', label: 'Portfolio Book', accent: '#14161c', hint: 'Use the left & right arrows to flip through spreads and studio notes.' },
-    { id: 'pubmats', label: 'Pubmats & Campaigns', accent: '#2563eb', hint: 'Hover any campaign on either side to lift its pinned poster · click to open.' },
-    { id: 'editorial', label: 'Editorial & Prints', accent: '#d9532f', hint: 'Use the flip arrows or sheet list on the right to turn easel proofs.' },
-    { id: 'branding', label: 'Brand Systems', accent: '#1f8a5b', hint: 'Hover a brand system on the right to shift the 3D Pantone swatches.' },
-    { id: 'motion', label: 'Motion & Reels', accent: '#e5a928', hint: 'Hover any motion piece to preview its live rhythm on the desk pad.' },
-    { id: 'artifacts', label: 'Visual Artifacts', accent: '#be4b6d', hint: 'Click the 3D card stack or swap button to cycle artifact cards cleanly.' },
-    { id: 'stack', label: 'Creative Suite', accent: '#0ea5e9', hint: 'Hover the 3D tool cards inside the open oak drawer to lift and inspect.' },
-    { id: 'reviews', label: 'Peer Reviews', accent: '#d97706', hint: 'Click any note to preview on the corkboard, or tap + Add Review to pin yours.' },
-    { id: 'watch', label: 'Dev Portfolio', accent: '#6366f1', hint: 'Drag the watch hologram to spin · click "View Dev Portfolio" to walk through the door.' },
-    { id: 'contact', label: 'Contact', accent: '#7c3aed', hint: 'Click the floating Rubik’s Cube on the right to compose an email directly.' },
-    { id: 'coffee', label: 'Buy Me a Coffee', accent: '#b45309', hint: 'Click the studio espresso button on the right to support creative builds.' }
+    { id: 'monograph', label: 'Portfolio Book', caption: 'Creative Overview', accent: '#14161c', hint: 'Use the left & right arrows to flip through spreads and studio notes.' },
+    { id: 'pubmats', label: 'Pubmat Series', caption: 'Pinned Corkboard Stacks', accent: '#2563eb', hint: 'Hover any series or thumbnail to peel its cover on the corkboard · click for full gallery.' },
+    { id: 'editorial', label: 'Posters & Prints', caption: 'Ring-Bound Easel Series', accent: '#d9532f', hint: 'Switch poster series tabs and flip sheets right on the ring-bound studio easel.' },
+    { id: 'branding', label: 'Brand Systems', caption: 'Color, Type & Logos', accent: '#1f8a5b', hint: 'Hover a brand system to update the 3D fan strips with its palette, fonts, and logo mark.' },
+    { id: 'motion', label: 'Motion & Reels', caption: 'Kinetic & WebGL Works', accent: '#e5a928', hint: 'Hover any motion piece to preview its live rhythm on the desk pad.' },
+    { id: 'artifacts', label: 'Assets & Cards', caption: 'Game Art & UI Systems', accent: '#be4b6d', hint: 'Switch ring-bound asset series tabs, then click the card stack or swap button.' },
+    { id: 'stack', label: 'Creative Suite', caption: 'Design & Motion Tools', accent: '#0ea5e9', hint: 'Hover any tool chip or 3D card inside the oak drawer to levitate and inspect.' },
+    { id: 'reviews', label: 'Peer Reviews', caption: 'Corkboard Sticky Notes', accent: '#d97706', hint: 'Click any note to preview on the corkboard, or tap + Add Review to pin yours.' },
+    { id: 'watch', label: 'Dev Portfolio', caption: 'Watch Hologram Doorway', accent: '#6366f1', hint: 'Drag the watch hologram to spin · click "View Dev Portfolio" to walk through the door.' },
+    { id: 'contact', label: 'Contact', caption: 'Floating Rubik’s Cube', accent: '#7c3aed', hint: 'Click the floating Rubik’s Cube on the right to compose an email directly.' },
+    { id: 'coffee', label: 'Buy Me a Coffee', caption: 'Studio Espresso', accent: '#b45309', hint: 'Click the studio espresso button on the right to support creative builds.' }
   ];
 
   const PLAY_ICON_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" aria-hidden="true"><polygon points="7,5 19,12 7,19"/></svg>';
@@ -927,7 +1104,8 @@ async function bootstrap() {
   const tourListEl = document.getElementById('creative-tour-list');
   const tourCounterEl = document.getElementById('creative-tour-counter');
   const tourTitleEl = document.getElementById('creative-tour-title');
-  const tourSwatchEl = document.getElementById('creative-tour-swatch');
+  const tourCaptionEl = document.getElementById('creative-tour-caption');
+  const tourIconEl = document.getElementById('creative-tour-icon');
   const tourTriggerEl = document.getElementById('creative-tour-trigger');
   const tourPrevEl = document.getElementById('creative-tour-prev');
   const tourNextEl = document.getElementById('creative-tour-next');
@@ -937,6 +1115,40 @@ async function bootstrap() {
 
   let tourOpen = false;
   let tourIdx = 0;
+
+  // Fluid watery heat-map droplet ripple on Art navigation interactions
+  const spawnArtFluidRipple = (originEl, dir = 1) => {
+    if (!originEl || !window.gsap) return;
+    originEl.classList.remove('is-fluid-pulse');
+    void originEl.offsetWidth;
+    originEl.classList.add('is-fluid-pulse');
+    setTimeout(() => originEl.classList.remove('is-fluid-pulse'), 850);
+
+    const rect = originEl.getBoundingClientRect();
+    const ox = rect.left + rect.width * 0.5;
+    const oy = rect.top + rect.height * 0.5;
+    for (let i = 0; i < 4; i++) {
+      const d = document.createElement('span');
+      d.className = 'art-fluid-drop';
+      d.style.left = `${ox - 7}px`;
+      d.style.top = `${oy - 7}px`;
+      document.body.appendChild(d);
+      window.gsap.fromTo(
+        d,
+        { opacity: 0.78, scaleX: 1.35, scaleY: 0.72, x: 0, y: 0 },
+        {
+          opacity: 0,
+          scaleX: 0.4,
+          scaleY: 1.45,
+          x: dir * (24 + i * 14) + (Math.random() - 0.5) * 18,
+          y: -14 - Math.random() * 24,
+          duration: 0.58 + i * 0.08,
+          ease: 'power2.out',
+          onComplete: () => d.remove()
+        }
+      );
+    }
+  };
 
   const setCreativeDropdownExpanded = (expanded) => {
     tourPanelEl?.classList.toggle('is-expanded', !!expanded);
@@ -955,7 +1167,11 @@ async function bootstrap() {
       tourCounterEl.textContent = `${String(tourIdx + 1).padStart(2, '0')}/${String(CREATIVE_TOUR_ORDER.length).padStart(2, '0')}`;
     }
     if (tourTitleEl && item) tourTitleEl.textContent = item.label;
-    if (tourSwatchEl && item) tourSwatchEl.style.background = item.accent;
+    if (tourCaptionEl && item) tourCaptionEl.textContent = item.caption;
+    if (tourIconEl && item) {
+      tourIconEl.innerHTML = ART_NAV_ICONS[item.id] || '';
+      tourIconEl.style.color = item.accent;
+    }
     if (tourHintTextEl && item) tourHintTextEl.textContent = item.hint;
     tourPanelEl?.classList.toggle('is-open', tourOpen);
     tourPanelEl?.setAttribute('aria-hidden', tourOpen ? 'false' : 'true');
@@ -975,20 +1191,25 @@ async function bootstrap() {
     syncTourUI();
   }
 
-  const jumpCreativeTourSection = (idx) => {
+  const jumpCreativeTourSection = (idx, dir = 1, srcEl = tourTriggerEl) => {
     const total = CREATIVE_TOUR_ORDER.length;
     tourIdx = ((idx % total) + total) % total;
     tourOpen = true;
     setCreativeDropdownExpanded(false);
     syncTourUI();
+    spawnArtFluidRipple(srcEl, dir);
     studio?.focusRoom(CREATIVE_TOUR_ORDER[tourIdx].id);
   };
 
   if (tourListEl) {
     tourListEl.innerHTML = CREATIVE_TOUR_ORDER.map((item, i) => `
       <button type="button" class="tour-item-btn" data-tour-idx="${i}" style="--tour-accent:${item.accent}">
-        <span class="tour-item-swatch" aria-hidden="true"></span>
-        <span class="tour-item-label">${esc(item.label)}</span>
+        <span class="tour-item-icon" aria-hidden="true">${ART_NAV_ICONS[item.id] || ''}</span>
+        <span class="tour-item-copy">
+          <span class="tour-item-label">${esc(item.label)}</span>
+          <span class="tour-item-cap">${esc(item.caption)}</span>
+        </span>
+        <span class="tour-item-idx">${String(i + 1).padStart(2, '0')}</span>
       </button>
     `).join('');
 
@@ -997,7 +1218,7 @@ async function bootstrap() {
       if (!btn) return;
       const picked = parseInt(btn.dataset.tourIdx, 10);
       if (Number.isNaN(picked) || !CREATIVE_TOUR_ORDER[picked]) return;
-      jumpCreativeTourSection(picked);
+      jumpCreativeTourSection(picked, picked >= tourIdx ? 1 : -1, tourTriggerEl);
     });
   }
 
@@ -1005,16 +1226,17 @@ async function bootstrap() {
     e.stopPropagation();
     const next = !tourPanelEl?.classList.contains('is-expanded');
     setCreativeDropdownExpanded(next);
+    if (next) spawnArtFluidRipple(tourTriggerEl, 0);
   });
 
   tourPrevEl?.addEventListener('click', (e) => {
     e.stopPropagation();
-    jumpCreativeTourSection(tourIdx - 1);
+    jumpCreativeTourSection(tourIdx - 1, -1, tourPrevEl);
   });
 
   tourNextEl?.addEventListener('click', (e) => {
     e.stopPropagation();
-    jumpCreativeTourSection(tourIdx + 1);
+    jumpCreativeTourSection(tourIdx + 1, 1, tourNextEl);
   });
 
   document.addEventListener('click', (e) => {

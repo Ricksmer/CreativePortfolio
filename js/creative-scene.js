@@ -198,39 +198,54 @@ function createBalancedEnv(THREE, renderer) {
   return rt;
 }
 
-// Subtle Architectural Linen-Grid & Herringbone Patterned Plaster Wall
+// Subtle Architectural Linen-Grid & Plaster Wall (Color + Subtle Bump Relief!)
 function createPatternedWallTexture(THREE, maxAniso) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 512;
   const ctx = c.getContext('2d');
   ctx.fillStyle = '#ddd4c6';
   ctx.fillRect(0, 0, 512, 512);
 
-  // Subtle architectural drafting wallpaper grid + diagonal fine linen weave
-  ctx.strokeStyle = 'rgba(110, 96, 80, 0.085)';
+  // Subtle architectural drafting wallpaper grid
+  ctx.strokeStyle = 'rgba(110, 96, 80, 0.095)';
   ctx.lineWidth = 1;
   for (let i = 0; i <= 512; i += 64) {
     ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, 512); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(512, i); ctx.stroke();
   }
-  // Tiny subtle architectural crosshair dots at intersections
-  ctx.fillStyle = 'rgba(104, 90, 74, 0.14)';
+  ctx.fillStyle = 'rgba(104, 90, 74, 0.16)';
   for (let y = 0; y < 512; y += 64) {
-    for (let x = 0; x < 512; x += 64) {
-      ctx.fillRect(x - 1, y - 1, 2.5, 2.5);
-    }
+    for (let x = 0; x < 512; x += 64) ctx.fillRect(x - 1, y - 1, 2.5, 2.5);
   }
-  // Organic plaster micro-grain
-  for (let i = 0; i < 3600; i++) {
-    const a = 0.015 + Math.random() * 0.024;
-    ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,250,242,${a})` : `rgba(90,78,64,${a})`;
-    ctx.fillRect(Math.random() * 512, Math.random() * 512, 2 + Math.random() * 3, 2 + Math.random() * 3);
+  // Organic lime-plaster stipple & fine vertical linen fibers
+  for (let i = 0; i < 6200; i++) {
+    const a = 0.018 + Math.random() * 0.032;
+    ctx.fillStyle = Math.random() > 0.5 ? `rgba(255,250,242,${a})` : `rgba(88,74,58,${a})`;
+    ctx.fillRect(Math.random() * 512, Math.random() * 512, 1.5 + Math.random() * 3.2, 1.5 + Math.random() * 3.2);
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-  tex.repeat.set(3.2, 2.4);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAniso;
-  return tex;
+  for (let i = 0; i < 220; i++) {
+    ctx.fillStyle = 'rgba(95, 82, 66, 0.03)';
+    ctx.fillRect(Math.random() * 512, 0, 1, 512);
+  }
+
+  const bc = document.createElement('canvas'); bc.width = 256; bc.height = 256;
+  const bctx = bc.getContext('2d');
+  bctx.fillStyle = '#808080'; bctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 5500; i++) {
+    const v = 104 + Math.floor(Math.random() * 48);
+    bctx.fillStyle = `rgb(${v},${v},${v})`;
+    bctx.fillRect(Math.random() * 256, Math.random() * 256, 2, 2);
+  }
+
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(3.2, 2.4);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = maxAniso;
+
+  const bumpMap = new THREE.CanvasTexture(bc);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(6, 4.5);
+  return { map, bumpMap };
 }
 
 function createTiledFloorTexture(THREE, maxAniso) {
@@ -263,21 +278,219 @@ function createWarmOakTexture(THREE, maxAniso) {
   const c = document.createElement('canvas'); c.width = 1024; c.height = 512;
   const ctx = c.getContext('2d');
   const g = ctx.createLinearGradient(0, 0, 1024, 0);
-  g.addColorStop(0, '#c69e6f'); g.addColorStop(0.5, '#d2ad80'); g.addColorStop(1, '#bd9465');
+  g.addColorStop(0, '#c69e6f'); g.addColorStop(0.5, '#d3ae81'); g.addColorStop(1, '#bd9465');
   ctx.fillStyle = g; ctx.fillRect(0, 0, 1024, 512);
-  for (let i = 0; i < 260; i++) {
+  // Subtle plank seams + fine oak woodgrain + open wood pores
+  for (let p = 1; p < 5; p++) {
+    ctx.fillStyle = 'rgba(84, 52, 24, 0.11)';
+    ctx.fillRect(0, Math.round((p * 512) / 5), 1024, 2);
+  }
+  for (let i = 0; i < 360; i++) {
     const y = Math.random() * 512;
-    ctx.strokeStyle = `rgba(104, 68, 34, ${0.06 + Math.random() * 0.1})`;
-    ctx.lineWidth = 1 + Math.random() * 2.4;
+    ctx.strokeStyle = i % 3 === 0 ? `rgba(255, 236, 208, ${0.06 + Math.random() * 0.08})` : `rgba(96, 62, 28, ${0.07 + Math.random() * 0.12})`;
+    ctx.lineWidth = 0.8 + Math.random() * 2.4;
     ctx.beginPath();
     ctx.moveTo(0, y);
-    ctx.bezierCurveTo(320, y + (Math.random() - 0.5) * 14, 700, y + (Math.random() - 0.5) * 14, 1024, y);
+    ctx.bezierCurveTo(320, y + (Math.random() - 0.5) * 16, 700, y + (Math.random() - 0.5) * 16, 1024, y);
     ctx.stroke();
   }
-  const tex = new THREE.CanvasTexture(c);
-  tex.colorSpace = THREE.SRGBColorSpace;
-  tex.anisotropy = maxAniso;
-  return tex;
+  for (let i = 0; i < 2400; i++) {
+    ctx.fillStyle = 'rgba(84, 52, 24, 0.12)';
+    ctx.fillRect(Math.random() * 1024, Math.random() * 512, 6 + Math.random() * 16, 1);
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = maxAniso;
+
+  const bc = document.createElement('canvas'); bc.width = 512; bc.height = 256;
+  const bctx = bc.getContext('2d');
+  bctx.fillStyle = '#808080'; bctx.fillRect(0, 0, 512, 256);
+  for (let i = 0; i < 320; i++) {
+    const y = Math.random() * 256;
+    const v = 96 + Math.floor(Math.random() * 64);
+    bctx.strokeStyle = `rgb(${v},${v},${v})`;
+    bctx.lineWidth = 1 + Math.random() * 1.8;
+    bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(512, y + (Math.random() - 0.5) * 6); bctx.stroke();
+  }
+  const bumpMap = new THREE.CanvasTexture(bc);
+  return { map, bumpMap };
+}
+
+function createWalnutWoodTexture(THREE, maxAniso) {
+  const c = document.createElement('canvas'); c.width = 512; c.height = 512;
+  const ctx = c.getContext('2d');
+  const g = ctx.createLinearGradient(0, 0, 512, 0);
+  g.addColorStop(0, '#6e4f34'); g.addColorStop(0.5, '#7e5d40'); g.addColorStop(1, '#65462d');
+  ctx.fillStyle = g; ctx.fillRect(0, 0, 512, 512);
+  for (let i = 0; i < 280; i++) {
+    const y = Math.random() * 512;
+    ctx.strokeStyle = i % 4 === 0 ? 'rgba(218, 178, 134, 0.08)' : `rgba(42, 24, 12, ${0.09 + Math.random() * 0.14})`;
+    ctx.lineWidth = 0.8 + Math.random() * 2.2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(170, y + (Math.random() - 0.5) * 14, 340, y + (Math.random() - 0.5) * 14, 512, y);
+    ctx.stroke();
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = maxAniso;
+
+  const bc = document.createElement('canvas'); bc.width = 256; bc.height = 256;
+  const bctx = bc.getContext('2d');
+  bctx.fillStyle = '#808080'; bctx.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 220; i++) {
+    const y = Math.random() * 256;
+    const v = 90 + Math.floor(Math.random() * 72);
+    bctx.strokeStyle = `rgb(${v},${v},${v})`;
+    bctx.beginPath(); bctx.moveTo(0, y); bctx.lineTo(256, y + (Math.random() - 0.5) * 4); bctx.stroke();
+  }
+  const bumpMap = new THREE.CanvasTexture(bc);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  return { map, bumpMap };
+}
+
+function createWovenFabricTexture(THREE, maxAniso, baseHex, weaveDark, weaveLight, rep = 4) {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = baseHex; ctx.fillRect(0, 0, 256, 256);
+  for (let y = 0; y < 256; y += 4) {
+    ctx.fillStyle = y % 8 === 0 ? weaveDark : weaveLight;
+    ctx.fillRect(0, y, 256, 1.5);
+  }
+  for (let x = 0; x < 256; x += 4) {
+    ctx.fillStyle = x % 8 === 0 ? weaveDark : weaveLight;
+    ctx.fillRect(x, 0, 1.5, 256);
+  }
+  const map = new THREE.CanvasTexture(c);
+  map.wrapS = map.wrapT = THREE.RepeatWrapping;
+  map.repeat.set(rep, rep);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = maxAniso;
+  const bumpMap = new THREE.CanvasTexture(c);
+  bumpMap.wrapS = bumpMap.wrapT = THREE.RepeatWrapping;
+  bumpMap.repeat.set(rep, rep);
+  return { map, bumpMap };
+}
+
+// Cohesive Editorial Top Cover Sheet for Corkboard Series Stacks (Displayed when outside Pubmats!)
+function drawCorkSeriesCover(ctx, w, h, series, idx) {
+  const pal = Array.isArray(series?.palette) && series.palette.length ? series.palette : ['#2563eb', '#d9532f', '#1f8a5b', '#e5a928'];
+  const count = Array.isArray(series?.works) ? series.works.length : 1;
+
+  // Warm tactile cotton cover card
+  ctx.fillStyle = '#fbf7ef';
+  ctx.fillRect(0, 0, w, h);
+
+  // Fine paper fibers
+  for (let i = 0; i < 650; i++) {
+    ctx.fillStyle = i % 2 === 0 ? 'rgba(92,78,60,0.035)' : 'rgba(255,255,255,0.22)';
+    ctx.fillRect(Math.random() * w, Math.random() * h, 2, 2);
+  }
+
+  // Outer editorial hairline frame
+  ctx.strokeStyle = 'rgba(20, 22, 28, 0.16)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(22, 22, w - 44, h - 44);
+
+  // Top color series ribbon
+  const swW = (w - 48) / Math.min(pal.length, 4);
+  pal.slice(0, 4).forEach((hex, ci) => {
+    ctx.fillStyle = hex;
+    ctx.fillRect(24 + ci * swW, 24, swW + 0.5, 16);
+  });
+
+  // Series code + work count pill
+  ctx.fillStyle = '#6c7280';
+  ctx.font = '700 18px "Space Mono", monospace';
+  ctx.fillText(series?.seriesCode || `SERIES 0${idx + 1}`, 40, 82);
+
+  ctx.fillStyle = pal[0] || '#2563eb';
+  ctx.font = '700 16px "Space Mono", monospace';
+  ctx.fillText(`${count} ${count === 1 ? 'PIECE' : 'PIECES'} · STACK`, 40, 110);
+
+  // Subtle geometric editorial emblem
+  ctx.save();
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = pal[0];
+  ctx.beginPath();
+  ctx.arc(w - 92, h * 0.42, 62, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = pal[1] || pal[0];
+  ctx.fillRect(w - 134, h * 0.44, 84, 52);
+  ctx.restore();
+
+  // Large bold series title (auto-wrapped cleanly!)
+  ctx.fillStyle = '#14161c';
+  ctx.font = '800 34px "Plus Jakarta Sans", sans-serif';
+  const words = String(series?.title || 'Campaign Series').split(/\s+/);
+  let line = '';
+  let y = Math.round(h * 0.42);
+  const maxW = w - 82;
+  for (let i = 0; i < words.length; i++) {
+    const test = line ? `${line} ${words[i]}` : words[i];
+    if (ctx.measureText(test).width > maxW && line) {
+      ctx.fillText(line, 40, y);
+      line = words[i];
+      y += 42;
+    } else {
+      line = test;
+    }
+  }
+  if (line) ctx.fillText(line, 40, y);
+
+  // Client / Organization caption
+  ctx.fillStyle = '#4a505e';
+  ctx.font = '600 17px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(String(series?.client || 'Ricksmer Studio').slice(0, 34), 40, h - 88);
+
+  // Bottom index bar
+  ctx.strokeStyle = 'rgba(20, 22, 28, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(40, h - 62); ctx.lineTo(w - 40, h - 62); ctx.stroke();
+
+  ctx.fillStyle = '#7c8291';
+  ctx.font = '700 14px "Space Mono", monospace';
+  ctx.fillText(`ARCHIVE FOLDER · ${series?.year || '2026'}`, 40, h - 38);
+}
+
+// Brand Spec Strip Texture (Color Block + Hex + Typography Aa Specimen + Logo Mark!)
+function drawBrandStripCanvas(ctx, w, h, hex, brand, bladeIdx) {
+  ctx.fillStyle = '#faf6ef';
+  ctx.fillRect(0, 0, w, h);
+
+  // Left solid Pantone color swatch block (52% of strip)
+  ctx.fillStyle = hex || '#2563eb';
+  ctx.fillRect(0, 0, Math.round(w * 0.52), h);
+
+  // Subtle hex label inside color edge
+  ctx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+  ctx.font = '700 20px "Space Mono", monospace';
+  ctx.fillText(String(hex || '#2563EB').toUpperCase(), 18, h - 18);
+
+  // Right editorial brand spec area: Typography Aa + Font Name + Logo Mark Badge!
+  const rx = Math.round(w * 0.55);
+  const fonts = brand?.fonts || { display: 'Plus Jakarta Sans', body: 'Inter', specimen: 'Aa' };
+  const mark = brand?.logoMark || String(brand?.title || 'RC').slice(0, 3).toUpperCase();
+
+  ctx.fillStyle = '#14161c';
+  ctx.font = '800 32px "Plus Jakarta Sans", sans-serif';
+  ctx.fillText(bladeIdx % 2 === 0 ? 'Aa' : mark, rx, 44);
+
+  ctx.fillStyle = '#4a505e';
+  ctx.font = '700 15px "Space Mono", monospace';
+  const subLabel = bladeIdx % 2 === 0
+    ? String(fonts.display || 'Display').slice(0, 14)
+    : String(fonts.body || 'Body').slice(0, 14);
+  ctx.fillText(subLabel, rx, 70);
+
+  // Crisp accent dot + brand index mark on far right
+  ctx.fillStyle = hex || '#2563eb';
+  ctx.fillRect(w - 28, 16, 12, h - 32);
+
+  ctx.strokeStyle = 'rgba(20, 22, 28, 0.14)';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(1, 1, w - 2, h - 2);
 }
 
 function createCorkTexture(THREE, maxAniso) {
@@ -1432,12 +1645,17 @@ export function initCreativeScene({
   spotHazeMesh.userData.skipOutline = true;
   scene.add(spotHazeMesh);
 
-  // Balanced Mid-Tone Materials
-  const wallTex = createPatternedWallTexture(THREE, maxAniso);
-  const matWall = new THREE.MeshStandardMaterial({ map: wallTex, roughness: 0.92, metalness: 0.0 });
-  const matWainscot = new THREE.MeshStandardMaterial({ color: 0xc8beae, roughness: 0.84, metalness: 0.02 });
-  const matOak = new THREE.MeshStandardMaterial({ map: createWarmOakTexture(THREE, maxAniso), roughness: 0.54, metalness: 0.04 });
-  const matWalnut = new THREE.MeshStandardMaterial({ color: 0x7b5b3e, roughness: 0.58, metalness: 0.04 });
+  // Balanced Mid-Tone Textured PBR Materials (Noticeable Subtle Wood, Plaster, Felt & Acoustic Fabric!)
+  const wallPbr = createPatternedWallTexture(THREE, maxAniso);
+  const oakPbr = createWarmOakTexture(THREE, maxAniso);
+  const walnutPbr = createWalnutWoodTexture(THREE, maxAniso);
+  const feltPbr = createWovenFabricTexture(THREE, maxAniso, '#262b34', 'rgba(12,14,18,0.28)', 'rgba(255,255,255,0.06)', 6);
+  const speakerFabricPbr = createWovenFabricTexture(THREE, maxAniso, '#efe6d6', 'rgba(112,96,76,0.2)', 'rgba(255,255,255,0.24)', 5);
+
+  const matWall = new THREE.MeshStandardMaterial({ map: wallPbr.map, bumpMap: wallPbr.bumpMap, bumpScale: 0.008, roughness: 0.92, metalness: 0.0 });
+  const matWainscot = new THREE.MeshStandardMaterial({ color: 0xc8beae, bumpMap: wallPbr.bumpMap, bumpScale: 0.005, roughness: 0.84, metalness: 0.02 });
+  const matOak = new THREE.MeshStandardMaterial({ map: oakPbr.map, bumpMap: oakPbr.bumpMap, bumpScale: 0.009, roughness: 0.56, metalness: 0.04 });
+  const matWalnut = new THREE.MeshStandardMaterial({ map: walnutPbr.map, bumpMap: walnutPbr.bumpMap, bumpScale: 0.010, roughness: 0.60, metalness: 0.04 });
   const matCharcoal = new THREE.MeshStandardMaterial({ color: 0x2b3038, roughness: 0.48, metalness: 0.38 });
   const matSteel = new THREE.MeshStandardMaterial({ color: 0xc2c9d4, roughness: 0.28, metalness: 0.86 });
   const matBrass = new THREE.MeshStandardMaterial({ color: 0xcba155, roughness: 0.3, metalness: 0.82 });
@@ -1540,7 +1758,7 @@ export function initCreativeScene({
   artSpeakerGroup.rotation.y = Math.PI / 2 - 0.24;
   shelfGroup.add(artSpeakerGroup);
 
-  const matSpkCream = new THREE.MeshStandardMaterial({ color: 0xf2eadc, roughness: 0.44, metalness: 0.06 });
+  const matSpkCream = new THREE.MeshStandardMaterial({ map: speakerFabricPbr.map, bumpMap: speakerFabricPbr.bumpMap, bumpScale: 0.008, roughness: 0.72, metalness: 0.04 });
   const matSpkTerra = new THREE.MeshStandardMaterial({ color: 0xd95b38, roughness: 0.42, metalness: 0.08 });
   const matSpkCobalt = new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.42, metalness: 0.08 });
   const artSpkLedMat = new THREE.MeshStandardMaterial({
@@ -1926,35 +2144,76 @@ export function initCreativeScene({
   });
 
   const corkPosters = new Map();
+  // 4 Clearly Separated Pinned Paper Series Stacks (Cohesive Top Cover Paper at Rest -> Actual Pubmats when Inside Section!)
   const posterSlots = [
-    { x: -0.66, y: 0.14, w: 0.56, h: 0.72, rot: -0.03, tape: '#60a5fa' },
-    { x: -0.02, y: 0.06, w: 0.62, h: 0.80, rot: 0.015, tape: '#f59e0b' },
-    { x: 0.68, y: 0.12, w: 0.54, h: 0.70, rot: 0.03, tape: '#ef4444' },
-    { x: -0.58, y: -0.40, w: 0.44, h: 0.34, rot: 0.025, tape: '#10b981' }
+    { x: -0.72, y: 0.26, w: 0.54, h: 0.56, rot: -0.028, tape: '#60a5fa' },
+    { x: -0.04, y: 0.28, w: 0.54, h: 0.56, rot: 0.016, tape: '#f59e0b' },
+    { x: 0.64, y: 0.25, w: 0.54, h: 0.56, rot: 0.028, tape: '#ef4444' },
+    { x: -0.44, y: -0.34, w: 0.54, h: 0.48, rot: -0.015, tape: '#10b981' }
   ];
   const pubmatItems = data?.pubmats || [];
+  const matStackPaper = new THREE.MeshStandardMaterial({ color: 0xf4eee4, roughness: 0.92 });
+  const matStackPaperTint = new THREE.MeshStandardMaterial({ color: 0xe8dfd1, roughness: 0.94 });
+
   posterSlots.forEach((slot, idx) => {
-    const item = pubmatItems[idx] || pubmatItems[0];
+    const series = pubmatItems[idx] || pubmatItems[0];
     const pCanvas = document.createElement('canvas');
     pCanvas.width = 512; pCanvas.height = Math.round(512 * (slot.h / slot.w));
     const pCtx = pCanvas.getContext('2d');
     const pTex = new THREE.CanvasTexture(pCanvas);
     pTex.colorSpace = THREE.SRGBColorSpace; pTex.anisotropy = maxAniso;
-    const repaint = () => { drawSwissEditorialPoster(pCtx, pCanvas.width, pCanvas.height, item, repaint); pTex.needsUpdate = true; };
-    repaint();
+
+    const drawCover = () => {
+      drawCorkSeriesCover(pCtx, pCanvas.width, pCanvas.height, series, idx);
+      pTex.needsUpdate = true;
+    };
+    const drawWork = (workObj) => {
+      const renderItem = workObj
+        ? { ...series, title: workObj.title || series?.title, coverImage: workObj.image ?? series?.coverImage, year: workObj.year || series?.year }
+        : series;
+      const repaint = () => { drawSwissEditorialPoster(pCtx, pCanvas.width, pCanvas.height, renderItem, repaint); pTex.needsUpdate = true; };
+      repaint();
+    };
+    drawCover();
 
     const pHolder = new THREE.Group();
-    pHolder.position.set(slot.x, slot.y, 0.022); pHolder.rotation.z = slot.rot; corkGroup.add(pHolder);
+    pHolder.position.set(slot.x, slot.y, 0.024); pHolder.rotation.z = slot.rot; corkGroup.add(pHolder);
+
+    // Physical stacked backing papers pinned underneath the top cover sheet (makes every series look like a real grouped stack!)
+    const backingSheets = [
+      { ox: -0.022, oy: -0.024, oz: -0.015, rz: 0.042, mat: matStackPaperTint },
+      { ox: 0.018, oy: -0.015, oz: -0.010, rz: -0.032, mat: matStackPaper },
+      { ox: -0.010, oy: -0.008, oz: -0.005, rz: 0.018, mat: matStackPaperTint }
+    ];
+    backingSheets.forEach((bs) => {
+      const sheet = new THREE.Mesh(new THREE.BoxGeometry(slot.w, slot.h, 0.004), bs.mat);
+      sheet.position.set(bs.ox, bs.oy, bs.oz);
+      sheet.rotation.z = bs.rz;
+      sheet.castShadow = true;
+      sheet.userData.skipOutline = true;
+      pHolder.add(sheet);
+    });
+
     const pMesh = new THREE.Mesh(new THREE.BoxGeometry(slot.w, slot.h, 0.006), new THREE.MeshStandardMaterial({ map: pTex, roughness: 0.86 }));
     pMesh.castShadow = true; pMesh.userData.skipOutline = true; pHolder.add(pMesh);
 
-    const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.16, 0.044), new THREE.MeshStandardMaterial({ color: slot.tape, transparent: true, opacity: 0.72, roughness: 0.6 }));
-    tape.position.set(0, slot.h / 2 - 0.005, 0.006); tape.rotation.z = (idx % 2 === 0 ? -0.08 : 0.07); tape.userData.skipOutline = true; pHolder.add(tape);
+    const tape = new THREE.Mesh(new THREE.PlaneGeometry(0.15, 0.04), new THREE.MeshStandardMaterial({ color: slot.tape, transparent: true, opacity: 0.78, roughness: 0.6 }));
+    tape.position.set(0, slot.h / 2 - 0.004, 0.007); tape.rotation.z = (idx % 2 === 0 ? -0.07 : 0.06); tape.userData.skipOutline = true; pHolder.add(tape);
 
-    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.015, 12, 12), idx % 2 === 0 ? matBrass : matSteel);
-    pinHead.position.set(slot.w * 0.34, slot.h * 0.42, 0.014); pinHead.userData.skipOutline = true; pHolder.add(pinHead);
-    if (item?.id) corkPosters.set(item.id, { group: pHolder, baseZ: 0.022 });
+    const pinHead = new THREE.Mesh(new THREE.SphereGeometry(0.016, 12, 12), idx % 2 === 0 ? matBrass : matSteel);
+    pinHead.position.set(slot.w * 0.34, slot.h * 0.40, 0.016); pinHead.userData.skipOutline = true; pHolder.add(pinHead);
+    if (series?.id) corkPosters.set(series.id, { group: pHolder, baseZ: 0.024, drawCover, drawWork, showingWork: false });
   });
+
+  const resetCorkSeriesCovers = () => {
+    activeCorkId = null;
+    corkPosters.forEach((p) => {
+      if (p.showingWork) {
+        p.drawCover();
+        p.showingWork = false;
+      }
+    });
+  };
 
   // Decorative pink top sticky note on corkboard
   const topPinkNote = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.17, 0.004), new THREE.MeshStandardMaterial({ color: '#f7b2b2', roughness: 0.9 }));
@@ -2068,7 +2327,10 @@ export function initCreativeScene({
   const drawerBottom = new THREE.Mesh(new THREE.BoxGeometry(dW, 0.032, dD), matWalnut);
   drawerBottom.position.set(0, -dH / 2 + 0.016, 0); drawerBottom.castShadow = true; drawerGroup.add(drawerBottom);
 
-  const drawerFeltLiner = new THREE.Mesh(new THREE.BoxGeometry(dW - 0.08, 0.03, dD - 0.08), new THREE.MeshStandardMaterial({ color: 0x262b34, roughness: 0.92 }));
+  const drawerFeltLiner = new THREE.Mesh(
+    new THREE.BoxGeometry(dW - 0.08, 0.03, dD - 0.08),
+    new THREE.MeshStandardMaterial({ map: feltPbr.map, bumpMap: feltPbr.bumpMap, bumpScale: 0.007, roughness: 0.94 })
+  );
   drawerFeltLiner.position.set(0, 0.015, 0); drawerFeltLiner.userData.skipOutline = true; drawerGroup.add(drawerFeltLiner);
 
   // Thick solid left, right & back walnut walls rising around the tool tray!
@@ -2153,10 +2415,21 @@ export function initCreativeScene({
   easelBaseSheet.draw(curEaselItem);
 
   const easelBackBoard = new THREE.Mesh(
-    new THREE.BoxGeometry(0.42, 0.52, 0.014),
+    new THREE.BoxGeometry(0.42, 0.52, 0.016),
     [matWalnut, matWalnut, matWalnut, matWalnut, new THREE.MeshStandardMaterial({ map: easelBaseSheet.tex, roughness: 0.85 }), matWalnut]
   );
   easelBackBoard.position.set(0, 0.39, 0.008); easelBackBoard.rotation.x = -0.18; easelBackBoard.castShadow = true; easelGroup.add(easelBackBoard);
+
+  // Subtle multi-sheet stack edges + Upper-Right Metallic Ring Binder holding the poster series together!
+  const easelUnderSheet = new THREE.Mesh(new THREE.BoxGeometry(0.424, 0.522, 0.008), matStackPaper);
+  easelUnderSheet.position.set(0.004, 0.386, -0.002); easelUnderSheet.rotation.x = -0.18; easelUnderSheet.userData.skipOutline = true; easelGroup.add(easelUnderSheet);
+  const easelGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.013, 0.0035, 10, 20), matBrass);
+  easelGrommet.position.set(0.175, 0.606, -0.022); easelGrommet.rotation.x = -0.18; easelGrommet.userData.skipOutline = true; easelGroup.add(easelGrommet);
+  const easelBinderRing = new THREE.Mesh(new THREE.TorusGeometry(0.030, 0.0055, 12, 26), matSteel);
+  easelBinderRing.position.set(0.192, 0.622, -0.020);
+  easelBinderRing.rotation.set(0.35, 0.68, -0.25);
+  easelBinderRing.userData.skipOutline = true;
+  easelGroup.add(easelBinderRing);
 
   // Hinged top-mounted flipping canvas leaf (curls up & over the easel top bar!)
   const canvasFlipPivot = new THREE.Group();
@@ -2222,36 +2495,82 @@ export function initCreativeScene({
   artLeanPivot.rotation.x = -0.44; // Leaning upright facing directly toward the camera!
   artCardsGroup.add(artLeanPivot);
 
-  const artList = (data?.artifacts || []).slice(0, 4);
+  const initialArtSeries = data?.artifacts?.[0] || null;
+  const resolveSeriesCards = (seriesItem) => {
+    if (Array.isArray(seriesItem?.works) && seriesItem.works.length) {
+      return seriesItem.works.slice(0, 4).map((w) => ({
+        ...seriesItem,
+        id: w.id || seriesItem.id,
+        title: w.title || seriesItem.title,
+        coverImage: w.image ?? seriesItem.coverImage,
+        year: w.year || seriesItem.year
+      }));
+    }
+    return (data?.artifacts || []).slice(0, 4);
+  };
+  const artList = resolveSeriesCards(initialArtSeries);
   const artRestOffsets = [
-    { x: 0.012, y: 0.008, rot: 0.04 },
-    { x: -0.010, y: 0.005, rot: -0.02 },
-    { x: 0.008, y: -0.006, rot: 0.018 },
-    { x: -0.008, y: 0.004, rot: -0.012 }
+    { x: 0.010, y: 0.006, rot: 0.025 },
+    { x: -0.008, y: 0.004, rot: -0.018 },
+    { x: 0.007, y: -0.005, rot: 0.015 },
+    { x: -0.006, y: 0.003, rot: -0.01 }
   ];
 
-  const artCardMeshes = artList.map((item, idx) => {
+  // Upper-Right Metallic Ring Binder clipped through the tilted Artifact Card Series stack!
+  const cardRingGroup = new THREE.Group();
+  cardRingGroup.position.set(0.195, 0.132, 0.032);
+  artLeanPivot.add(cardRingGroup);
+  const cardBinderRing = new THREE.Mesh(new THREE.TorusGeometry(0.032, 0.006, 12, 28), matSteel);
+  cardBinderRing.rotation.set(0.28, 0.88, -0.18);
+  cardBinderRing.userData.skipOutline = true;
+  cardRingGroup.add(cardBinderRing);
+  const cardGrommet = new THREE.Mesh(new THREE.TorusGeometry(0.011, 0.003, 8, 18), matBrass);
+  cardGrommet.position.set(-0.012, -0.012, 0.022);
+  cardGrommet.userData.skipOutline = true;
+  cardRingGroup.add(cardGrommet);
+
+  const artCardSlots = Array.from({ length: 4 }, (_, idx) => {
+    const item = artList[idx] || artList[0];
     const c = document.createElement('canvas'); c.width = 512; c.height = 360;
     const ctx = c.getContext('2d');
     const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
-    const repaint = () => { drawSwissEditorialPoster(ctx, 512, 360, item, repaint); tex.needsUpdate = true; };
-    repaint();
-    // Upright card box: front (+Z) shows artwork facing directly toward the camera!
+    const paint = (it) => {
+      const targetIt = it || item;
+      const repaint = () => { drawSwissEditorialPoster(ctx, 512, 360, targetIt, repaint); tex.needsUpdate = true; };
+      repaint();
+    };
+    paint(item);
     const mesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.46, 0.32, 0.011),
       [matCeramic, matCeramic, matCeramic, matCeramic, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.62 }), matWalnut]
     );
     const ro = artRestOffsets[idx] || { x: 0, y: 0, rot: 0 };
-    mesh.position.set(ro.x, ro.y, (artList.length - 1 - idx) * 0.015);
+    mesh.position.set(ro.x, ro.y, (3 - idx) * 0.014);
     mesh.rotation.z = ro.rot;
     mesh.castShadow = true;
+    mesh.visible = idx < artList.length;
     artLeanPivot.add(mesh);
-    return mesh;
+    return { mesh, paint };
   });
+  const artCardMeshes = artCardSlots.map((s) => s.mesh);
 
-  let artOrder = artCardMeshes.map((_, i) => i);
+  let artOrder = artList.map((_, i) => i);
   let swappingArtIdx = -1;
   const artAnim = { spread: 0 };
+
+  const setArtifactSeries = (seriesItem) => {
+    const cards = resolveSeriesCards(seriesItem);
+    swappingArtIdx = -1;
+    artOrder = cards.map((_, i) => i);
+    artCardSlots.forEach((slot, idx) => {
+      if (idx < cards.length) {
+        slot.mesh.visible = true;
+        slot.paint(cards[idx]);
+      } else {
+        slot.mesh.visible = false;
+      }
+    });
+  };
 
   const swapArtifactCard = () => {
     if (swappingArtIdx !== -1 || artOrder.length < 2) return artOrder[0] || 0;
@@ -2400,31 +2719,52 @@ export function initCreativeScene({
   });
 
   // =========================================================================
-  // 9. PANTONE COLOR SWATCH FAN (`branding` — Front-Left of Cutting Mat)
+  // 9. BRAND SYSTEMS SWATCH FAN (`branding` — Color + Typography Aa + Logo Mark Strips!)
   // =========================================================================
   const fanGroup = new THREE.Group();
   fanGroup.position.set(-0.76, DESK_Y + 0.014, -0.22);
   fanGroup.rotation.y = 0.24;
   scene.add(fanGroup);
 
+  const defaultBrand = data?.branding?.[0] || {
+    title: 'GDGoC CIT-U',
+    logoMark: '<GDG>',
+    palette: ['#ea4335', '#4285f4', '#34a853', '#fbbc05'],
+    fonts: { display: 'Google Sans', body: 'Inter', specimen: 'Aa <GDG>' }
+  };
   const defaultSwatches = ['#2563eb', '#3b82f6', '#1f8a5b', '#10b981', '#e5a928', '#d9532f', '#be4b6d', '#2b3038'];
   const fanBlades = defaultSwatches.map((hex, idx) => {
-    const bp = new THREE.Group(); bp.position.set(-0.13, idx * 0.004, 0); fanGroup.add(bp);
-    const mat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55 });
-    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.0035, 0.078), mat);
-    blade.position.set(0.13, 0, 0); blade.castShadow = true; bp.add(blade);
-    return { pivot: bp, mat, idx };
+    const bp = new THREE.Group(); bp.position.set(-0.13, idx * 0.0044, 0); fanGroup.add(bp);
+    const c = document.createElement('canvas'); c.width = 384; c.height = 104;
+    const ctx = c.getContext('2d');
+    const tex = new THREE.CanvasTexture(c); tex.colorSpace = THREE.SRGBColorSpace; tex.anisotropy = maxAniso;
+    drawBrandStripCanvas(ctx, 384, 104, (defaultBrand.palette || defaultSwatches)[idx % (defaultBrand.palette?.length || 8)], defaultBrand, idx);
+    tex.needsUpdate = true;
+    const sideMat = new THREE.MeshStandardMaterial({ color: hex, roughness: 0.55 });
+    const topMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.48 });
+    const blade = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.0038, 0.082), [sideMat, sideMat, topMat, sideMat, sideMat, sideMat]);
+    blade.position.set(0.14, 0, 0); blade.castShadow = true; bp.add(blade);
+    return { pivot: bp, sideMat, ctx, tex, idx };
   });
-  const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.011, 0.011, 0.042, 16), matBrass);
-  rivet.position.set(-0.13, 0.016, 0); fanGroup.add(rivet);
+  const rivet = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.046, 16), matBrass);
+  rivet.position.set(-0.13, 0.018, 0); fanGroup.add(rivet);
 
-  registerInteractive('branding', fanGroup, [0.46, 0.14, 0.34], [0, 0.05, 0], (h, f) => {
-    const spread = 0.13 + h * 0.04 + f * 0.12;
+  registerInteractive('branding', fanGroup, [0.48, 0.14, 0.36], [0, 0.05, 0], (h, f) => {
+    const spread = 0.13 + h * 0.04 + f * 0.14;
     fanBlades.forEach(({ pivot, idx }) => { pivot.rotation.y += ((idx - 3.5) * spread - pivot.rotation.y) * 0.14; });
   });
-  const previewBrandPalette = (pal) => {
-    const list = Array.isArray(pal) && pal.length ? pal : defaultSwatches;
-    fanBlades.forEach(({ mat, idx }) => mat.color.set(list[idx % list.length]));
+  const previewBrandPalette = (palOrBrand) => {
+    const isObj = palOrBrand && !Array.isArray(palOrBrand) && typeof palOrBrand === 'object';
+    const brand = isObj ? palOrBrand : defaultBrand;
+    const list = isObj
+      ? (Array.isArray(brand.palette) && brand.palette.length ? brand.palette : defaultSwatches)
+      : (Array.isArray(palOrBrand) && palOrBrand.length ? palOrBrand : defaultSwatches);
+    fanBlades.forEach(({ sideMat, ctx, tex, idx }) => {
+      const hex = list[idx % list.length];
+      sideMat.color.set(hex);
+      drawBrandStripCanvas(ctx, 384, 104, hex, brand, idx);
+      tex.needsUpdate = true;
+    });
   };
 
   // =========================================================================
@@ -3151,6 +3491,7 @@ export function initCreativeScene({
   let hoveredRoomId = null;
   let hoveredWindow = false;
   let hoveredDrawerCard = null;
+  let externalDrawerCard = null;
   let focusedRoomId = null;
   let isTransitioning = false;
   let isPortalRunning = false;
@@ -3415,7 +3756,8 @@ export function initCreativeScene({
   function resetCamera() {
     if (modelMode) return;
     const prev = focusedRoomId;
-    focusedRoomId = null; activeCorkId = null; hoveredDrawerCard = null;
+    focusedRoomId = null; hoveredDrawerCard = null; externalDrawerCard = null;
+    resetCorkSeriesCovers();
     isTransitioning = true;
     pinsLayerEl?.classList.remove('is-hidden');
     renderer.domElement.style.cursor = 'default';
@@ -3823,13 +4165,21 @@ export function initCreativeScene({
 
     if (!modelMode) {
       if (focusedRoomId === 'stack') {
-        drawerCardMeshes.forEach((card) => {
-          const target = card === hoveredDrawerCard ? 1 : 0;
+        const activeCard = hoveredDrawerCard || externalDrawerCard;
+        drawerCardMeshes.forEach((card, idx) => {
+          const target = card === activeCard ? 1 : 0;
           card.userData.hoverVal += (target - card.userData.hoverVal) * 0.16;
           const hv = card.userData.hoverVal;
-          card.position.y = card.userData.baseY + hv * 0.08;
-          card.position.z = card.userData.baseZ + hv * 0.02;
-          card.rotation.x = hv * 0.65;
+          const floatBob = hv > 0.02 ? Math.sin(t * 4.4 + idx * 0.65) * 0.012 * hv : 0;
+          card.position.y = card.userData.baseY + hv * 0.14 + floatBob;
+          card.position.z = card.userData.baseZ + hv * 0.036;
+          card.rotation.x = hv * 0.72;
+          card.rotation.z = hv > 0.02 ? Math.sin(t * 3.1 + idx) * 0.045 * hv : 0;
+          const topMat = Array.isArray(card.material) ? card.material[2] : null;
+          if (topMat && topMat.emissive) {
+            topMat.emissive.setHex(0x38bdf8);
+            topMat.emissiveIntensity = hv * 0.22;
+          }
         });
       }
 
@@ -3947,11 +4297,33 @@ export function initCreativeScene({
     setNotebookSpread,
     flipCanvasSheet,
     swapArtifactCard,
+    setArtifactSeries,
     setWatchSlide,
     setPeerReviewNote,
     setArtGaeoMood,
     toggleSpeakerMusic,
-    previewPubmat: (id) => { activeCorkId = id || null; },
+    hoverDrawerTool: (toolName) => {
+      if (!toolName) { externalDrawerCard = null; return; }
+      const q = String(toolName).toLowerCase().replace(/[^a-z0-9]/g, '');
+      externalDrawerCard = drawerCardMeshes.find((m) => {
+        const n = String(m.userData.tool?.name || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const s = String(m.userData.tool?.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return n === q || s === q || n.includes(q) || q.includes(n);
+      }) || null;
+    },
+    previewPubmat: (seriesId, workObj = null) => {
+      if (!seriesId) { resetCorkSeriesCovers(); return; }
+      activeCorkId = seriesId;
+      corkPosters.forEach((p, id) => {
+        if (id === seriesId) {
+          p.drawWork(workObj);
+          p.showingWork = true;
+        } else if (p.showingWork) {
+          p.drawCover();
+          p.showingWork = false;
+        }
+      });
+    },
     previewBrandPalette,
     previewMotion: (item) => motionPad.setItem(item),
     pause: () => { isPaused = true; if (rafId) { cancelAnimationFrame(rafId); rafId = null; } },
