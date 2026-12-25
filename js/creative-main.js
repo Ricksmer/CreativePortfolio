@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=25';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=29';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=30';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {

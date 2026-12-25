@@ -1702,12 +1702,26 @@ export function initCreativeScene({
   const povRig = createPovTransitionRig();
 
   const renderer = new THREE.WebGLRenderer({ antialias: !isTouch || modelMode, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isTouch ? 1.2 : 1.35));
+  // Smart GPU-tier detection + adaptive dynamic resolution scaling so integrated Windows laptops stay smooth!
+  let gpuRendererStr = '';
+  try {
+    const glCtx = renderer.getContext();
+    const dbg = glCtx?.getExtension('WEBGL_debug_renderer_info');
+    if (dbg) gpuRendererStr = String(glCtx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
+  } catch {}
+  const isSoftwareGpu = /swiftshader|llvmpipe|software|microsoft basic render/i.test(gpuRendererStr);
+  const isIntegratedLaptopGpu = !isTouch && /intel\(r\)\s*(uhd|hd|iris)|radeon\(tm\)\s*graphics|vega\s*[3678]/i.test(gpuRendererStr);
+  const nativeDpr = window.devicePixelRatio || 1;
+  const maxDpr = isSoftwareGpu ? 0.75 : (isIntegratedLaptopGpu ? Math.min(nativeDpr, 1.0) : Math.min(nativeDpr, isTouch ? 1.15 : 1.25));
+  let currentDpr = maxDpr;
+  let ecoPerfMode = isSoftwareGpu || isIntegratedLaptopGpu;
+
+  renderer.setPixelRatio(currentDpr);
   renderer.setSize(hostEl.clientWidth, hostEl.clientHeight);
   renderer.domElement.style.touchAction = 'none';
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
-  renderer.shadowMap.enabled = !modelMode;
+  renderer.shadowMap.enabled = !modelMode && !isSoftwareGpu;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
@@ -1715,7 +1729,7 @@ export function initCreativeScene({
   hostEl.appendChild(renderer.domElement);
 
   const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-  const shadowDim = isTouch ? 512 : 768;
+  const shadowDim = (isTouch || isIntegratedLaptopGpu) ? 512 : 768;
   const envRT = createBalancedEnv(THREE, renderer);
   scene.environment = envRT.texture;
 
@@ -4368,15 +4382,47 @@ export function initCreativeScene({
   let hoverVeilAlpha = 0;
   let lastActiveHoverGroup = null;
 
+  // Real-time Adaptive FPS / Dynamic Resolution Scaler
+  let drsFrames = 0;
+  let drsWindowStart = performance.now();
+  let drsGoodWindows = 0;
+
   const tick = () => {
     if (isPaused) { rafId = null; return; }
     rafId = requestAnimationFrame(tick);
     const t = clock.getElapsedTime();
 
     if (!modelMode) {
-      const padInterval = (focusedRoomId === 'motion' || focusedRoomId === 'watch') ? 0.07 : 0.16;
+      drsFrames++;
+      if (drsFrames >= 32) {
+        const nowMs = performance.now();
+        const elapsed = Math.max(1, nowMs - drsWindowStart);
+        const fps = (drsFrames * 1000) / elapsed;
+        drsFrames = 0;
+        drsWindowStart = nowMs;
+        if (fps < 42) {
+          drsGoodWindows = 0;
+          ecoPerfMode = true;
+          const nextDpr = Math.max(0.7, Number((currentDpr - 0.14).toFixed(2)));
+          if (nextDpr < currentDpr - 0.02) {
+            currentDpr = nextDpr;
+            renderer.setPixelRatio(currentDpr);
+          }
+        } else if (fps > 56 && currentDpr < maxDpr) {
+          drsGoodWindows++;
+          if (drsGoodWindows >= 3) {
+            drsGoodWindows = 0;
+            currentDpr = Math.min(maxDpr, Number((currentDpr + 0.08).toFixed(2)));
+            renderer.setPixelRatio(currentDpr);
+          }
+        } else {
+          drsGoodWindows = 0;
+        }
+      }
+
+      const padInterval = (focusedRoomId === 'motion' || focusedRoomId === 'watch') ? 0.08 : (ecoPerfMode ? 0.45 : 0.20);
       if (t - lastPadDraw >= padInterval) { lastPadDraw = t; motionPad.render(t); watchDial.render(t); }
-      const agInterval = focusedRoomId === 'gaeo' ? 0.065 : (hoveredRoomId === 'gaeo' ? 0.08 : 0.16);
+      const agInterval = focusedRoomId === 'gaeo' ? 0.075 : (hoveredRoomId === 'gaeo' ? 0.10 : (ecoPerfMode ? 0.42 : 0.20));
       if (t - lastArtGaeoDraw >= agInterval) {
         lastArtGaeoDraw = t;
         artGaeoFace.render(t, artGaeoMood, pointerNorm.x, pointerNorm.y, focusedRoomId === 'gaeo');
@@ -4397,7 +4443,7 @@ export function initCreativeScene({
         artSpkLedMat.emissiveIntensity = on ? (1.7 + thump * 0.7) : 0.0;
         artFrontLedHalo.material.opacity = on ? (0.72 + thump * 0.25) : 0.0;
       }
-      const winInterval = nightState.animActive ? 0.05 : 0.28;
+      const winInterval = nightState.animActive ? 0.06 : (ecoPerfMode ? 0.65 : 0.34);
       if (t - lastWinDraw >= winInterval) {
         lastWinDraw = t;
         liveWindow.render(t, nightState.phase, nightState.timeBoost);
@@ -4406,8 +4452,8 @@ export function initCreativeScene({
       if (!nightState.animActive) {
         const wave = Math.sin(t * 0.85) * 0.6 + Math.sin(t * 1.9) * 0.4;
         if (nightState.isNight) {
-          nightSpotLight.intensity = nightState.spot * (11.2 + wave * 0.35);
-          deskBounceLight.intensity = nightState.spot * (2.55 + wave * 0.08);
+          nightSpotLight.intensity = nightState.spot * (8.2 + wave * 0.30);
+          deskBounceLight.intensity = nightState.spot * (1.75 + wave * 0.06);
           spotHazeMat.opacity = nightState.spot * (0.11 + wave * 0.006);
         } else {
           sunLight.intensity = 1.76 + wave * 0.07;
@@ -4500,7 +4546,7 @@ export function initCreativeScene({
       if (shadowDirty) renderer.shadowMap.needsUpdate = true;
 
       // Smooth Dev-Atelier-style hover dark overlay + glowing isolated hovered item (NEVER on Window!)
-      const isHoverIsolating = !focusedRoomId && !isPortalRunning && !!hoveredRoomId;
+      const isHoverIsolating = !ecoPerfMode && !focusedRoomId && !isPortalRunning && !!hoveredRoomId;
       hoverVeilAlpha += ((isHoverIsolating ? 1 : 0) - hoverVeilAlpha) * 0.13;
       if (hoveredRoomId && interactiveMap.has(hoveredRoomId)) {
         lastActiveHoverGroup = interactiveMap.get(hoveredRoomId).group;

@@ -1,4 +1,21 @@
 {
+  "redirects": [
+    {
+      "source": "/edit",
+      "destination": "https://cabatingan-portfolio.vercel.app/edit?portfolio=art",
+      "permanent": false
+    },
+    {
+      "source": "/edit/",
+      "destination": "https://cabatingan-portfolio.vercel.app/edit?portfolio=art",
+      "permanent": false
+    },
+    {
+      "source": "/studio",
+      "destination": "https://cabatingan-portfolio.vercel.app/edit?portfolio=art",
+      "permanent": false
+    }
+  ],
   "headers": [
     {
       "source": "/assets/(.*)",
