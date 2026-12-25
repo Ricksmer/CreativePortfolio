@@ -17,7 +17,7 @@ export function resolveDevAtelierUrl(savedUrl = '') {
     const sep = savedUrl.includes('?') ? '&' : '?';
     return `${savedUrl}${sep}portal=door`;
   }
-  return 'https://cabatingan-portfolio.vercel.app/?portal=door';
+  return 'https://cabatingan-developer.vercel.app/?portal=door';
 }
 
 export function resolveUnifiedStudioUrl(savedDevUrl = '') {
@@ -29,7 +29,7 @@ export function resolveUnifiedStudioUrl(savedDevUrl = '') {
     const clean = savedDevUrl.replace(/\/+$/, '');
     return `${clean}/studio.html?portfolio=art`;
   }
-  return 'https://cabatingan-portfolio.vercel.app/studio.html?portfolio=art';
+  return 'https://cabatingan-developer.vercel.app/edit?portfolio=art';
 }
 
 export const CREATIVE_DRAWER_TOOLS = [

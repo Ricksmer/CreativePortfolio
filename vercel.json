@@ -2,17 +2,17 @@
   "redirects": [
     {
       "source": "/edit",
-      "destination": "https://cabatingan-portfolio.vercel.app/edit?portfolio=art",
+      "destination": "https://cabatingan-developer.vercel.app/edit?portfolio=art",
       "permanent": false
     },
     {
       "source": "/edit/",
-      "destination": "https://cabatingan-portfolio.vercel.app/edit?portfolio=art",
+      "destination": "https://cabatingan-developer.vercel.app/edit?portfolio=art",
       "permanent": false
     },
     {
       "source": "/studio",
-      "destination": "https://cabatingan-portfolio.vercel.app/edit?portfolio=art",
+      "destination": "https://cabatingan-developer.vercel.app/edit?portfolio=art",
       "permanent": false
     }
   ],
