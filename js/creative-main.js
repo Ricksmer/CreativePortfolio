@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=26';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=30';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=31';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -204,8 +204,11 @@ async function bootstrap() {
     if (btn) btn.disabled = true;
     if (authErr) authErr.hidden = true;
     try {
-      await signInUnifiedStudio(authPass?.value || '');
-      window.location.href = unifiedStudioUrl;
+      const session = await signInUnifiedStudio(authPass?.value || '');
+      const hash = (session?.access_token && session?.refresh_token)
+        ? `#sb_at=${encodeURIComponent(session.access_token)}&sb_rt=${encodeURIComponent(session.refresh_token)}`
+        : '';
+      window.location.href = `${unifiedStudioUrl}${hash}`;
     } catch (err) {
       if (authErr) { authErr.textContent = err.message || 'Incorrect password.'; authErr.hidden = false; }
       if (btn) btn.disabled = false;

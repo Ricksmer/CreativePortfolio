@@ -8,7 +8,7 @@
  *   Visual Artifact Cards (left), Clickable Window Outside Vista, Stealth 3D Safe Box, & Subtle Side Door
  */
 
-import { createCreativeAudio } from './creative-audio.js?v=3';
+import { createCreativeAudio } from './creative-audio.js?v=4';
 
 export const CREATIVE_ROOMS = [
   {
@@ -1912,7 +1912,7 @@ export function initCreativeScene({
   bbLeft.position.set(-SIDE_X + 0.015, 0.065, 1.5); scene.add(bbLeft);
 
   // Studio Furniture 1: Left-Wall Floating Wooden Art Shelf + Retro-Modern Creative 3D Speaker (Replaces Books!) + Potted Plant!
-  const creativeAudio = !modelMode ? createCreativeAudio() : null;
+  const creativeAudio = !modelMode ? createCreativeAudio(data?.artLayout?.audio || {}) : null;
   const shelfGroup = new THREE.Group();
   shelfGroup.position.set(-SIDE_X + 0.14, 1.82, -0.82);
   scene.add(shelfGroup);
@@ -3520,6 +3520,7 @@ export function initCreativeScene({
 
   const applyArtLayout = (layout) => {
     if (!layout || typeof layout !== 'object') return;
+    if (creativeAudio && layout.audio) creativeAudio.configure(layout.audio);
     if (layout.objects && typeof layout.objects === 'object') {
       Object.entries(layout.objects).forEach(([id, cfg]) => {
         const entry = interactiveMap.get(id);

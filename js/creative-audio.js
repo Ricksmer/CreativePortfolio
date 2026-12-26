@@ -8,7 +8,7 @@
 
 const TRACK_URL = './assets/audio/circe-zak-azoury.mp3';
 
-export function createCreativeAudio() {
+export function createCreativeAudio(initialCfg = {}) {
   let ctx = null;
   let audioEl = null;
   let sourceNode = null;
@@ -19,6 +19,31 @@ export function createCreativeAudio() {
   let pulseLevel = 0;
   let fadeTimer = null;
   let unlockCleanup = null;
+  let targetVolume = typeof initialCfg.volume === 'number' ? Math.max(0, Math.min(1, initialCfg.volume)) : 0.56;
+  let activeTrackUrl = (initialCfg.trackUrl && String(initialCfg.trackUrl).trim()) || TRACK_URL;
+
+  const configure = (cfg = {}) => {
+    if (typeof cfg.volume === 'number' && !Number.isNaN(cfg.volume)) {
+      targetVolume = Math.max(0, Math.min(1, cfg.volume));
+      if (playing && ctx && masterGain) {
+        const now = ctx.currentTime;
+        masterGain.gain.cancelScheduledValues(now);
+        masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, targetVolume), now + 0.18);
+      } else if (playing && audioEl) {
+        audioEl.volume = targetVolume;
+      }
+    }
+    const nextUrl = (cfg.trackUrl && String(cfg.trackUrl).trim()) || TRACK_URL;
+    if (nextUrl !== activeTrackUrl) {
+      activeTrackUrl = nextUrl;
+      if (audioEl) {
+        const wasPlaying = playing;
+        audioEl.src = activeTrackUrl;
+        audioEl.load();
+        if (wasPlaying) audioEl.play().catch(() => {});
+      }
+    }
+  };
 
   const clearUnlockListeners = () => {
     if (unlockCleanup) {
@@ -29,7 +54,7 @@ export function createCreativeAudio() {
 
   const ensureAudioGraph = () => {
     if (!audioEl) {
-      audioEl = new Audio(TRACK_URL);
+      audioEl = new Audio(activeTrackUrl);
       audioEl.loop = true;
       audioEl.preload = 'auto';
       audioEl.crossOrigin = 'anonymous';
@@ -99,7 +124,7 @@ export function createCreativeAudio() {
           const now = ctx.currentTime;
           masterGain.gain.cancelScheduledValues(now);
           masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-          masterGain.gain.linearRampToValueAtTime(0.56, now + 0.65);
+          masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, targetVolume), now + 0.65);
         }).catch(() => {});
       }
       if (audioEl.paused) {
@@ -123,7 +148,7 @@ export function createCreativeAudio() {
         const now = ctx.currentTime;
         masterGain.gain.cancelScheduledValues(now);
         masterGain.gain.setValueAtTime(Math.max(0.0001, masterGain.gain.value), now);
-        masterGain.gain.linearRampToValueAtTime(0.56, now + 0.85);
+        masterGain.gain.linearRampToValueAtTime(Math.max(0.0001, targetVolume), now + 0.85);
       };
       if (ctx.state === 'suspended') {
         ctx.resume().then(() => {
@@ -137,7 +162,7 @@ export function createCreativeAudio() {
         rampIn();
       }
     } else {
-      el.volume = 0.56;
+      el.volume = targetVolume;
     }
 
     el.loop = true;
@@ -214,5 +239,5 @@ export function createCreativeAudio() {
     }
   };
 
-  return { start, stop, toggle, isPlaying: () => playing, getPulse, destroy };
+  return { start, stop, toggle, configure, isPlaying: () => playing, getPulse, destroy };
 }
