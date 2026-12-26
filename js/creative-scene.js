@@ -1701,35 +1701,25 @@ export function initCreativeScene({
   };
   const povRig = createPovTransitionRig();
 
-  const renderer = new THREE.WebGLRenderer({ antialias: !isTouch || modelMode, powerPreference: 'high-performance' });
-  // Smart GPU-tier detection + adaptive dynamic resolution scaling so integrated Windows laptops stay smooth!
-  let gpuRendererStr = '';
-  try {
-    const glCtx = renderer.getContext();
-    const dbg = glCtx?.getExtension('WEBGL_debug_renderer_info');
-    if (dbg) gpuRendererStr = String(glCtx.getParameter(dbg.UNMASKED_RENDERER_WEBGL) || '');
-  } catch {}
-  const isSoftwareGpu = /swiftshader|llvmpipe|software|microsoft basic render/i.test(gpuRendererStr);
-  const isIntegratedLaptopGpu = !isTouch && /intel\(r\)\s*(uhd|hd|iris)|radeon\(tm\)\s*graphics|vega\s*[3678]/i.test(gpuRendererStr);
-  const nativeDpr = window.devicePixelRatio || 1;
-  const maxDpr = isSoftwareGpu ? 0.75 : (isIntegratedLaptopGpu ? Math.min(nativeDpr, 1.0) : Math.min(nativeDpr, isTouch ? 1.15 : 1.25));
-  let currentDpr = maxDpr;
-  let ecoPerfMode = isSoftwareGpu || isIntegratedLaptopGpu;
+  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+  // Always render at crisp full native resolution (up to 2x retina, never downscaled/blurred!)
+  const currentDpr = Math.min(window.devicePixelRatio || 1, 2);
+  const ecoPerfMode = false;
 
   renderer.setPixelRatio(currentDpr);
   renderer.setSize(hostEl.clientWidth, hostEl.clientHeight);
   renderer.domElement.style.touchAction = 'none';
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 0.96;
-  renderer.shadowMap.enabled = !modelMode && !isSoftwareGpu;
+  renderer.shadowMap.enabled = !modelMode;
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.shadowMap.autoUpdate = false;
   renderer.shadowMap.needsUpdate = true;
   hostEl.innerHTML = '';
   hostEl.appendChild(renderer.domElement);
 
-  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 4);
-  const shadowDim = (isTouch || isIntegratedLaptopGpu) ? 512 : 768;
+  const maxAniso = Math.min(renderer.capabilities.getMaxAnisotropy(), 8);
+  const shadowDim = 1024;
   const envRT = createBalancedEnv(THREE, renderer);
   scene.environment = envRT.texture;
 
@@ -4383,45 +4373,13 @@ export function initCreativeScene({
   let hoverVeilAlpha = 0;
   let lastActiveHoverGroup = null;
 
-  // Real-time Adaptive FPS / Dynamic Resolution Scaler
-  let drsFrames = 0;
-  let drsWindowStart = performance.now();
-  let drsGoodWindows = 0;
-
   const tick = () => {
     if (isPaused) { rafId = null; return; }
     rafId = requestAnimationFrame(tick);
     const t = clock.getElapsedTime();
 
     if (!modelMode) {
-      drsFrames++;
-      if (drsFrames >= 32) {
-        const nowMs = performance.now();
-        const elapsed = Math.max(1, nowMs - drsWindowStart);
-        const fps = (drsFrames * 1000) / elapsed;
-        drsFrames = 0;
-        drsWindowStart = nowMs;
-        if (fps < 42) {
-          drsGoodWindows = 0;
-          ecoPerfMode = true;
-          const nextDpr = Math.max(0.7, Number((currentDpr - 0.14).toFixed(2)));
-          if (nextDpr < currentDpr - 0.02) {
-            currentDpr = nextDpr;
-            renderer.setPixelRatio(currentDpr);
-          }
-        } else if (fps > 56 && currentDpr < maxDpr) {
-          drsGoodWindows++;
-          if (drsGoodWindows >= 3) {
-            drsGoodWindows = 0;
-            currentDpr = Math.min(maxDpr, Number((currentDpr + 0.08).toFixed(2)));
-            renderer.setPixelRatio(currentDpr);
-          }
-        } else {
-          drsGoodWindows = 0;
-        }
-      }
-
-      const padInterval = (focusedRoomId === 'motion' || focusedRoomId === 'watch') ? 0.08 : (ecoPerfMode ? 0.45 : 0.20);
+      const padInterval = (focusedRoomId === 'motion' || focusedRoomId === 'watch') ? 0.08 : 0.22;
       if (t - lastPadDraw >= padInterval) { lastPadDraw = t; motionPad.render(t); watchDial.render(t); }
       const agInterval = focusedRoomId === 'gaeo' ? 0.075 : (hoveredRoomId === 'gaeo' ? 0.10 : (ecoPerfMode ? 0.42 : 0.20));
       if (t - lastArtGaeoDraw >= agInterval) {

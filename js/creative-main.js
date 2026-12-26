@@ -14,7 +14,7 @@ import {
   signInUnifiedStudio,
   CREATIVE_DRAWER_TOOLS
 } from './creative-data.js?v=26';
-import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=31';
+import { initCreativeScene, CREATIVE_ROOMS, drawSwissEditorialPoster } from './creative-scene.js?v=32';
 import { createArtGaeoSession, ART_GAEO_QUICK_PROMPTS } from './creative-gaeo.js?v=2';
 
 function esc(s = '') {
@@ -357,33 +357,15 @@ async function bootstrap() {
   `;
 
   const renderCanvasEaselPanel = () => {
-    const seriesList = data.editorial || [];
-    const { series, works } = getEditorialWorks(canvasSeriesIdx);
-    const cur = works[canvasIdx % Math.max(works.length, 1)];
+    const list = data.editorial || [];
     return `
       <div class="focus-header">
-        <div class="focus-kicker">${esc(series?.seriesCode || 'POSTER SERIES')} &middot; SHEET ${(canvasIdx % Math.max(works.length, 1)) + 1} / ${Math.max(works.length, 1)}</div>
+        <div class="focus-kicker">EASEL PRINTS &amp; POSTERS</div>
         <h2 class="focus-title">Posters &amp; Prints</h2>
-        <p class="focus-hint">Choose a poster series below, then flip through every sheet on the easel.</p>
+        <p class="focus-hint">Select any series or individual print to view details.</p>
       </div>
-      ${renderSeriesTabsHtml(seriesList, canvasSeriesIdx, 'data-canvas-series')}
-      <div class="focus-icon-pager">
-        <button type="button" class="icon-circle-btn" data-canvas-flip="-1" aria-label="Previous Canvas Sheet">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M15 18l-6-6 6-6"/></svg>
-        </button>
-        <button type="button" class="icon-circle-btn" data-canvas-flip="1" aria-label="Next Canvas Sheet">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 18l6-6-6-6"/></svg>
-        </button>
-      </div>
-      ${series ? `<div class="focus-card-stack" style="margin-bottom:14px;">${renderCardHtml(series, 'editorial')}</div>` : ''}
       <div class="focus-card-stack">
-        ${works.map((w, i) => `
-          <button type="button" class="focus-work-card ${i === canvasIdx ? 'is-active' : ''}" data-canvas-jump="${i}" style="padding:11px 14px;">
-            <div class="work-card-kicker">SHEET 0${i + 1} &middot; ${esc(w.year || '2026')}</div>
-            <div class="work-card-title" style="margin-bottom:2px;font-size:0.88rem;">${esc(w.title)}</div>
-            <div class="work-card-sub" style="margin-bottom:0;font-size:0.74rem;">${esc(w.summary)}</div>
-          </button>
-        `).join('')}
+        ${list.map((it) => renderCardHtml(it, 'editorial')).join('')}
       </div>
     `;
   };
@@ -409,33 +391,16 @@ async function bootstrap() {
   };
 
   const renderArtifactCardsPanel = () => {
-    const seriesList = data.artifacts || [];
-    const { series, works } = getArtifactWorks(artifactSeriesIdx);
-    const cur = works[artifactIdx % Math.max(works.length, 1)];
+    const list = data.artifacts || [];
     return `
       <div class="focus-header">
-        <div class="focus-kicker">RING-BOUND CARD SERIES &middot; ${(artifactIdx % Math.max(works.length, 1)) + 1} / ${Math.max(works.length, 1)}</div>
+        <div class="focus-kicker">RING-BOUND VISUAL ARTIFACTS</div>
         <h2 class="focus-title">Assets &amp; Components</h2>
-        <p class="focus-hint">Choose a card series below, then click the stack or swap button.</p>
+        <p class="focus-hint">Select any series or standalone artifact to inspect it.</p>
       </div>
-      ${renderSeriesTabsHtml(seriesList, artifactSeriesIdx, 'data-artifact-series')}
-      <div class="focus-icon-pager">
-        <button type="button" class="icon-circle-btn" data-swap-artifact="1" aria-label="Swap Top Card to Back">
-          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
-        </button>
+      <div class="focus-card-stack">
+        ${list.map((it) => renderCardHtml(it, 'artifacts')).join('')}
       </div>
-      ${series ? `<div class="focus-card-stack" style="margin-bottom:14px;">${renderCardHtml(series, 'artifacts')}</div>` : ''}
-      ${cur ? `
-        <div class="focus-card-stack">
-          ${works.map((w, wi) => `
-            <div class="focus-work-card ${wi === (artifactIdx % Math.max(works.length, 1)) ? 'is-active' : ''}" style="padding:11px 14px;cursor:default;">
-              <div class="work-card-kicker">CARD 0${wi + 1} &middot; ${esc(w.year || '2026')}</div>
-              <div class="work-card-title" style="margin-bottom:2px;font-size:0.86rem;">${esc(w.title)}</div>
-              <div class="work-card-sub" style="margin-bottom:0;font-size:0.74rem;">${esc(w.summary)}</div>
-            </div>
-          `).join('')}
-        </div>
-      ` : ''}
     `;
   };
 
@@ -868,18 +833,49 @@ async function bootstrap() {
     studio?.resetCamera();
   };
 
-  const openPlate = (sectionKey, itemId) => {
+  const openPlate = (sectionKey, itemId, workIdx = null) => {
     const list = data[sectionKey] || [];
     const item = list.find((x) => x.id === itemId);
     if (!item || !plateOverlay || !plateContent) return;
     setAccent(sectionKey);
+
+    // If a specific child item inside a Series was clicked, open that Item's own detail view with a Back-to-Series button!
+    const works = Array.isArray(item.works) ? item.works : [];
+    const activeWork = (workIdx !== null && works[workIdx]) ? works[workIdx] : null;
+    if (activeWork) {
+      if (plateBreadcrumb) plateBreadcrumb.textContent = `${item.title.toUpperCase()} // ${(activeWork.title || 'ITEM').toUpperCase()}`;
+      plateContent.innerHTML = `
+        <button type="button" class="plate-series-back-btn" id="plate-back-to-series" style="margin-bottom:16px;padding:8px 14px;border-radius:10px;border:1px solid var(--hairline-strong);background:transparent;color:var(--ink-primary);font-family:var(--font-mono);font-size:0.72rem;cursor:pointer;">
+          &larr; Back to ${esc(item.title)}
+        </button>
+        <header class="plate-masthead">
+          <div class="plate-kicker">${esc(item.title)} &middot; ${esc(activeWork.year || item.year || '2026')}</div>
+          <h1 class="plate-title">${esc(activeWork.title || item.title)}</h1>
+          <p class="plate-lead">${esc(activeWork.caption || item.summary || '')}</p>
+        </header>
+        <div class="plate-specimen">
+          ${activeWork.image ? `<img src="${esc(activeWork.image)}" alt="${esc(activeWork.title || '')}" />` : ''}
+        </div>
+        <div class="plate-meta-grid">
+          <div class="plate-meta-cell"><span>SERIES</span><strong>${esc(item.title)}</strong></div>
+          <div class="plate-meta-cell"><span>CLIENT</span><strong>${esc(item.client || 'Ricksmer Studio')}</strong></div>
+          <div class="plate-meta-cell"><span>YEAR</span><strong>${esc(activeWork.year || item.year || '2026')}</strong></div>
+        </div>
+      `;
+      plateContent.querySelector('#plate-back-to-series')?.addEventListener('click', () => openPlate(sectionKey, itemId, null));
+      plateOverlay.classList.add('is-open');
+      plateOverlay.setAttribute('aria-hidden', 'false');
+      studio?.pause();
+      return;
+    }
+
     if (plateBreadcrumb) plateBreadcrumb.textContent = `${sectionKey.toUpperCase()} // ${item.title.toUpperCase()}`;
 
-    const seriesGalleryHtml = Array.isArray(item.works) && item.works.length > 0
+    const seriesGalleryHtml = works.length > 0
       ? `
         <div class="plate-series-gallery">
-          ${item.works.map((w) => `
-            <figure class="plate-series-card">
+          ${works.map((w, wi) => `
+            <figure class="plate-series-card" data-open-series-item="${wi}" style="cursor:pointer;" title="Click to view ${esc(w.title || 'item')}">
               ${w.image ? `<img src="${esc(w.image)}" alt="${esc(w.title)}" loading="lazy" />` : ''}
               <figcaption class="plate-series-card-meta">
                 <strong>${esc(w.title)}</strong>
@@ -912,6 +908,9 @@ async function bootstrap() {
         <div class="plate-meta-cell"><span>DELIVERABLES</span><strong>${esc(item.deliverables || 'Visual Direction')}</strong></div>
       </div>
     `;
+    plateContent.querySelectorAll('[data-open-series-item]').forEach((card) => {
+      card.addEventListener('click', () => openPlate(sectionKey, itemId, parseInt(card.dataset.openSeriesItem, 10)));
+    });
     const swissCanvas = plateContent.querySelector('#plate-swiss-canvas');
     if (swissCanvas) drawSwissEditorialPoster(swissCanvas.getContext('2d'), swissCanvas.width, swissCanvas.height, item);
     plateOverlay.classList.add('is-open');
@@ -1012,6 +1011,11 @@ async function bootstrap() {
         studio?.previewPubmat(item.id, item.works?.[0] || null);
         studio?.focusCorkSeries?.(item.id);
       }
+      if (sec === 'editorial') {
+        const w = item.works?.[0] ? { ...item, title: item.works[0].title || item.title, coverImage: item.works[0].image || item.coverImage } : item;
+        studio?.flipCanvasSheet?.(w, false);
+      }
+      if (sec === 'artifacts') studio?.setArtifactSeries?.(item);
       if (sec === 'branding') studio?.previewBrandPalette(item);
       if (sec === 'motion') studio?.previewMotion(item);
     });
